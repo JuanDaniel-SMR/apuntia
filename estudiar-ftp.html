@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudiar FTP</title>
+<meta name="claude:search" content="App de estudio del tema FTP (File Transfer Protocol) con panel de progreso, teoría resumida, simulador animado de los modos activo y pasivo, terminal FTP de práctica, tarjetas de repaso y tests tipo examen de 15 preguntas. Tiene tests por apartado, simulacro, tests aleatorios y repaso de fallos, con puntos, nota sobre 10, racha y cronómetro. Guarda el progreso y el historial en el navegador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: app de estudio seria y limpia, como un buen producto educativo
+   IDEA: el examen tipo test con lo importante rodeado en boli azul, y el canal de control/datos como motivo
+   PICTURE: panel de progreso con anillo de dominio; simulador animado de conexiones en la teoría
+   COLOUR/TYPE: tinta #06222e + hielo, boli azul para lo importante, rosa como único acento; Space Grotesk + Inter
+   LAYOUT: barra superior fija, banda de tinta en el inicio, contenido a 1120px, una columna en móvil */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--card:light-dark(#ffffff,#0c3242);--ice:light-dark(#e3f3f9,#0a2b38);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4d6873,#9cbcc9);--line:light-dark(#d3e6ed,#1c4556);--pen:light-dark(#1f5fe0,#7aa8ff);--pink:#ff2e7e;--ok:light-dark(#0a8a55,#4fd69a);--okbg:light-dark(#e2f7ec,#0f3d2c);--bad:light-dark(#d2124a,#ff7aa0);--badbg:light-dark(#ffe6ee,#4a1428);--night:light-dark(#06222e,#03161e);--shadow:light-dark(0 1px 2px #06222e10,0 6px 24px #06222e0d,0 1px 2px #0006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.imp{display:inline-flex;align-items:center;font:600 12px/1 Inter,sans-serif;color:var(--pen);border:2px solid var(--pen);border-radius:20px 14px 18px 12px;padding:4px 9px;transform:rotate(-1.5deg);white-space:nowrap}
+.btn{border-radius:12px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0 20px;font-weight:600;background:var(--pink);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px #ff2e7e40}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}.btn.ghost:hover{box-shadow:none;background:color-mix(in srgb,currentColor 8%,transparent)}
+.btn.ink{background:var(--ink);color:var(--bg)}.btn.ink:hover{box-shadow:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.h2{font-size:clamp(24px,3vw,30px);margin:0 0 6px}.lead{color:var(--soft);margin:0 0 20px}
+.band{padding:clamp(28px,4vw,56px) 0}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar0{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--night) 94%,transparent);backdrop-filter:blur(10px);color:#e6f4f9;border-bottom:1px solid #ffffff14}
+.bar0 .wrap{display:flex;align-items:center;gap:20px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;white-space:nowrap;color:inherit;text-decoration:none}
+.brand svg{flex:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.tabs a{flex:none;padding:10px 14px;border-radius:10px;color:#9cbcc9;text-decoration:none;font-weight:600;font-size:15px}
+.tabs a:hover{color:#fff;background:#ffffff10}
+.tabs a.on{color:#fff;background:#ffffff1a;box-shadow:inset 0 -2px 0 var(--pink)}
+@media(max-width:700px){.brand span{display:none}.tabs{margin-left:0}.bar0 .wrap{gap:10px}}
+</style>
+<div class="bar0">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Inicio">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff2e7e"/><path d="M11 9v14m0 0-4-4m4 4 4-4M23 25V11m0 0-4 4m4-4 4 4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>FTP · Tema 5</span>
+    </a>
+    <nav class="tabs">
+      <a href="#inicio" data-v="inicio">Inicio</a>
+      <a href="#teoria" data-v="teoria">Teoría</a>
+      <a href="#tests" data-v="tests">Tests</a>
+      <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
+      <a href="#historial" data-v="historial">Historial</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ================= INICIO ================= -->
+<style>
+.hero{background:var(--night);color:#e6f4f9;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 10%,#1f5fe033,transparent 70%),radial-gradient(500px 260px at 10% 110%,#ff2e7e22,transparent 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,56px)}
+.hero h1{font-size:clamp(36px,5.5vw,56px);line-height:1.02}
+.hero p.sub{color:#9cbcc9;font-size:17px;margin:14px 0 24px;max-width:52ch}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn.ghost{color:#e6f4f9}
+.ringbox{display:grid;place-items:center;gap:6px;text-align:center}
+.ring{position:relative;width:min(240px,62vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 clamp(40px,6vw,56px)/1 "Space Grotesk",sans-serif}
+.ring small{color:#9cbcc9;font-size:14px;margin-top:4px}
+.ringbox p{margin:0;color:#9cbcc9;font-size:14px;max-width:30ch}
+.kpis{position:relative;max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff14;border-top:1px solid #ffffff14}
+.kpi{background:var(--night);padding:18px max(2vw,14px)}
+.kpi b{display:block;font:700 clamp(24px,3.4vw,32px)/1.1 "Space Grotesk",sans-serif;color:#fff}
+.kpi span{color:#9cbcc9;font-size:14px}
+.kpis-wrap{background:#ffffff14}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.ringbox{order:-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.topics{padding:8px 0}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:16px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow h3{font-size:16px}.trow small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.meter{height:10px;border-radius:10px;background:var(--ice);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:10px;background:var(--pen);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:5px}
+.mini{min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:14px}
+.mini:hover{border-color:var(--pen);color:var(--pen)}
+.reco{padding:22px;display:grid;gap:14px}
+.reco h3{font-size:20px}.reco p{margin:0;color:var(--soft)}
+.cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.cheat div{background:var(--ice);border-radius:12px;padding:10px 12px}
+.cheat b{display:block;font:700 22px "Space Grotesk",sans-serif}.cheat span{font-size:13px;color:var(--soft)}
+@media(max-width:860px){.dash{grid-template-columns:1fr}}
+@media(max-width:520px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .tm{grid-column:1/-1;order:3}}
+</style>
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Servicio FTP, de la teoría al examen</h1>
+        <p class="sub">Tema 5 · Punto 1 — Funcionamiento del servicio FTP. Estudia con la teoría resumida, practica con el simulador y el terminal, y ponte a prueba con tests de 15 preguntas.</p>
+        <div class="acts" id="heroActs"></div>
+      </div>
+      <div class="ringbox">
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#ff2e7e" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
+          <div class="in"><b id="ringPct">0%</b><small>dominio del tema</small></div>
+        </div>
+        <p>Sube cuando aciertas preguntas distintas de las 75 que hay.</p>
+      </div>
+    </div>
+    <div class="kpis-wrap"><div class="kpis">
+      <div class="kpi"><b id="kTests">0</b><span>tests terminados</span></div>
+      <div class="kpi"><b id="kAns">0</b><span>preguntas respondidas</span></div>
+      <div class="kpi"><b id="kPct">–</b><span>aciertos totales</span></div>
+      <div class="kpi"><b id="kBest">–</b><span>mejor nota</span></div>
+    </div></div>
+  </div>
+  <div class="band"><div class="wrap dash">
+    <div>
+      <h2 class="h2">Dominio por apartado</h2>
+      <p class="lead">Cada barra es el porcentaje de preguntas del apartado que tienes bien. Practica el que vaya más bajo.</p>
+      <div class="card topics" id="topics"></div>
+    </div>
+    <div style="display:grid;gap:20px">
+      <div class="card reco" id="reco"></div>
+      <div class="card reco">
+        <h3>Chuleta de números</h3>
+        <div class="cheat">
+          <div><b>21</b><span>control (PI)</span></div>
+          <div><b>20</b><span>datos en activo</span></div>
+          <div><b>&gt;1024</b><span>cliente en activo</span></div>
+          <div><b>&gt;1023</b><span>servidor en pasivo</span></div>
+          <div><b>990</b><span>FTPS implícito</span></div>
+          <div><b>2228</b><span>RFC de AUTH</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= TEORÍA ================= -->
+<style>
+.tlay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;align-items:start}
+.toc{position:sticky;top:86px;display:grid;gap:2px}
+.toc a{display:block;padding:8px 12px;border-radius:10px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:500;border-left:3px solid transparent}
+.toc a:hover{background:var(--ice);color:var(--ink)}
+.toc a.on{color:var(--ink);background:var(--ice);border-left-color:var(--pink)}
+.toc a.i::after{content:" ★";color:var(--pen)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:44px;height:26px;border-radius:26px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.switch input:checked{background:var(--pen)}.switch input:checked::after{transform:translateX(18px)}
+.th{padding:clamp(18px,3vw,28px);margin-bottom:16px;scroll-margin-top:84px}
+.th.isimp{border:2px solid var(--pen);border-radius:24px 16px 26px 14px}
+.th h3{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.th p{margin:10px 0}.th ul{margin:10px 0;padding-left:20px}.th li{margin:7px 0}
+.pen{color:var(--pen);font-weight:600;box-shadow:inset 0 -2px 0 var(--pen)}
+.only-imp .th:not(.isimp){display:none}
+.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.comp{background:var(--ice);border-radius:14px;padding:14px 16px}
+.comp h4{margin:0 0 6px;font:600 16px "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:8px}
+.comp h4 em{font-style:normal;font-size:13px;color:var(--soft);font-family:Inter,sans-serif;font-weight:500}
+.comp p{margin:0;font-size:15px}
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.acc .comp b.lvl{display:flex;gap:3px;margin-top:8px}.acc .comp b.lvl i{width:22px;height:6px;border-radius:4px;background:var(--line)}.acc .comp b.lvl i.f{background:var(--pen)}
+.tb{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tb td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb code{font:600 14px "JetBrains Mono",monospace;white-space:nowrap;background:var(--ice);padding:2px 7px;border-radius:6px}
+.note{font-size:14px;color:var(--soft)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:900px){.tlay{grid-template-columns:1fr}.toc{position:static;display:flex;overflow-x:auto;gap:6px}.toc a{flex:none;border:1px solid var(--line);border-radius:20px}}
+@media(max-width:640px){.comps,.acc,.vs{grid-template-columns:1fr}}
+</style>
+<style>
+.sim{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.simbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--ice)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{min-height:36px;border:0;background:transparent;color:var(--soft);padding:0 16px;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.fig{position:relative;height:320px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.simcap{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between}
+.simcap p{margin:0;flex:1 1 280px}
+.simcap .n{font:700 13px Inter;color:var(--pink);display:block;margin-bottom:2px}
+.ctrl{display:flex;gap:6px}
+.ctrl button{min-width:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:0 12px}
+.ctrl button:hover{border-color:var(--pen)}
+.ctrl button:disabled{opacity:.4;cursor:default}
+</style>
+<style>
+.term{margin-top:14px;background:#04161d;color:#d6f2ea;border-radius:14px;overflow:hidden;font:14px/1.6 "JetBrains Mono",monospace;border:1px solid #ffffff14}
+.term .tt{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#0a2630;color:#9cbcc9;font:600 13px Inter,sans-serif}
+.term .tt i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tt i:nth-child(2){background:#febc2e}.term .tt i:nth-child(3){background:#28c840}
+.term .tt span{margin-left:8px}
+.tout{height:260px;overflow-y:auto;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tout .c{color:#fff}.tout .h{color:#7aa8ff}.tout .e{color:#ff7aa0}.tout .tip{color:#ffd37a}
+.tin{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #ffffff14}
+.tin label{color:#4fd69a;white-space:nowrap}
+.tin input{flex:1;background:transparent;border:0;color:#fff;font:16px "JetBrains Mono",monospace;outline:none;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.chips button{min-height:32px;border-radius:8px;border:1px solid #ffffff26;background:#ffffff0d;color:#d6f2ea;font:13px "JetBrains Mono",monospace;padding:0 10px}
+.chips button:hover{background:#ffffff1f}
+</style>
+<section class="view" id="v-teoria">
+  <div class="band"><div class="wrap">
+    <div class="tools">
+      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Resumen del PDF. Lo rodeado en azul va con borde azul y ★.</p></div>
+      <label class="switch"><input type="checkbox" id="onlyImp"> Solo lo importante ★</label>
+    </div>
+    <div class="tlay">
+      <nav class="toc" id="toc" aria-label="Apartados"></nav>
+      <div id="theory">
+
+  <article class="th card" id="t-intro"><h3>Introducción a FTP</h3>
+    <p><b>FTP (File Transfer Protocol)</b> es un protocolo de red para transferir archivos entre sistemas conectados a una red <b>TCP</b>. Se basa en la arquitectura <b>cliente-servidor</b>: desde un cliente te conectas a un servidor para descargar archivos o enviárselos, <b>sin importar el sistema operativo</b> de cada equipo.</p>
+  </article>
+
+  <article class="th card" id="t-carac"><h3>Características y funcionamiento</h3>
+    <p>Lo ofrece la <b>capa de aplicación</b> del modelo TCP/IP y usa normalmente los <b>puertos 20 y 21</b>.</p>
+    <p>Problema: está pensado para dar la <b>máxima velocidad, no la máxima seguridad</b>. Todo (login, contraseña y archivos) va en <b>texto plano, sin cifrar</b>.</p>
+  </article>
+
+  <article class="th card isimp" id="t-comp"><h3>Componentes del servicio <span class="imp">★ ENTRA</span></h3>
+    <div class="comps">
+      <div class="comp"><h4>Servidor FTP</h4><p>La máquina a la que te quieres conectar. Tiene el servicio FTP activo y acepta sesiones.</p></div>
+      <div class="comp"><h4>Cliente FTP</h4><p>La máquina desde la que te conectas al servidor.</p></div>
+      <div class="comp"><h4><span class="pen">Servidor PI</span><em>Protocol Interpreter</em></h4><p><b>Escucha en el puerto 21</b> los comandos que le manda el PI del cliente y controla la transferencia de datos del servidor.</p></div>
+      <div class="comp"><h4><span class="pen">Servidor DTP</span><em>Data Transfer Protocol</em></h4><p>Transmite los datos entre el servidor y el DTP del cliente.</p></div>
+      <div class="comp"><h4><span class="pen">Interfaz de usuario</span><em>en el cliente</em></h4><p>Comandos de "alto nivel", más fáciles de recordar que los comandos FTP reales.</p></div>
+      <div class="comp"><h4><span class="pen">Cliente PI</span><em>en el cliente</em></h4><p>Inicia el control por el <b>puerto 21</b>, envía al servidor PI los comandos ya codificados por la interfaz y controla el <b>Cliente DTP</b>.</p></div>
+    </div>
+  </article>
+
+  <article class="th card isimp" id="t-acceso"><h3>Tipos de usuario y acceso <span class="imp">★ ENTRA</span></h3>
+    <p>La autenticación es el pilar del servicio. Hay <b>tres tipos de acceso</b>, de menos a más privilegios:</p>
+    <div class="acc">
+      <div class="comp"><h4><span class="pen">Anónimo</span></h4><p>Sin USER ID ni cuenta. Usuario <b>«anonymous»</b>; sin contraseña preestablecida (pones una cualquiera). <b>Menos privilegios</b> que un usuario. Para dejar archivos grandes que solo sirven si se descargan.</p><b class="lvl"><i class="f"></i><i></i><i></i></b></div>
+      <div class="comp"><h4><span class="pen">Invitado (guest)</span></h4><p><b>Mezcla</b> de los otros dos: entras con login y password, pero en un <b>entorno restringido</b>. Como el anónimo pero <b>con más privilegios</b>. Ej.: <code>vsftpd.chroot_list</code>.</p><b class="lvl"><i class="f"></i><i class="f"></i><i></i></b></div>
+      <div class="comp"><h4><span class="pen">De usuario</span></h4><p>Cuenta guardada en el servidor; entras con <b>usuario y contraseña</b> únicos. Accedes a cualquier parte, <b>modificas</b> y <b>subes</b> archivos.</p><b class="lvl"><i class="f"></i><i class="f"></i><i class="f"></i></b></div>
+    </div>
+    <p>El invitado surge porque el acceso sin restricciones de las cuentas de usuario da <b>problemas de seguridad</b>. El anónimo es lo más cómodo para el administrador: no crea una cuenta por persona.</p>
+  </article>
+
+  <article class="th card" id="t-config"><h3>Configuración de FTP</h3>
+    <p>Hay que decidir qué permisos tiene cada tipo de acceso según su importancia. El <b>anónimo</b> debe estar bastante limitado: lo normal es dejarle <b>descargar</b> de la parte pública y <b>no dejarle subir</b> archivos.</p>
+  </article>
+
+  <article class="th card isimp" id="t-restr"><h3>Restricciones en FTP <span class="imp">★ ENTRA</span></h3>
+    <div class="vs">
+      <div class="comp"><h4><span class="pen">Permisos</span></h4><p>Sobre los ficheros (leer, modificar) y sobre la subida y bajada. Se aplican a usuarios creados o al anónimo si está habilitado.</p></div>
+      <div class="comp"><h4><span class="pen">Cuotas</span></h4><p>Límites de subida y bajada según el tamaño. En Internet se limita la bajada para que la gente pague una cuenta; en empresas se controla el espacio de cada usuario.</p></div>
+    </div>
+  </article>
+
+  <article class="th card isimp" id="t-conex"><h3>Conexiones <span class="imp">★</span></h3>
+    <p>FTP usa <b>dos conexiones TCP</b>: la <span class="pen">conexión de control</span>, para enviar datos de control entre los equipos, y la <span class="pen">conexión de datos</span>, que se abre para transmitir el fichero.</p>
+    <p>El cliente abre la de control al <b>puerto 21</b>. Por cada fichero se abre una conexión de datos, se envía <b>un solo fichero</b> y se cierra. Varios ficheros = varias conexiones (mínimo una por fichero). Por eso las conexiones de datos son <b>no persistentes</b>.</p>
+  </article>
+
+  <article class="th card isimp" id="t-modos"><h3>Modos de conexión: activo y pasivo <span class="imp">★ ENTRA</span></h3>
+    <p>En los dos modos el cliente va al <b>puerto 21</b> del servidor (canal de control). Cambia <b>quién abre el canal de datos</b>.</p>
+    <div class="vs">
+      <div class="comp"><h4><span class="pen">Activo</span><em>Estándar o PORT</em></h4><p>El cliente manda <b>PORT</b> con un puerto suyo <b>mayor que 1024</b>. El servidor abre los datos desde su <b>puerto 20</b>: <b>inicia el servidor</b>. Problema: el cliente tiene que aceptar conexiones entrantes y los <b>cortafuegos</b> las rechazan.</p></div>
+      <div class="comp"><h4><span class="pen">Pasivo</span><em>PASV</em></h4><p>El cliente manda <b>PASV</b>; el servidor le dice un puerto suyo <b>mayor de 1023</b> (ej. 2040). El cliente abre los datos desde el puerto siguiente al de control (ej. 1036): <b>inicia el cliente</b>. El 20 no se usa.</p></div>
+    </div>
+    <div class="sim">
+      <div class="simbar">
+        <div class="seg" role="tablist"><button class="on" data-m="activo">Modo activo</button><button data-m="pasivo">Modo pasivo</button></div>
+        <span class="note">Simulador paso a paso</span>
+      </div>
+      <div class="fig" id="simFig"><svg id="simSvg" aria-label="Diagrama de la conexión FTP"></svg></div>
+      <div class="simcap">
+        <p id="simCap"></p>
+        <div class="ctrl"><button id="simPrev" aria-label="Paso anterior">‹</button><button id="simPlay">Reproducir</button><button id="simNext" aria-label="Paso siguiente">›</button></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="th card" id="t-tipos"><h3>Tipos de transferencia de archivos</h3>
+    <p>Si no eliges el tipo adecuado puedes <b>estropear la información</b> del archivo.</p>
+    <div class="vs">
+      <div class="comp"><h4>ASCII<em>7 bits</em></h4><p>Archivos solo con caracteres imprimibles, como páginas HTML (pero no sus imágenes). No vale para documentos de un procesador de texto.</p></div>
+      <div class="comp"><h4>Binario<em>8 bits</em></h4><p>Comprimidos, ejecutables, imágenes, audio…</p></div>
+    </div>
+  </article>
+
+  <article class="th card" id="t-clientes"><h3>Clientes FTP</h3>
+    <p>Un cliente FTP usa el protocolo para conectarse a un servidor y transferir archivos. Windows, DOS, Linux y UNIX traen uno básico; hay otros con más funciones (shareware/freeware): <b>FileZilla</b>, FireFTP, Coda, ClassicFTP, Cyberduck. Los navegadores también conectan por FTP, aunque un cliente FTP funciona mejor para FTP privados.</p>
+    <p><b>Línea de comandos:</b> ejecutas <code>ftp</code>, luego <code>open</code> + dirección, y como usuario <code>anonymous</code> para entrar de forma anónima.</p>
+  </article>
+
+  <article class="th card isimp" id="t-comandos"><h3>Comandos FTP <span class="imp">★</span></h3>
+    <table class="tb"><tbody>
+      <tr><td><code>ftp dirección</code></td><td>Conectar a esa dirección; el remoto pide cuenta y password.</td></tr>
+      <tr><td><code>cd directorio</code></td><td>Entrar en el directorio.</td></tr>
+      <tr><td><code>cd ..</code></td><td>Salir al directorio padre.</td></tr>
+      <tr><td><code>bin</code></td><td>Las siguientes transferencias, binarias (8 bits).</td></tr>
+      <tr><td><code>ascii</code></td><td>Las siguientes transferencias, en ASCII (7 bits).</td></tr>
+      <tr><td><code>get archivo</code></td><td>Del directorio remoto al local.</td></tr>
+      <tr><td><code>mget expresión</code></td><td>Varios archivos que cumplan la expresión, al directorio local.</td></tr>
+      <tr><td><code>put archivo</code></td><td>Del directorio local al remoto.</td></tr>
+      <tr><td><code>mput expresión</code></td><td>Varios archivos que cumplan la expresión, del local al remoto.*</td></tr>
+      <tr><td><code>bye</code></td><td>Terminar la sesión.</td></tr>
+    </tbody></table>
+    <p class="note">* En la diapositiva pone «hacia el directorio local», pero mput sube los archivos al remoto (es el «put» múltiple).</p>
+    <div class="term">
+      <div class="tt"><i></i><i></i><i></i><span>Practica en el terminal — escribe un comando o pulsa uno</span></div>
+      <div class="tout" id="tout" aria-live="polite"></div>
+      <form class="tin" id="tform"><label for="tcmd" id="tprompt">C:\&gt;</label><input id="tcmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ftp ftp.rediris.es"></form>
+      <div class="chips" id="chips"></div>
+    </div>
+  </article>
+
+  <article class="th card" id="t-monit"><h3>Monitorización y registro</h3>
+    <p>Imprescindible en cualquier servicio de red para <b>auditar las conexiones</b> y cada acción del cliente: prevenir problemas o intrusiones, medir la velocidad de las conexiones o ver los daños de un ataque.</p>
+  </article>
+
+  <article class="th card isimp" id="t-seg"><h3>Seguridad en FTP y FTPS <span class="imp">★</span></h3>
+    <p>FTP no se creó para ser seguro: usuarios, contraseñas y ficheros van en <b>texto plano</b>. Para solucionarlo:</p>
+    <div class="vs">
+      <div class="comp"><h4><span class="pen">SFTP</span><em>FTP + SSH</em></h4><p>FTP combinado con <b>SSH</b>.</p></div>
+      <div class="comp"><h4><span class="pen">FTPS</span><em>FTP/SSL</em></h4><p>FTP con una capa <b>SSL/TLS</b> debajo que cifra los canales de control y/o datos. <b>No confundir con SFTP.</b></p></div>
+    </div>
+    <p><b>Tipos de FTPS:</b></p>
+    <ul>
+      <li><span class="pen">FTPS explícito (AUTH TLS)</span>: el cliente va al <b>puerto 21</b>, empieza sin cifrar, pide TLS y lo negocia <b>antes de enviar datos sensibles</b>. Es el método <b>preferido por el RFC</b>.</li>
+      <li><span class="pen">AUTH</span>: definido en el <b>RFC 2228</b>.</li>
+      <li><span class="pen">FTPS implícito</span>: estilo <b>antiguo</b>; el cliente va a otro puerto (ej. <b>990</b>) y se negocia SSL <b>antes de cualquier comando</b>.</li>
+    </ul>
+  </article>
+
+  <article class="th card" id="t-fxp"><h3>Protocolo FXP</h3>
+    <p><b>FXP (File eXchange Protocol)</b>: los datos pasan <b>de un servidor FTP a otro</b> sin pasar por el cliente. El cliente mantiene conexión con los dos y le dice a uno que conecte con el otro. Sirve para que un cliente con <b>poco ancho de banda</b> mueva datos entre dos servidores con más. Solo el cliente accede a los recursos de los dos.</p>
+  </article>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= TESTS ================= -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);padding:18px;border-radius:18px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.tcard:hover:not(:disabled){transform:translateY(-2px);border-color:var(--pen);box-shadow:0 10px 30px #06222e18}
+.tcard:disabled{opacity:.5;cursor:default}
+.tcard .num{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--ice);font:700 16px "Space Grotesk",sans-serif;color:var(--pen)}
+.tcard.hl{border:2px solid var(--pen)}.tcard.hl .num{background:var(--pen);color:#fff}
+.tcard h3{font-size:18px}.tcard small{color:var(--soft);font-size:14px}
+.tcard .foot{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:6px}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--night);color:#e6f4f9;border-radius:18px;padding:16px 20px;margin-bottom:24px;border-left:5px solid var(--pink)}
+.resume small{display:block;color:#9cbcc9}
+</style>
+<section class="view" id="v-tests">
+  <div class="band"><div class="wrap">
+    <div id="resume"></div>
+    <h2 class="h2">Tests por apartado</h2>
+    <p class="lead">15 preguntas fijas cada uno. Las respuestas se barajan cada vez.</p>
+    <div class="grid" id="preGrid"></div>
+    <div style="height:36px"></div>
+    <h2 class="h2">Tests aleatorios</h2>
+    <p class="lead">Preguntas distintas cada vez que lo empiezas.</p>
+    <div class="grid" id="rndGrid"></div>
+  </div></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<style>
+.qwrap{max-width:820px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.qtop h2{font-size:20px}
+.qstats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;background:var(--ice);font-weight:600;font-size:14px;white-space:nowrap}
+.pill b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.pill.hot{background:var(--pink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin-bottom:20px}
+.dots i{height:8px;border-radius:6px;background:var(--line);transition:background .3s}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--ink)}
+.qcard{padding:clamp(20px,4vw,34px);position:relative}
+.qcard.isimp{border:2px solid var(--pen)}
+.qnum{color:var(--soft);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:500}
+.qtext{font:600 clamp(20px,3vw,26px)/1.28 "Space Grotesk",sans-serif;margin:12px 0 22px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;border-radius:14px;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--pen);background:color-mix(in srgb,var(--pen) 5%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt kbd{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--ice);font:600 14px Inter,sans-serif;border:1px solid var(--line)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok kbd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad kbd{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;padding:16px 18px;border-radius:14px;font-size:15px;display:grid;gap:4px;animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{font:700 17px "Space Grotesk",sans-serif}.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.keys{color:var(--soft);font-size:13px}
+.keys kbd{font:600 12px Inter;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--ice)}
+@media(max-width:600px){.keys{display:none}}
+</style>
+<section class="view" id="v-quiz">
+  <div class="band"><div class="wrap qwrap">
+    <div class="qtop">
+      <h2 id="qName"></h2>
+      <div class="qstats"><span class="pill">Puntos <b id="qPts">0</b></span><span class="pill" id="qStreak">Racha <b>0</b></span><span class="pill"><b id="qTime">0:00</b></span></div>
+    </div>
+    <div class="dots" id="qDots"></div>
+    <div class="card qcard" id="qCard"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="qExit" style="color:var(--ink)">Salir y guardar</button>
+      <span class="keys">Teclas <kbd>A</kbd>–<kbd>D</kbd> para responder, <kbd>Enter</kbd> para seguir</span>
+      <button class="btn" id="qNext" hidden>Siguiente</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= RESULTADO ================= -->
+<style>
+.res{padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:center}
+.res .ring{width:170px}
+.res .ring b{font-size:42px}.res .ring small{color:var(--soft)}
+.res h2{font-size:clamp(30px,5vw,44px)}
+.res p{margin:8px 0 0;color:var(--soft)}
+.rstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.res .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:32px 0 12px}
+.rev{display:grid;gap:10px}
+.ri{padding:14px 16px;border-left:5px solid var(--ok);border-radius:12px}
+.ri.bad{border-left-color:var(--bad)}
+.ri p{margin:5px 0 0;font-size:15px;color:var(--soft)}
+.ri p b{color:var(--ink)}
+.only-bad .ri:not(.bad){display:none}
+@media(max-width:600px){.res{grid-template-columns:1fr;justify-items:center;text-align:center}.res .acts,.rstats{justify-content:center}}
+</style>
+<section class="view" id="v-result"><div class="band"><div class="wrap qwrap" id="resBox"></div></div></section>
+
+<!-- ================= TARJETAS ================= -->
+<style>
+.fcwrap{max-width:720px;margin:0 auto}
+.fctop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.flip{perspective:1400px;cursor:pointer;height:clamp(260px,42vw,330px)}
+.flip .in{position:relative;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:clamp(22px,4vw,36px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.face.front{background:var(--night);color:#e6f4f9}
+.face.back{background:var(--card);border:2px solid var(--pen);transform:rotateY(180deg)}
+.face h3{font-size:clamp(26px,4.5vw,38px)}
+.face p{margin:0;font-size:clamp(16px,2.2vw,19px);line-height:1.5}
+.face small{color:#9cbcc9;font-size:14px}.face.back small{color:var(--soft)}
+.fcnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.fcnav .mark{display:flex;gap:8px}
+.mk{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+.mk.ok:hover,.mk.ok.on{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.mk.rep:hover,.mk.rep.on{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.fcprog{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
+.fcprog button{width:22px;height:22px;min-height:22px;border-radius:6px;border:0;background:var(--line);padding:0}
+.fcprog button.k{background:var(--ok)}.fcprog button.r{background:var(--bad)}.fcprog button.cur{outline:2px solid var(--ink);outline-offset:1px}
+</style>
+<section class="view" id="v-tarjetas">
+  <div class="band"><div class="wrap fcwrap">
+    <div class="fctop">
+      <div><h2 class="h2">Tarjetas de repaso</h2><p class="lead" style="margin:0">Pulsa la tarjeta (o Espacio) para darle la vuelta. Marca si te la sabes.</p></div>
+      <div class="seg" id="fcFilter"><button class="on" data-f="all">Todas</button><button data-f="rep">Por repasar</button></div>
+    </div>
+    <div class="flip" id="flip" tabindex="0" role="button" aria-label="Dar la vuelta a la tarjeta">
+      <div class="in"><div class="face front" id="fcFront"></div><div class="face back" id="fcBack"></div></div>
+    </div>
+    <div class="fcnav">
+      <div class="ctrl"><button id="fcPrev" aria-label="Anterior">‹</button><button id="fcNext" aria-label="Siguiente">›</button></div>
+      <span class="note" id="fcCount"></span>
+      <div class="mark"><button class="mk rep" id="fcRep">Repasar</button><button class="mk ok" id="fcOk">Me la sé</button></div>
+    </div>
+    <div class="fcprog" id="fcProg"></div>
+  </div></div>
+</section>
+
+<!-- ================= HISTORIAL ================= -->
+<style>
+.hchart{padding:18px 18px 8px;margin-bottom:20px}
+.hchart .fig{height:220px;background:transparent}
+.hist{display:grid;gap:8px}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px;border-radius:14px}
+.hi small{display:block;color:var(--soft);font-size:13px}
+.hi .sc{font:700 18px "Space Grotesk",sans-serif;white-space:nowrap;text-align:right}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.empty{color:var(--soft);padding:32px;text-align:center}
+.danger{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px}
+@media(max-width:600px){.hi{grid-template-columns:minmax(0,1fr) auto}.hi .tag{grid-column:1/-1;justify-self:start}}
+</style>
+<section class="view" id="v-historial">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Historial</h2>
+    <p class="lead">Tu evolución de notas y todos los tests terminados.</p>
+    <div class="card hchart" id="hchartBox"><div class="mlab"><span>Nota de los últimos tests</span><span>sobre 10</span></div><div class="fig"><svg id="hsvg" aria-label="Gráfica de notas"></svg></div></div>
+    <div class="hist" id="hist"></div>
+    <div class="danger" id="danger"></div>
+  </div></div>
+</section>
+
+<!-- ================= DIÁLOGO ================= -->
+<style>
+.modal{position:fixed;inset:0;z-index:50;background:#06222e99;display:none;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.modal .card{max-width:440px;width:100%;padding:24px;animation:rise .25s}
+.modal h3{font-size:22px;margin-bottom:8px}.modal p{margin:0 0 18px;color:var(--soft)}
+.modal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card"><h3 id="mT"></h3><p id="mP"></p><div class="acts" id="mA"></div></div></div>
+
+<script>
+{
+// ---------- PREGUNTAS (la correcta es siempre la primera; se barajan al mostrar). No cambiar el orden: el progreso guardado usa estos índices ----------
+const Q = [];
+const add = (t, imp, q, o, e) => Q.push({ t, imp, q, o, e });
+add(1,0,"¿Qué significa FTP?",["File Transfer Protocol","Fast Transfer Protocol","File Transport Process","Folder Transfer Program"],"FTP = File Transfer Protocol, Protocolo de Transferencia de Archivos.");
+add(1,0,"¿En qué arquitectura está basado FTP?",["Cliente-servidor","Peer-to-peer (P2P)","Arquitectura en anillo","Arquitectura maestro-esclavo sin servidor"],"FTP se basa en la arquitectura cliente-servidor.");
+add(1,0,"FTP transfiere archivos entre sistemas conectados a una red…",["TCP","UDP","ICMP","ARP"],"FTP funciona sobre redes TCP.");
+add(1,0,"¿Influye el sistema operativo de cada equipo para usar FTP?",["No, funciona independientemente del sistema operativo","Sí, los dos equipos deben tener el mismo SO","Solo funciona entre equipos Windows","Solo funciona entre equipos Linux"],"Se puede enviar y descargar archivos sea cual sea el SO de cada equipo.");
+add(1,0,"¿En qué capa del modelo TCP/IP se ofrece el servicio FTP?",["Capa de aplicación","Capa de transporte","Capa de internet","Capa de acceso a la red"],"FTP lo ofrece la capa de aplicación del modelo TCP/IP.");
+add(1,0,"¿Qué puertos utiliza normalmente FTP?",["20 y 21","80 y 443","22 y 23","25 y 110"],"FTP usa normalmente el 21 (control) y el 20 (datos).");
+add(1,0,"¿Cuál es el problema básico de FTP?",["Prioriza la velocidad y no la seguridad: todo va en texto plano","Es muy lento al transferir archivos grandes","Solo permite transferir archivos de texto","No permite autenticación de usuarios"],"Está pensado para la máxima velocidad, no la máxima seguridad: login, password y archivos van sin cifrar.");
+add(1,1,"¿Qué es el Servidor FTP?",["La máquina a la que nos queremos conectar, que acepta sesiones FTP","La máquina desde la que nos conectamos","El programa que traduce los comandos del usuario","El cortafuegos que protege la conexión"],"El servidor FTP es la máquina con el servicio FTP activo a la que te conectas.");
+add(1,1,"¿Qué hace el Servidor PI?",["Escucha en el puerto 21 los comandos del cliente PI y controla la transferencia de datos del servidor","Transmite los datos de los ficheros por el puerto 20","Muestra los comandos de alto nivel al usuario","Cifra la conexión con SSL"],"El Servidor PI (intérprete de protocolo) escucha en el 21 y controla el proceso de transferencia.");
+add(1,1,"¿Qué significan las siglas PI?",["Protocol Interpreter","Protocol Interface","Port Identifier","Private Interpreter"],"PI = Protocol Interpreter, intérprete de protocolo.");
+add(1,1,"¿Para qué sirve el Servidor DTP?",["Para transmitir los datos entre el servidor y el DTP del cliente","Para escuchar los comandos en el puerto 21","Para autenticar a los usuarios","Para convertir comandos de alto nivel"],"El DTP del servidor transmite los datos entre el servidor y el DTP del cliente.");
+add(1,1,"¿Qué significan las siglas DTP?",["Data Transfer Protocol","Data Transport Port","Direct Transfer Process","Data Text Protocol"],"DTP = Data Transfer Protocol.");
+add(1,0,"¿Qué es el Cliente FTP?",["La máquina con la que nos conectamos al servidor FTP","La máquina que acepta sesiones FTP","El intérprete que escucha en el puerto 21","El fichero de configuración del servidor"],"El cliente FTP es el equipo desde el que te conectas al servidor.");
+add(1,1,"En el cliente FTP, ¿qué es la Interfaz de usuario?",["Un conjunto de comandos de alto nivel, más fáciles de recordar que los comandos FTP","El programa que escucha en el puerto 21","El canal por el que viajan los datos","La pantalla de login del servidor"],"La interfaz de usuario ofrece comandos de alto nivel fáciles de memorizar.");
+add(1,1,"¿Qué hace el Cliente PI?",["Inicia el control por el puerto 21, envía los comandos codificados al servidor PI y controla el DTP del cliente","Transmite solo los datos de los ficheros","Guarda las cuentas de usuario","Asigna puertos aleatorios al servidor"],"El cliente PI abre el control por el 21, manda los comandos ya codificados por la interfaz al servidor PI y controla la transferencia (Cliente DTP).");
+add(2,1,"¿Cuáles son los tres tipos de acceso en FTP?",["Anónimo, de usuario y de invitado","Anónimo, administrador y root","Público, privado y compartido","Local, remoto y mixto"],"Los tres tipos son: acceso anónimo, de usuario y de invitado.");
+add(2,1,"El acceso anónimo permite entrar…",["Sin necesidad de USER ID ni cuenta de usuario","Solo con una cuenta creada por el administrador","Solo desde la red local","Solo con certificado SSL"],"Los servidores anónimos dejan acceder sin USER ID ni cuenta.");
+add(2,1,"¿Qué se escribe como usuario para entrar de forma anónima?",["anonymous","guest","root","admin"],"Se teclea «anonymous» cuando pide el usuario.");
+add(2,1,"En el acceso anónimo, ¿qué pasa con la contraseña?",["No hay una preestablecida, aunque hay que poner una solo para ese momento","Es siempre «1234»","Es la misma que el nombre de usuario","No se pide nunca y no se puede escribir"],"No hay contraseña preestablecida, pero se introduce una cualquiera en ese momento.");
+add(2,1,"¿Qué privilegios tiene el usuario anónimo?",["Menos que un usuario normal","Los mismos que un usuario normal","Más que un usuario normal","Privilegios de administrador"],"El anónimo accede a los archivos con menos privilegios que un usuario normal.");
+add(2,1,"¿Para qué se usa normalmente un servidor FTP anónimo?",["Para depositar archivos grandes que solo sirven si se descargan a la máquina del usuario","Para guardar las contraseñas de los usuarios","Para editar archivos del servidor","Para administrar el servidor de forma remota"],"Se usa para dejar archivos grandes que solo tienen utilidad al transferirlos al usuario.");
+add(2,1,"¿Qué permite el acceso de usuario?",["Acceder a cualquier parte del sistema de archivos, modificar archivos y subir los propios","Solo descargar de la carpeta pública","Solo ver el listado de archivos","Entrar sin contraseña"],"Con cuenta de usuario tienes privilegios de acceso, modificación y subida.");
+add(2,1,"Para iniciar sesión con acceso de usuario hay que…",["Introducir un usuario y contraseña que nos identifican unívocamente","Escribir «anonymous»","Conectarse por el puerto 990","Usar siempre un navegador web"],"El servidor guarda las cuentas y te autenticas con usuario y contraseña.");
+add(2,1,"¿Por qué surgió el acceso de invitado?",["Porque el acceso sin restricciones de las cuentas de usuario daba problemas de seguridad","Porque el acceso anónimo era demasiado lento","Porque no se podían crear cuentas de usuario","Para sustituir al modo pasivo"],"El acceso sin restricciones de las cuentas de usuario implica riesgos, y por eso apareció el invitado (guest).");
+add(2,1,"El acceso de invitado (guest) se puede ver como…",["Una mezcla del acceso anónimo y el de usuario","Lo mismo que el acceso anónimo","Un acceso de administrador","Un tipo de FTPS"],"Es una mezcla de los dos: login y password, pero en un entorno restringido.");
+add(2,1,"Comparado con el anónimo, el usuario invitado…",["Está en un entorno restringido parecido, pero con más privilegios","Tiene menos privilegios","No necesita login ni password","Puede acceder a todo el sistema de archivos"],"Accede a un entorno restringido, como el anónimo, pero con más privilegios.");
+add(2,0,"Al configurar FTP, ¿qué es lo habitual con el usuario anónimo?",["Dejarle descargar de la parte pública y restringirle la subida","Dejarle subir y no descargar","Darle permisos totales","Bloquearle también la descarga"],"El anónimo debe estar limitado: suele poder descargar pero no subir.");
+add(2,1,"¿Cuáles son los dos tipos de restricciones básicas en FTP?",["Permisos y cuotas","Puertos y protocolos","Cifrado y firewall","Usuarios y grupos"],"Las dos restricciones básicas son permisos y cuotas.");
+add(2,1,"Las restricciones de tipo «permisos» se aplican sobre…",["Los ficheros (leer, modificar) y la subida/bajada, a usuarios creados o al anónimo","Solo el tamaño de los archivos","Solo los puertos del servidor","Solo la velocidad de la conexión"],"Son permisos sobre ficheros y sobre subida y bajada.");
+add(2,1,"¿Qué son las cuotas en FTP?",["Límites de subida y bajada según el tamaño de los archivos","El número máximo de usuarios conectados","El precio de usar un servidor FTP","Los puertos reservados al servicio"],"Las cuotas limitan subida y bajada; en empresas controlan el espacio de cada usuario y en Internet se usan para que la gente pague una cuenta.");
+add(3,1,"¿Cuántas conexiones TCP utiliza FTP?",["Dos: una de control y otra de datos","Una sola para todo","Tres: control, datos y autenticación","Ninguna, usa UDP"],"FTP usa dos conexiones TCP: control y datos.");
+add(3,1,"¿Para qué se usa la conexión de control?",["Para enviar datos de control entre los dos equipos","Para transmitir el fichero","Para cifrar los datos","Para comprimir los archivos"],"La conexión de control lleva los datos de control entre los equipos.");
+add(3,1,"¿Para qué se usa la conexión de datos?",["Para transmitir el fichero","Para enviar los comandos","Para autenticar al usuario","Para mantener la sesión abierta"],"La conexión de datos se abre para transmitir el fichero.");
+add(3,0,"Si hay que transmitir varios ficheros…",["Se abren varias conexiones TCP, al menos una por fichero","Se envían todos por la conexión de control","Se usa una sola conexión de datos para todos","Hay que cerrar la sesión y volver a entrar"],"Cada conexión de datos envía un solo fichero, así que hacen falta varias.");
+add(3,0,"Las conexiones de datos de FTP se dicen…",["No persistentes","Persistentes","Cifradas","Bidireccionales permanentes"],"Se abren, envían un fichero y se cierran: son no persistentes.");
+add(3,1,"¿Qué dos modos de conexión del cliente admite FTP?",["Activo y pasivo","Abierto y cerrado","Seguro e inseguro","Local y remoto"],"FTP admite el modo activo y el modo pasivo.");
+add(3,1,"Tanto en modo activo como pasivo, el cliente se conecta al puerto 21 del servidor para…",["Establecer el canal de control","Enviar los datos","Cifrar la sesión","Elegir el modo de transferencia"],"En ambos modos la conexión al puerto 21 establece el canal de control.");
+add(3,1,"¿Con qué otros nombres se conoce el modo activo?",["Estándar o PORT","PASV","Seguro o TLS","Implícito"],"El modo activo también se llama Estándar o PORT, por el comando PORT que envía el cliente.");
+add(3,1,"En modo activo, ¿en qué puerto crea el servidor el canal de datos?",["En el puerto 20","En el puerto 21","En un puerto aleatorio mayor de 1023","En el puerto 990"],"En activo el servidor siempre crea el canal de datos en su puerto 20.");
+add(3,1,"En modo activo, ¿qué puerto usa el cliente para el canal de datos?",["Un puerto aleatorio mayor que 1024","El puerto 20","El puerto 21","El puerto 80"],"El cliente asocia el canal de datos a un puerto aleatorio mayor que 1024 y se lo indica con PORT.");
+add(3,1,"En modo activo, ¿quién inicia la conexión de datos?",["El servidor, hacia el puerto que le indicó el cliente","El cliente, hacia el puerto 20","El cortafuegos","Nadie, ya está abierta desde el principio"],"El servidor abre la conexión de datos al puerto que el cliente le dijo con PORT.");
+add(3,0,"¿Cuál es el problema del modo activo?",["El cliente debe aceptar conexiones entrantes en puertos superiores a 1024 y los cortafuegos suelen rechazarlas","Es más lento que el pasivo","No permite transferir binarios","El servidor no puede usar el puerto 21"],"Aceptar conexiones entrantes aleatorias es inseguro y los cortafuegos las bloquean; por eso nació el pasivo.");
+add(3,1,"En modo pasivo, ¿qué comando envía el cliente?",["PASV","PORT","AUTH","OPEN"],"El modo pasivo se llama así porque el cliente envía el comando PASV.");
+add(3,1,"En modo pasivo, ¿qué le responde el servidor al cliente?",["Un puerto suyo mayor de 1023 al que conectarse (ej. 2040)","Que se conecte a su puerto 20","Que abra un puerto aleatorio en el cliente","Una contraseña temporal"],"El servidor indica por el canal de control un puerto suyo mayor de 1023.");
+add(3,1,"En modo pasivo, ¿quién inicia la conexión de datos?",["El cliente, desde el puerto siguiente al de control hacia el puerto que indicó el servidor","El servidor, desde el puerto 20","El servidor, desde el puerto 21","El cortafuegos del cliente"],"En pasivo el cliente inicia la conexión de datos (ej. de 1036 a 2040); el puerto 20 no se usa.");
+add(4,0,"¿Para qué es adecuado el tipo de transferencia ASCII?",["Archivos que solo contienen caracteres imprimibles, como páginas HTML","Imágenes y audio","Archivos comprimidos","Ejecutables"],"ASCII es para archivos de texto plano imprimible, como HTML (no sus imágenes).");
+add(4,0,"¿Para qué se usa el tipo de transferencia binario?",["Comprimidos, ejecutables, imágenes, audio…","Solo páginas HTML","Solo archivos .txt","Solo listados de directorios"],"Binario es para todo lo que no es texto plano.");
+add(4,0,"¿Qué puede pasar si no eliges el tipo de transferencia adecuado?",["Se puede destruir la información del archivo","La conexión pasa a modo pasivo","El servidor cierra la sesión","Nada, FTP lo corrige solo"],"Usar el tipo incorrecto puede estropear el archivo.");
+add(4,0,"Vas a subir una foto .jpg. ¿Qué tipo de transferencia usas?",["Binario","ASCII","Texto","Da igual"],"Las imágenes se transfieren en binario.");
+add(4,1,"¿Qué hace el comando «bin»?",["Las siguientes transferencias serán binarias (8 bits)","Las siguientes transferencias serán en ASCII (7 bits)","Borra un archivo","Cierra la sesión"],"bin = transferencias binarias a 8 bits.");
+add(4,1,"¿Qué hace el comando «ascii»?",["Las siguientes transferencias serán en ASCII (7 bits)","Las siguientes transferencias serán binarias (8 bits)","Muestra la tabla ASCII","Cambia al modo pasivo"],"ascii = transferencias en ASCII a 7 bits.");
+add(4,1,"¿Qué hace «get archivo»?",["Transfiere el archivo del directorio remoto al local","Transfiere el archivo del local al remoto","Borra el archivo remoto","Muestra el contenido del archivo"],"get descarga: remoto → local.");
+add(4,1,"¿Qué hace «put archivo»?",["Transfiere el archivo del directorio local al remoto","Transfiere el archivo del remoto al local","Renombra el archivo","Cambia los permisos del archivo"],"put sube: local → remoto.");
+add(4,1,"¿Qué hace «mget expresión»?",["Transfiere al directorio local los archivos que cumplan la expresión","Sube varios archivos al servidor","Crea un directorio","Busca texto dentro de un archivo"],"mget descarga varios archivos que cumplan la expresión regular.");
+add(4,1,"¿Qué hace «cd ..»?",["Salir al directorio padre","Entrar en un directorio","Volver al directorio raíz del cliente","Cerrar la sesión"],"cd .. sube al directorio padre.");
+add(4,1,"¿Qué comando concluye la sesión FTP?",["bye","exit()","quit-session","close-all"],"bye termina la sesión.");
+add(4,1,"¿Qué hace «ftp dirección»?",["Indica que se quiere conectar a esa dirección; el remoto pedirá cuenta y password","Descarga todo el servidor","Muestra la IP del servidor","Activa FTPS"],"ftp dirección abre la conexión y el sistema remoto pide cuenta y contraseña.");
+add(4,0,"En la línea de comandos, ¿cómo te conectas a un servidor tras ejecutar «ftp»?",["Con «open» y la dirección","Con «get» y la dirección","Con «connect-ftp»","Con «cd» y la dirección"],"Se ejecuta ftp, luego open + dirección, y se mete el usuario (p. ej. anonymous).");
+add(4,0,"¿Cuál de estos es un cliente FTP con entorno gráfico?",["FileZilla","Apache","vsftpd","Bind9"],"FileZilla es un cliente FTP gráfico (vsftpd es un servidor).");
+add(4,0,"Sobre usar un navegador web para FTP…",["Se admite, aunque un cliente FTP funciona mejor para FTP privados","No es posible conectar por FTP desde un navegador","Es más seguro que cualquier cliente FTP","Solo sirve para subir archivos"],"Los navegadores pueden conectar por FTP, pero un cliente FTP trabaja mejor con FTP privados.");
+add(5,0,"¿Para qué sirve la monitorización en un servicio FTP?",["Para auditar las conexiones y acciones del cliente, prevenir ataques y medir velocidad","Para cifrar las contraseñas","Para elegir entre modo activo y pasivo","Para convertir archivos a ASCII"],"Monitorizar permite auditar, prevenir intrusiones, medir velocidad y ver daños de un ataque.");
+add(5,1,"¿Por qué FTP no es seguro?",["Toda la información (usuarios, contraseñas, ficheros) se transmite en texto plano","Porque usa UDP","Porque no permite contraseñas","Porque solo funciona en red local"],"FTP no se creó para ser seguro: todo va sin cifrar.");
+add(5,1,"¿Qué es SFTP?",["FTP combinado con SSH","FTP combinado con SSL/TLS","FTP sin contraseña","FTP entre dos servidores"],"SFTP = FTP + SSH.");
+add(5,1,"¿Qué es FTPS?",["FTP combinado con SSL o TLS","FTP combinado con SSH","FTP en modo pasivo","FTP anónimo"],"FTPS = el servicio de transferencia combinado con SSL o TLS.");
+add(5,1,"¿Con qué otro nombre se conoce comúnmente a FTPS?",["FTP/SSL","FTP/SSH","SFTP","FXP"],"FTPS es comúnmente referido como FTP/SSL.");
+add(5,1,"¿Cómo protege FTPS la transferencia?",["Con una capa SSL/TLS debajo del FTP estándar que cifra los canales de control y/o datos","Cambiando los puertos 20 y 21 por el 22","Comprimiendo los archivos","Usando solo el modo activo"],"FTPS añade SSL/TLS debajo de FTP para cifrar control y/o datos.");
+add(5,1,"¿Con qué protocolo NO debe confundirse FTPS?",["SFTP, que suele usarse con SSH","FTP/SSL","AUTH TLS","FTPS implícito"],"FTPS (SSL/TLS) no es lo mismo que SFTP (SSH).");
+add(5,1,"¿Qué otro nombre recibe el FTPS explícito?",["AUTH TLS","FTP/SSH","PASV","FXP"],"El FTPS explícito se llama AUTH TLS por el comando que indica que TLS es obligatorio.");
+add(5,1,"En FTPS explícito, ¿a qué puerto del servidor se conecta el cliente?",["21","990","20","22"],"En el explícito el cliente va al puerto 21 como siempre.");
+add(5,1,"¿Cómo funciona el FTPS explícito?",["Empieza la sesión sin cifrar, pide TLS y lo negocia antes de enviar datos sensibles","Negocia SSL antes de cualquier comando en el puerto 990","No cifra nada","Usa SSH para cifrar"],"Arranca como FTP normal y pide TLS antes de mandar nada sensible.");
+add(5,1,"¿Qué tipo de FTPS es el método preferido según el RFC?",["FTPS explícito (AUTH TLS)","FTPS implícito","SFTP","FXP"],"El explícito es el método preferido según el RFC de FTP sobre TLS.");
+add(5,1,"¿En qué RFC está definido AUTH?",["RFC 2228","RFC 959","RFC 2616","RFC 1918"],"AUTH está definido en el RFC 2228.");
+add(5,1,"¿Qué caracteriza al FTPS implícito?",["Es un estilo antiguo: se conecta a otro puerto (ej. 990) y negocia SSL antes de cualquier comando","Empieza sin cifrar en el puerto 21","Es el método preferido por el RFC","Usa SSH"],"El implícito es el antiguo: puerto distinto (990) y SSL desde el principio.");
+add(5,0,"¿Qué es FXP?",["File eXchange Protocol: envía datos de un servidor FTP a otro sin pasar por el cliente","Un cliente FTP gráfico","FTP cifrado con SSH","El modo pasivo de FTP"],"FXP transfiere datos directamente entre dos servidores FTP.");
+add(5,0,"¿Qué ventaja ofrece FXP?",["Un cliente con poco ancho de banda puede mover datos entre dos servidores con más ancho de banda","Cifra todos los datos","Permite entrar sin contraseña","Evita usar el puerto 21"],"El cliente dirige la transferencia entre servidores sin que los datos pasen por él.");
+
+const TOPICS = ["Introducción y componentes", "Tipos de acceso y restricciones", "Conexiones y modos", "Transferencia y comandos", "Seguridad, FTPS y FXP"];
+const TDESC = ["Qué es FTP, capa, puertos, PI y DTP", "Anónimo, usuario, invitado, permisos y cuotas", "Control y datos, modo activo y pasivo", "ASCII y binario, get, put, bin, clientes", "SFTP, FTPS explícito e implícito, FXP"];
+const PRE = TOPICS.map((n, k) => ({ id: "t" + (k + 1), name: `Test ${k + 1} · ${n}`, short: n, desc: TDESC[k], qs: Q.map((q, i) => q.t === k + 1 ? i : -1).filter(i => i >= 0) }));
+PRE.push({ id: "t6", name: "Simulacro de examen ★", short: "Simulacro", desc: "15 preguntas fijas de lo rodeado en azul", hl: 1, qs: [8, 10, 14, 15, 24, 25, 28, 29, 35, 38, 40, 43, 51, 61, 67] });
+const IMP = Q.map((q, i) => q.imp ? i : -1).filter(i => i >= 0);
+
+const CARDS = [
+  ["FTP", "File Transfer Protocol. Protocolo de la capa de aplicación para transferir archivos en redes TCP, cliente-servidor, independiente del SO."],
+  ["Puertos de FTP", "21 para el canal de control y 20 para los datos (en modo activo)."],
+  ["Servidor PI ★", "Protocol Interpreter. Escucha en el puerto 21 los comandos del cliente PI y controla la transferencia de datos del servidor."],
+  ["Servidor DTP ★", "Data Transfer Protocol. Transmite los datos entre el servidor y el DTP del cliente."],
+  ["Interfaz de usuario ★", "Comandos de alto nivel, más fáciles de memorizar que los comandos FTP reales."],
+  ["Cliente PI ★", "Inicia el control por el puerto 21, envía los comandos codificados al servidor PI y controla el Cliente DTP."],
+  ["Acceso anónimo ★", "Sin cuenta. Usuario «anonymous» y cualquier contraseña. Menos privilegios que un usuario normal."],
+  ["Acceso de usuario ★", "Cuenta con usuario y contraseña únicos. Acceso a todo, modificar y subir archivos."],
+  ["Acceso de invitado ★", "Mezcla de los dos: login y password, pero en un entorno restringido. Más privilegios que el anónimo."],
+  ["Permisos ★", "Restricción sobre los ficheros (leer, modificar) y sobre la subida y bajada al servidor."],
+  ["Cuotas ★", "Límites de subida y bajada según el tamaño de los archivos. En empresas, controlan el espacio de cada usuario."],
+  ["Conexión de control ★", "Conexión TCP para enviar datos de control entre los dos equipos. El cliente la abre al puerto 21."],
+  ["Conexión de datos ★", "Conexión TCP para transmitir el fichero. Una por fichero: no persistente."],
+  ["Modo activo ★", "También Estándar o PORT. El cliente envía PORT con un puerto > 1024; el servidor abre los datos desde su puerto 20."],
+  ["Problema del modo activo", "El cliente debe aceptar conexiones entrantes en puertos > 1024; los cortafuegos las rechazan. Por eso nació el pasivo."],
+  ["Modo pasivo ★", "El cliente envía PASV; el servidor responde con un puerto > 1023 (ej. 2040) y el cliente abre la conexión de datos."],
+  ["ASCII vs binario", "ASCII (7 bits): texto imprimible como HTML. Binario (8 bits): comprimidos, ejecutables, imágenes, audio."],
+  ["get / put ★", "get: del remoto al local (descargar). put: del local al remoto (subir). mget y mput: varios archivos."],
+  ["SFTP ★", "FTP combinado con SSH."],
+  ["FTPS ★", "FTP con SSL/TLS (FTP/SSL). Cifra control y/o datos. No confundir con SFTP."],
+  ["FTPS explícito ★", "AUTH TLS. Puerto 21, empieza sin cifrar y pide TLS antes de enviar datos sensibles. Preferido por el RFC."],
+  ["FTPS implícito ★", "Estilo antiguo. Otro puerto (ej. 990) y negociación SSL antes de cualquier comando."],
+  ["AUTH", "Definido en el RFC 2228."],
+  ["FXP", "File eXchange Protocol. Los datos van de un servidor FTP a otro sin pasar por el cliente."]
+];
+
+// ---------- GUARDADO (misma clave que la versión anterior) ----------
+const KEY = "ftpEstudio.v1";
+const blank = () => ({ history: [], answered: 0, correct: 0, best: {}, fails: {}, current: null, onlyImp: false, qs: {}, cards: {} });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+S.qs = S.qs || {}; S.cards = S.cards || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nota = (s, t) => Math.round(s / t * 100) / 10;
+const fmtN = n => String(n).replace(".", ",");
+const verdict = n => n < 5 ? "Insuficiente" : n < 6 ? "Suficiente" : n < 7 ? "Bien" : n < 9 ? "Notable" : "Sobresaliente";
+const failIds = () => Object.keys(S.fails).map(Number).filter(i => Q[i]);
+const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const known = i => S.qs[i] && S.qs[i].l === 1;
+const mastery = ids => ids.length ? Math.round(ids.filter(known).length / ids.length * 100) : 0;
+const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
+const colr = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- DIÁLOGO ----------
+function modal(title, text, buttons) {
+  $("mT").textContent = title; $("mP").textContent = text;
+  $("mA").innerHTML = buttons.map((b, k) => `<button class="btn ${b.ghost ? "ghost" : ""}" style="${b.ghost ? "color:var(--ink)" : b.danger ? "background:var(--bad)" : ""}" data-k="${k}">${esc(b.label)}</button>`).join("");
+  $("mA").onclick = e => { const k = e.target.closest("[data-k]"); if (!k) return; $("modal").classList.remove("on"); buttons[+k.dataset.k].fn && buttons[+k.dataset.k].fn(); };
+  $("modal").classList.add("on"); $("mA").querySelector("button:last-child").focus();
+}
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").classList.remove("on"); });
+
+// ---------- INICIO ----------
+function renderHome() {
+  const all = Q.map((_, i) => i), m = mastery(all);
+  $("ringPct").textContent = m + "%";
+  requestAnimationFrame(() => $("ringArc").style.strokeDashoffset = 326.7 * (1 - m / 100));
+  $("kTests").textContent = S.history.length;
+  $("kAns").textContent = S.answered;
+  $("kPct").textContent = S.answered ? Math.round(S.correct / S.answered * 100) + "%" : "–";
+  const best = S.history.reduce((x, h) => Math.max(x, nota(h.score, h.total)), -1);
+  $("kBest").textContent = best < 0 ? "–" : fmtN(best);
+  const c = S.current;
+  $("heroActs").innerHTML = (c ? `<button class="btn" data-go="resume">Continuar test (${c.i + 1}/${c.qs.length})</button>` : `<button class="btn" data-pre="t1">Empezar por el Test 1</button>`) +
+    `<button class="btn ghost" data-pre="t6">Simulacro de examen</button><a class="btn ghost" href="#teoria" style="text-decoration:none">Repasar teoría</a>`;
+  $("topics").innerHTML = PRE.slice(0, 5).map(p => {
+    const v = mastery(p.qs), b = S.best[p.id];
+    return `<div class="trow"><div><h3>${esc(p.short)}</h3><small>${b ? `Mejor nota ${b.best}/15 · ${b.attempts} ${b.attempts === 1 ? "intento" : "intentos"}` : "Aún sin hacer"}</small></div>
+      <div class="tm"><div class="mlab"><span>Dominio</span><b style="color:var(--ink)">${v}%</b></div><div class="meter"><i style="width:${v}%"></i></div></div>
+      <button class="mini" data-pre="${p.id}">Practicar</button></div>`;
+  }).join("");
+  const nf = failIds().length;
+  const weak = PRE.slice(0, 5).map(p => [p, mastery(p.qs)]).sort((a, b) => a[1] - b[1])[0];
+  $("reco").innerHTML = nf
+    ? `<h3>Repasa tus fallos</h3><p>Tienes ${nf} pregunta${nf === 1 ? "" : "s"} fallada${nf === 1 ? "" : "s"}. Cuando la aciertes, sale de la lista.</p><button class="btn" data-rnd="rFail">Repasar ${Math.min(15, nf)} fallos</button>`
+    : `<h3>Siguiente paso</h3><p>Tu apartado más flojo es <b style="color:var(--ink)">${esc(weak[0].short)}</b> (${weak[1]}%).</p><button class="btn" data-pre="${weak[0].id}">Hacer ese test</button>`;
+}
+
+// ---------- TESTS ----------
+function renderTests() {
+  const c = S.current;
+  $("resume").innerHTML = c ? `<div class="resume"><div><b>Tienes un test a medias: ${esc(c.name)}</b><small>Pregunta ${Math.min(c.i + 1, c.qs.length)} de ${c.qs.length} · ${c.answers.filter(a => a === 0).length} puntos · ${mmss(c.el || 0)}</small></div><button class="btn" data-go="resume">Continuar</button></div>` : "";
+  $("preGrid").innerHTML = PRE.map((p, k) => {
+    const b = S.best[p.id], v = mastery(p.qs);
+    return `<button class="card tcard${p.hl ? " hl" : ""}" data-pre="${p.id}"><span class="num">${p.hl ? "★" : k + 1}</span><h3>${esc(p.hl ? p.name : p.short)}</h3><small>${esc(p.desc)}</small>
+      <span class="foot"><span class="mlab"><span>${b ? `Mejor: <b style="color:var(--ink)">${b.best}/15</b> · ${b.attempts} ${b.attempts === 1 ? "intento" : "intentos"}` : "Sin hacer · 15 preguntas"}</span><span>${v}%</span></span><span class="meter"><i style="width:${v}%"></i></span></span></button>`;
+  }).join("");
+  const nf = failIds().length;
+  const R = [
+    ["rAll", "Todo el tema", `15 al azar de las ${Q.length} preguntas`, Q.length, "?"],
+    ["rImp", "Solo lo importante ★", `15 al azar de las ${IMP.length} de lo rodeado en azul`, IMP.length, "★"],
+    ["rFail", "Repasar mis fallos", nf ? `${nf} pregunta${nf === 1 ? "" : "s"} pendiente${nf === 1 ? "" : "s"} de acertar` : "Aún no tienes fallos guardados", nf, "!"]
+  ];
+  $("rndGrid").innerHTML = R.map(r => `<button class="card tcard" data-rnd="${r[0]}" ${r[3] ? "" : "disabled"}><span class="num">${r[4]}</span><h3>${esc(r[1])}</h3><small>${esc(r[2])}</small><span class="foot"><span class="mlab"><span>Preguntas nuevas cada vez</span><span>${Math.min(15, r[3])} preg.</span></span></span></button>`).join("");
+}
+
+function startTest(id, name, qs, force) {
+  if (S.current && !force) {
+    modal("Tienes un test a medias", `«${S.current.name}» va por la pregunta ${S.current.i + 1}. Si empiezas otro, ese se pierde.`, [
+      { label: "Continuar el anterior", ghost: 1, fn: () => go("quiz") },
+      { label: "Empezar el nuevo", fn: () => startTest(id, name, qs, 1) }
+    ]);
+    return;
+  }
+  S.current = { id, name, qs, orders: qs.map(() => shuffle([0, 1, 2, 3])), answers: qs.map(() => null), i: 0, el: 0, streak: 0 };
+  save(); go("quiz");
+}
+function startRandom(id, force) {
+  const pool = id === "rImp" ? IMP : id === "rFail" ? failIds() : Q.map((_, i) => i);
+  if (!pool.length) return;
+  const name = id === "rImp" ? "Aleatorio · lo importante ★" : id === "rFail" ? "Repaso de fallos" : "Aleatorio · todo el tema";
+  startTest(id, name, shuffle(pool).slice(0, 15), force);
+}
+
+// ---------- QUIZ ----------
+let tick = null, mark = 0;
+function stopClock() { if (tick) { clearInterval(tick); tick = null; if (S.current) { S.current.el = (S.current.el || 0) + (Date.now() - mark); save(); } } }
+function startClock() { stopClock(); mark = Date.now(); tick = setInterval(() => { if (S.current) $("qTime").textContent = mmss((S.current.el || 0) + Date.now() - mark); }, 500); }
+
+function renderQuiz() {
+  const c = S.current;
+  if (!c) { go("tests"); return; }
+  if (c.i >= c.qs.length) { finish(); return; }
+  const q = Q[c.qs[c.i]], ord = c.orders[c.i], ans = c.answers[c.i];
+  $("qName").textContent = c.name;
+  $("qPts").textContent = c.answers.filter(a => a === 0).length;
+  const st = $("qStreak"); st.innerHTML = `Racha <b>${c.streak || 0}</b>`; st.classList.toggle("hot", (c.streak || 0) >= 3);
+  $("qTime").textContent = mmss((c.el || 0) + (tick ? Date.now() - mark : 0));
+  $("qDots").style.gridTemplateColumns = `repeat(${c.qs.length},minmax(0,1fr))`;
+  $("qDots").innerHTML = c.answers.map((a, k) => `<i class="${a === null ? (k === c.i ? "cur" : "") : a === 0 ? "ok" : "bad"}"></i>`).join("");
+  const card = $("qCard");
+  card.className = "card qcard" + (q.imp ? " isimp" : "");
+  card.innerHTML = `<div class="qnum">Pregunta ${c.i + 1} de ${c.qs.length}${q.imp ? ' <span class="imp">★ Importante</span>' : ""}</div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div class="opts">${ord.map((o, k) => {
+      let cls = "";
+      if (ans !== null) cls = o === 0 ? " ok" : o === ans ? " bad" : " dim";
+      return `<button class="opt${cls}" data-o="${o}" ${ans !== null ? "disabled" : ""}><kbd>${"ABCD"[k]}</kbd><span>${esc(q.o[o])}</span></button>`;
+    }).join("")}</div>
+    ${ans !== null ? `<div class="fb ${ans === 0 ? "ok" : "bad"}"><strong>${ans === 0 ? "¡Correcto! +1 punto" : "Incorrecto · 0 puntos"}</strong><span>${esc(q.e)}</span></div>` : ""}`;
+  const nx = $("qNext");
+  nx.hidden = ans === null;
+  nx.textContent = c.i === c.qs.length - 1 ? "Ver resultado" : "Siguiente";
+}
+
+function answer(o) {
+  const c = S.current; if (!c || c.answers[c.i] !== null) return;
+  const qi = c.qs[c.i], ok = o === 0;
+  c.answers[c.i] = o;
+  S.answered++;
+  const st = S.qs[qi] || { ok: 0, n: 0, l: 0 }; st.n++; if (ok) st.ok++; st.l = ok ? 1 : 0; S.qs[qi] = st;
+  if (ok) { S.correct++; delete S.fails[qi]; c.streak = (c.streak || 0) + 1; c.bestStreak = Math.max(c.bestStreak || 0, c.streak); }
+  else { S.fails[qi] = 1; c.streak = 0; }
+  save(); renderQuiz(); $("qNext").focus();
+}
+
+function finish() {
+  stopClock();
+  const c = S.current;
+  const score = c.answers.filter(a => a === 0).length, total = c.qs.length;
+  S.history.unshift({ id: c.id, name: c.name, score, total, date: Date.now(), time: c.el || 0 });
+  if (/^t\d$/.test(c.id)) { const b = S.best[c.id] || { best: 0, attempts: 0 }; b.attempts++; b.best = Math.max(b.best, score); S.best[c.id] = b; }
+  S.current = null; save();
+  renderResult(c, score, total); show("result");
+}
+
+function renderResult(c, score, total) {
+  const n = nota(score, total), pct = score / total;
+  const col = n >= 5 ? "var(--ok)" : "var(--bad)";
+  const prevBest = S.history.slice(1).filter(h => h.id === c.id).reduce((m, h) => Math.max(m, h.score), -1);
+  $("resBox").innerHTML = `<div class="card res">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="resArc" cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg><div class="in"><b>${score}/${total}</b><small>puntos</small></div></div>
+    <div><h2>${verdict(n)} · ${fmtN(n)}</h2>
+      <p>${esc(c.name)} — ${score === total ? "¡Pleno! Todas bien." : `has acertado ${score} y fallado ${total - score}. Las falladas pasan a «Repasar mis fallos».`}</p>
+      <div class="rstats"><span class="pill">Tiempo <b>${mmss(c.el || 0)}</b></span><span class="pill">Mejor racha <b>${c.bestStreak || 0}</b></span>${prevBest >= 0 && score > prevBest ? `<span class="pill hot">Nuevo récord (antes ${prevBest})</span>` : ""}</div>
+      <div class="acts"><button class="btn" id="again">Repetir este test</button><button class="btn ghost" style="color:var(--ink)" id="back">Volver a los tests</button></div></div></div>
+    <div class="rhead"><h2 class="h2" style="margin:0">Corrección</h2>${score < total ? `<div class="seg" id="revF"><button class="on" data-f="0">Todas</button><button data-f="1">Solo falladas</button></div>` : ""}</div>
+    <div class="rev" id="rev">${c.qs.map((qi, k) => { const q = Q[qi], a = c.answers[k], ok = a === 0;
+      return `<div class="card ri ${ok ? "" : "bad"}"><b>${k + 1}. ${esc(q.q)}</b>${q.imp ? ' <span class="imp">★</span>' : ""}
+        ${ok ? "" : `<p>Tu respuesta: ${esc(q.o[a])}</p>`}<p>Correcta: <b>${esc(q.o[0])}</b></p><p>${esc(q.e)}</p></div>`; }).join("")}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const a = $("resArc"); if (a) a.style.strokeDashoffset = 326.7 * (1 - pct); }));
+  $("back").onclick = () => go("tests");
+  $("again").onclick = () => { const p = PRE.find(x => x.id === c.id); p ? startTest(p.id, p.name, p.qs) : startRandom(c.id); };
+  const rf = $("revF");
+  if (rf) rf.onclick = e => { const b = e.target.closest("button"); if (!b) return; rf.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("rev").classList.toggle("only-bad", b.dataset.f === "1"); };
+}
+
+// ---------- SIMULADOR ACTIVO / PASIVO ----------
+const SIM = {
+  activo: [
+    ["c1", "s21", "PORT 1036", "El cliente abre el canal de control desde su puerto 1035 al puerto 21 del servidor y le manda PORT con su puerto de datos (1036, mayor que 1024)."],
+    ["s21", "c1", "ACK", "El servidor confirma por el canal de control."],
+    ["s20", "c2", "Datos", "El SERVIDOR inicia la conexión de datos desde su puerto 20 hacia el 1036 del cliente. Aquí está el problema: el cortafuegos del cliente puede bloquear esta conexión entrante."],
+    ["c2", "s20", "ACK", "El cliente confirma que ha recibido los datos. La conexión de datos se cierra (no persistente)."]
+  ],
+  pasivo: [
+    ["c1", "s21", "PASV", "El cliente abre el canal de control desde 1035 al puerto 21 y envía el comando PASV."],
+    ["s21", "c1", "Usa el 2040", "El servidor responde por el canal de control con un puerto suyo mayor de 1023, por ejemplo 2040."],
+    ["c2", "s2040", "Abrir datos", "El CLIENTE inicia la conexión de datos desde el 1036 (siguiente al de control) hacia el 2040 del servidor. Al ser saliente, el cortafuegos del cliente no la bloquea."],
+    ["s2040", "c2", "ACK + datos", "El servidor confirma y envía los datos; luego se cierra la conexión. El puerto 20 no se usa en pasivo."]
+  ]
+};
+let simMode = "activo", simStep = 0, simTimer = null;
+const simSvg = $("simSvg");
+function drawSim() {
+  const W = simSvg.clientWidth, H = simSvg.clientHeight; if (!W) return;
+  const narrow = W < 520, bw = narrow ? 96 : 150, pad = narrow ? 8 : 24;
+  const cx = pad, sx = W - pad - bw;
+  const P = { c1: [cx + bw, 112, "1035", "control"], c2: [cx + bw, 222, "1036", "datos"], s21: [sx, 92, "21", "control"], s20: [sx, 172, "20", "datos"], s2040: [sx, 252, "2040", "datos"] };
+  const steps = SIM[simMode], st = steps[simStep];
+  const used = new Set(); steps.slice(0, simStep + 1).forEach(s => { used.add(s[0]); used.add(s[1]); });
+  const ink = colr("--ink"), soft = colr("--soft"), line = colr("--line"), ice = colr("--ice"), pen = colr("--pen");
+  const box = (x, title) => `<rect x="${x}" y="40" width="${bw}" height="${H - 56}" rx="14" fill="${ice}" stroke="${line}"/><text x="${x + bw / 2}" y="66" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="16" fill="${ink}">${title}</text>`;
+  const port = (k, side) => {
+    const [x, y, n, kind] = P[k]; const off = simMode === "activo" ? k === "s2040" : k === "s20";
+    const on = used.has(k), col = kind === "control" ? "#ff2e7e" : pen;
+    const lx = side === "c" ? x - 12 : x + 12, anchor = side === "c" ? "end" : "start";
+    return `<g opacity="${off ? .35 : 1}"><circle cx="${x}" cy="${y}" r="7" fill="${on ? col : "none"}" stroke="${col}" stroke-width="2"/>
+      <text x="${lx}" y="${y - 2}" text-anchor="${anchor}" font-family="Inter" font-weight="700" font-size="15" fill="${ink}">${n}</text>
+      <text x="${lx}" y="${y + 15}" text-anchor="${anchor}" font-family="Inter" font-size="13" fill="${soft}">${off ? "no se usa" : kind}</text></g>`;
+  };
+  const arrow = (s, i) => {
+    const [x1, y1] = P[s[0]], [x2, y2] = P[s[1]], cur = i === simStep, ctl = s[0] === "c1" || s[1] === "c1";
+    const col = ctl ? "#ff2e7e" : pen, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const ang = Math.atan2(y2 - y1, x2 - x1), hx = x2 - Math.cos(ang) * 10, hy = y2 - Math.sin(ang) * 10;
+    const head = `${hx},${hy} ${hx - Math.cos(ang - .45) * 12},${hy - Math.sin(ang - .45) * 12} ${hx - Math.cos(ang + .45) * 12},${hy - Math.sin(ang + .45) * 12}`;
+    const lbl = narrow && s[2].length > 9 ? s[2].split(" ")[0] : s[2];
+    const tw = lbl.length * 7.6 + 18;
+    return `<g opacity="${cur ? 1 : .35}"><line id="${cur ? "curLine" : ""}" x1="${x1}" y1="${y1}" x2="${hx}" y2="${hy}" stroke="${col}" stroke-width="${cur ? 3 : 2}" ${cur ? "" : 'stroke-dasharray="5 5"'}/><polygon points="${head}" fill="${col}"/>
+      ${cur ? `<rect x="${mx - tw / 2}" y="${my - 30}" width="${tw}" height="24" rx="12" fill="${col}"/><text x="${mx}" y="${my - 13}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="13" fill="#fff">${esc(lbl)}</text>
+      ${reduced ? "" : `<circle r="6" fill="${col}"><animateMotion dur="1.1s" repeatCount="indefinite" path="M${x1},${y1} L${hx},${hy}"/></circle>`}` : ""}</g>`;
+  };
+  simSvg.innerHTML = box(cx, "Cliente") + box(sx, "Servidor FTP") + steps.slice(0, simStep + 1).map(arrow).join("") + ["c1", "c2"].map(k => port(k, "c")).join("") + ["s21", "s20", "s2040"].map(k => port(k, "s")).join("");
+  $("simCap").innerHTML = `<span class="n">Paso ${simStep + 1} de ${steps.length} · ${simMode === "activo" ? "Modo activo" : "Modo pasivo"}</span>${esc(st[3])}`;
+  $("simPrev").disabled = simStep === 0; $("simNext").disabled = simStep === steps.length - 1;
+}
+const simRO = new ResizeObserver(drawSim); simRO.observe(simSvg);
+function simStop() { if (simTimer) { clearInterval(simTimer); simTimer = null; } $("simPlay").textContent = "Reproducir"; }
+$("simPrev").onclick = () => { simStop(); simStep = Math.max(0, simStep - 1); drawSim(); };
+$("simNext").onclick = () => { simStop(); simStep = Math.min(3, simStep + 1); drawSim(); };
+$("simPlay").onclick = () => {
+  if (simTimer) { simStop(); return; }
+  simStep = 0; drawSim(); $("simPlay").textContent = "Pausa";
+  simTimer = setInterval(() => { if (simStep >= 3) { simStop(); return; } simStep++; drawSim(); }, 2600);
+};
+document.querySelector(".simbar .seg").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  simStop(); simMode = b.dataset.m; simStep = 0;
+  b.parentNode.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawSim();
+};
+
+// ---------- TERMINAL ----------
+const T = { conn: false, user: false, logged: false, dir: "/", type: "ASCII", step: "" };
+const FILES = { "/": ["pub/", "incoming/", "welcome.msg", "ls-lR.gz"], "/pub/": ["apuntes.html", "foto.jpg", "debian/"], "/incoming/": [] };
+const tout = $("tout");
+function tw(html) { tout.insertAdjacentHTML("beforeend", html + "\n"); tout.scrollTop = tout.scrollHeight; }
+function prompt() { $("tprompt").textContent = T.step === "user" ? "Usuario:" : T.step === "pass" ? "Contraseña:" : T.conn ? "ftp>" : "C:\\>"; }
+const tip = s => tw(`<span class="tip">» ${esc(s)}</span>`);
+function runCmd(raw) {
+  const cmd = raw.trim(); if (!cmd) return;
+  tw(`<span class="c">${esc($("tprompt").textContent)} ${esc(T.step === "pass" ? "•".repeat(cmd.length) : cmd)}</span>`);
+  if (T.step === "user") { T.step = "pass"; T.anon = cmd.toLowerCase() === "anonymous"; tw(T.anon ? "331 Any password will work" : "331 Password required for " + esc(cmd)); tip(T.anon ? "Acceso anónimo: no hay contraseña fija, vale cualquiera." : "Acceso de usuario: necesitas tu contraseña."); prompt(); return; }
+  if (T.step === "pass") { T.step = ""; T.logged = true; tw("230 Login successful."); tip(T.anon ? "Dentro como anónimo, con menos privilegios que un usuario normal." : "Dentro con tu cuenta de usuario."); prompt(); return; }
+  const [c0, ...rest] = cmd.split(/\s+/); const c = c0.toLowerCase(), arg = rest.join(" ");
+  if (!T.conn) {
+    if (c === "ftp" && arg) { connect(arg); return; }
+    if (c === "ftp") { T.conn = "cli"; tip("Estás en el cliente ftp. Ahora escribe: open ftp.rediris.es"); prompt(); return; }
+    tw(`<span class="e">"${esc(c0)}" no se reconoce. Empieza con: ftp ftp.rediris.es</span>`); return;
+  }
+  if (c === "open") { if (!arg) { tw('<span class="e">Uso: open dirección</span>'); return; } connect(arg); return; }
+  if (c === "help" || c === "?") { tw("Comandos: open, ls, dir, cd, cd .., bin, ascii, get, mget, put, mput, pwd, bye"); return; }
+  if (c === "bye" || c === "quit") { tw("221 Goodbye."); tip("bye concluye la sesión FTP."); Object.assign(T, { conn: false, logged: false, dir: "/", step: "" }); prompt(); return; }
+  if (T.conn === "cli" || !T.logged) { tw('<span class="e">Not connected / Please login.</span>'); tip("Primero conecta con open y entra con un usuario (prueba anonymous)."); return; }
+  if (c === "ls" || c === "dir") { tw("200 PORT command successful.\n150 Opening data connection.\n" + (FILES[T.dir] || []).join("\n") + "\n226 Transfer complete."); tip("Cada listado abre su propia conexión de datos y se cierra al terminar."); return; }
+  if (c === "pwd") { tw(`257 "${esc(T.dir)}" is the current directory`); return; }
+  if (c === "cd") {
+    if (arg === "..") { T.dir = T.dir === "/" ? "/" : T.dir.replace(/[^/]+\/$/, ""); tw("250 Directory changed to " + esc(T.dir)); tip("cd .. sale al directorio padre."); return; }
+    const d = T.dir + arg.replace(/\/?$/, "/");
+    if (FILES[d]) { T.dir = d; tw("250 Directory changed to " + esc(d)); tip("cd directorio entra en el directorio."); } else tw(`<span class="e">550 ${esc(arg || "?")}: No such directory</span>`);
+    return;
+  }
+  if (c === "bin" || c === "binary") { T.type = "binario"; tw("200 Type set to I."); tip("bin: las siguientes transferencias serán binarias (8 bits). Para imágenes, comprimidos, ejecutables…"); return; }
+  if (c === "ascii") { T.type = "ASCII"; tw("200 Type set to A."); tip("ascii: transferencias en ASCII (7 bits). Para texto imprimible como HTML."); return; }
+  if (c === "get" || c === "mget") {
+    if (!arg) { tw(`<span class="e">Uso: ${c} ${c === "get" ? "archivo" : "expresión"}</span>`); return; }
+    tw(`200 PORT command successful.\n150 Opening ${T.type === "binario" ? "BINARY" : "ASCII"} mode data connection for ${esc(arg)}.\n226 Transfer complete.`);
+    tip(c === "get" ? "get: del directorio remoto al local (descarga)." : "mget: descarga todos los archivos que cumplan la expresión.");
+    if (/\.(jpg|png|gz|zip|exe|mp3)$/i.test(arg) && T.type === "ASCII") tip("Ojo: es un archivo binario y estás en modo ASCII. Podrías estropearlo; usa bin antes.");
+    return;
+  }
+  if (c === "put" || c === "mput") {
+    if (!arg) { tw(`<span class="e">Uso: ${c} ${c === "put" ? "archivo" : "expresión"}</span>`); return; }
+    if (T.anon) { tw(`<span class="e">553 Permission denied.</span>`); tip("Al anónimo se le suele restringir la subida de archivos (permisos)."); return; }
+    tw(`150 Ok to send data.\n226 Transfer complete.`); tip(c === "put" ? "put: del directorio local al remoto (subida)." : "mput: sube todos los archivos que cumplan la expresión."); return;
+  }
+  if (c === "pasv" || c === "passive") { tw("Passive mode on."); tip("Modo pasivo: el cliente manda PASV y es él quien abre la conexión de datos."); return; }
+  tw(`<span class="e">?Invalid command "${esc(c0)}". Escribe help.</span>`);
+}
+function connect(host) {
+  T.conn = true; T.logged = false; T.dir = "/";
+  tw(`Conectado a ${esc(host)}.\n220 Welcome to the anonymous FTP server.\n220 Server port: 21.`);
+  tip("Conexión de control abierta al puerto 21. Ahora pide el usuario: prueba anonymous.");
+  T.step = "user"; prompt();
+}
+const CHIPS = ["ftp ftp.rediris.es", "anonymous", "1234", "ls", "cd pub", "bin", "get foto.jpg", "put trabajo.txt", "cd ..", "bye"];
+$("chips").innerHTML = CHIPS.map(c => `<button type="button">${esc(c)}</button>`).join("");
+$("chips").onclick = e => { const b = e.target.closest("button"); if (b) runCmd(b.textContent); };
+$("tform").onsubmit = e => { e.preventDefault(); const i = $("tcmd"); runCmd(i.value); i.value = ""; };
+tw('<span class="h">Terminal FTP de práctica (simulado). Escribe help para ver los comandos.</span>');
+
+// ---------- TARJETAS ----------
+let fcI = 0, fcF = "all";
+const fcList = () => CARDS.map((_, i) => i).filter(i => fcF === "all" || S.cards[i] !== "k");
+function renderCards() {
+  const L = fcList();
+  if (!L.length) { fcF = "all"; document.querySelectorAll("#fcFilter button").forEach(b => b.classList.toggle("on", b.dataset.f === "all")); return renderCards(); }
+  if (!L.includes(fcI)) fcI = L[0];
+  const pos = L.indexOf(fcI), [t, d] = CARDS[fcI], imp = t.includes("★");
+  $("flip").classList.remove("on");
+  $("fcFront").innerHTML = `<small>Concepto ${fcI + 1} de ${CARDS.length}</small><h3>${esc(t.replace(" ★", ""))}</h3>${imp ? '<span class="imp" style="color:#7aa8ff;border-color:#7aa8ff;align-self:flex-start">★ Importante</span>' : ""}<small>Pulsa para ver la respuesta</small>`;
+  $("fcBack").innerHTML = `<small>${esc(t.replace(" ★", ""))}</small><p>${esc(d)}</p>`;
+  $("fcCount").textContent = `${pos + 1} / ${L.length}`;
+  $("fcOk").classList.toggle("on", S.cards[fcI] === "k"); $("fcRep").classList.toggle("on", S.cards[fcI] === "r");
+  $("fcProg").innerHTML = CARDS.map((_, i) => `<button class="${S.cards[i] === "k" ? "k" : S.cards[i] === "r" ? "r" : ""}${i === fcI ? " cur" : ""}" data-c="${i}" aria-label="Tarjeta ${i + 1}"></button>`).join("");
+}
+const fcMove = d => { const L = fcList(); fcI = L[(L.indexOf(fcI) + d + L.length) % L.length]; renderCards(); };
+const fcMark = v => { S.cards[fcI] = v; save(); const L = fcList(); if (L.length) setTimeout(() => fcMove(fcF === "rep" && v === "k" ? 0 : 1), 150); else renderCards(); };
+$("flip").onclick = () => $("flip").classList.toggle("on");
+$("fcPrev").onclick = () => fcMove(-1); $("fcNext").onclick = () => fcMove(1);
+$("fcOk").onclick = () => fcMark("k"); $("fcRep").onclick = () => fcMark("r");
+$("fcProg").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { fcI = +b.dataset.c; if (!fcList().includes(fcI)) { fcF = "all"; document.querySelectorAll("#fcFilter button").forEach(x => x.classList.toggle("on", x.dataset.f === "all")); } renderCards(); } };
+$("fcFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; fcF = b.dataset.f; $("fcFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderCards(); };
+
+// ---------- HISTORIAL ----------
+const hsvg = $("hsvg");
+function drawHist() {
+  const W = hsvg.clientWidth, H = hsvg.clientHeight; if (!W) return;
+  const pts = S.history.slice(0, 20).reverse().map(h => nota(h.score, h.total));
+  const css = { getPropertyValue: colr }, line = colr("--line"), soft = colr("--soft"), pen = colr("--pen");
+  const L = 30, R = 12, T0 = 10, B = 24, y = v => T0 + (H - T0 - B) * (1 - v / 10), x = i => pts.length < 2 ? L + (W - L - R) / 2 : L + (W - L - R) * i / (pts.length - 1);
+  let g = [0, 5, 10].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}" ${v === 5 ? 'stroke-dasharray="4 4"' : ""}/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" font-family="Inter" fill="${soft}">${v}</text>`).join("");
+  if (pts.length) {
+    const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
+    g += `<path d="${d} L${x(pts.length - 1)},${y(0)} L${x(0)},${y(0)}Z" fill="${pen}" opacity=".1"/><path d="${d}" fill="none" stroke="${pen}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${v >= 5 ? css.getPropertyValue("--ok") : css.getPropertyValue("--bad")}" stroke="${css.getPropertyValue("--card")}" stroke-width="2"><title>${fmtN(v)}</title></circle>`).join("");
+    const last = pts[pts.length - 1];
+    g += `<text x="${Math.min(x(pts.length - 1), W - R - 4)}" y="${y(last) - 10}" text-anchor="end" font-size="13" font-weight="700" font-family="Inter" fill="${css.getPropertyValue("--ink")}">${fmtN(last)}</text>`;
+  } else g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="14" font-family="Inter" fill="${soft}">Aquí verás tu evolución</text>`;
+  hsvg.innerHTML = g;
+}
+const histRO = new ResizeObserver(drawHist); histRO.observe(hsvg);
+function renderHist() {
+  drawHist();
+  $("hist").innerHTML = S.history.length ? S.history.map(h => {
+    const n = nota(h.score, h.total), d = new Date(h.date);
+    return `<div class="card hi"><div><b>${esc(h.name)}</b><small>${d.toLocaleDateString("es-ES")} · ${d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}${h.time ? " · " + mmss(h.time) : ""}</small></div>
+      <span class="tag ${n >= 5 ? "ok" : "bad"}">${verdict(n)}</span><span class="sc">${h.score}/${h.total} · ${fmtN(n)}</span></div>`;
+  }).join("") : `<div class="card empty">Todavía no has terminado ningún test. ¡Empieza por el Test 1!</div>`;
+  $("danger").innerHTML = S.history.length || S.answered ? `<button class="btn ghost" style="color:var(--bad)" id="clr">Borrar todo el progreso</button>` : "";
+  const b = $("clr");
+  if (b) b.onclick = () => modal("¿Borrar todo?", "Se borran el historial, las estadísticas, el dominio, los fallos y las tarjetas marcadas. No se puede deshacer.", [
+    { label: "Cancelar", ghost: 1 },
+    { label: "Sí, borrar", danger: 1, fn: () => { const o = S.onlyImp; S = blank(); S.onlyImp = o; save(); renderHist(); } }
+  ]);
+}
+
+// ---------- TEORÍA: índice, scrollspy y filtro ----------
+const ths = [...document.querySelectorAll(".th")];
+$("toc").innerHTML = ths.map(a => `<a href="#teoria" data-t="${a.id}" class="${a.classList.contains("isimp") ? "i" : ""}">${esc(a.querySelector("h3").firstChild.textContent.trim())}</a>`).join("");
+$("toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.dataset.t).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
+const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.classList.toggle("on", a.dataset.t === en.target.id)); }), { rootMargin: "-90px 0px -65% 0px" });
+ths.forEach(t => spy.observe(t));
+const oi = $("onlyImp");
+const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
+oi.checked = !!S.onlyImp; applyImp();
+oi.onchange = () => { S.onlyImp = oi.checked; save(); applyImp(); };
+
+// ---------- NAVEGACIÓN ----------
+const VIEWS = ["inicio", "teoria", "tests", "tarjetas", "historial", "quiz", "result"];
+function show(v) {
+  if (v !== "quiz") stopClock();
+  VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
+  const tab = v === "quiz" || v === "result" ? "tests" : v;
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === tab));
+  if (v === "inicio") renderHome();
+  if (v === "tests") renderTests();
+  if (v === "quiz") { renderQuiz(); if (S.current) startClock(); }
+  if (v === "tarjetas") renderCards();
+  if (v === "historial") renderHist();
+  if (v === "teoria") drawSim();
+  window.scrollTo(0, 0);
+}
+function go(v) {
+  if (v === "quiz" || v === "result") { show(v); return; }
+  if (location.hash.slice(1) === v) show(v); else location.hash = v;
+}
+function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
+window.addEventListener("hashchange", route);
+
+document.addEventListener("click", e => {
+  const pre = e.target.closest("[data-pre]"), rnd = e.target.closest("[data-rnd]"), opt = e.target.closest(".opt"), g = e.target.closest("[data-go]");
+  if (pre) { const p = PRE.find(x => x.id === pre.dataset.pre); startTest(p.id, p.name, p.qs); }
+  else if (rnd && !rnd.disabled) startRandom(rnd.dataset.rnd);
+  else if (opt && !opt.disabled) answer(+opt.dataset.o);
+  else if (g) go("quiz");
+});
+$("qNext").onclick = () => { if (!S.current) return; S.current.i++; save(); if (S.current.i >= S.current.qs.length) finish(); else { renderQuiz(); window.scrollTo(0, 0); } };
+$("qExit").onclick = () => go("tests");
+document.addEventListener("keydown", e => {
+  if ($("modal").classList.contains("on")) { if (e.key === "Escape") $("modal").classList.remove("on"); return; }
+  if (e.target.tagName === "INPUT") return;
+  if ($("v-quiz").classList.contains("on") && S.current) {
+    const k = "abcd".indexOf(e.key.toLowerCase()), btns = [...document.querySelectorAll(".opt")];
+    if (k >= 0 && btns[k] && !btns[k].disabled) answer(+btns[k].dataset.o);
+    else if (e.key === "Enter" && !$("qNext").hidden && document.activeElement !== $("qNext")) $("qNext").click();
+  } else if ($("v-tarjetas").classList.contains("on")) {
+    if (e.key === " ") { e.preventDefault(); $("flip").classList.toggle("on"); }
+    else if (e.key === "ArrowRight") fcMove(1); else if (e.key === "ArrowLeft") fcMove(-1);
+  }
+});
+window.addEventListener("pagehide", stopClock);
+
+route();
+}
+</script>
+</body>
+</html>
