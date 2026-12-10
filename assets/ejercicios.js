@@ -99,8 +99,11 @@
   function computed(d, sel, p) { const el = d.querySelector(sel); return el ? d.defaultView.getComputedStyle(el).getPropertyValue(p).trim() : null; }
   function normal(d, sel, p, v) {
     const ref = d.querySelector(sel); if (!ref) return null;
-    const probe = d.createElement(ref.tagName); probe.style.cssText = "position:absolute;visibility:hidden";
+    const probe = d.createElement(ref.tagName); probe.style.cssText = "visibility:hidden";
     ref.parentNode.appendChild(probe);
+    // un grosor de borde sin estilo calcula 0px: se le da estilo sólido para comparar
+    const bw = p.match(/^(border(?:-(?:top|right|bottom|left))?|outline)-width$/);
+    if (bw) probe.style.setProperty(bw[1] + "-style", "solid");
     if (v !== undefined) probe.style.setProperty(p, v);
     const out = d.defaultView.getComputedStyle(probe).getPropertyValue(p).trim(); probe.remove(); return out;
   }
