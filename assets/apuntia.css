@@ -2,6 +2,7 @@
    Se carga en el <head> y gana por especificidad (html …) a los estilos propios de cada página. */
 html:root{
   --mint:#1fbf86;--mint-d:#149a6a;--mint-t:light-dark(#e3f8ef,#123a2d);
+  --h1:light-dark(#25cc92,#17805d);--h2:light-dark(#14a271,#0f5a42);
   --sun:#ffc23d;--sun-d:#e0a21c;--fire:#ff8a3d;--sky:#2e8bff;--sky-d:#1c6ed6;
   --bg:light-dark(#f6f8fa,#10191d);--card:light-dark(#ffffff,#18262c);--ice:light-dark(#eef3f6,#1f3038);
   --ink:light-dark(#1d2b33,#eef5f8);--soft:light-dark(#64757f,#9db2bc);--line:light-dark(#e2e8ec,#2b3d45);
@@ -85,3 +86,30 @@ html body .face.back{border:2px solid var(--line);border-bottom-width:5px}
 html body .th pre{border-radius:14px}
 html body .modal .card{border-radius:24px}
 html body .brand span{line-height:1.05}
+
+/* Color propio de cada tema: <html data-tema="…"> */
+html[data-tema=ftp]:root{--mint:#2e8bff;--mint-d:#1c6ed6;--mint-t:light-dark(#e3efff,#132c4a);--h1:light-dark(#4a9dff,#1d5fae);--h2:light-dark(#1c6ed6,#123f78);--night:var(--h2)}
+html[data-tema=css]:root{--mint:#ef4579;--mint-d:#c62f5f;--mint-t:light-dark(#ffe6ee,#45182a);--h1:light-dark(#ff6a96,#a8325a);--h2:light-dark(#d23a68,#6f1d3a);--night:var(--h2)}
+html body .hero{background:linear-gradient(160deg,var(--h1),var(--h2))!important}
+html body .kpi{background:var(--h2)!important}
+html body .hero .btn{color:var(--mint-d)}
+
+/* Móvil: barra de pestañas abajo, como una app */
+@media (max-width:700px){
+  html body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  html body .bar0{backdrop-filter:none;background:var(--card)}
+  html body .bar0 .wrap{min-height:58px}
+  html body .brand span{display:block}
+  html body .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line);overflow:visible}
+  html body .tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;font-weight:800;border-radius:12px;text-align:center}
+  html body .tabs a::before{content:"";width:24px;height:24px;background:currentColor}
+  html body .tabs a.on{background:var(--mint-t)}
+  html body .qnav{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));background:var(--bg);padding:10px 0;margin-top:10px;z-index:5}
+  html body .hero h1{font-size:34px}
+  html body .hero .ring{width:150px}
+  html body .hero .acts .btn{flex:1 1 100%}
+  html body .th{padding:18px}
+  html body .th pre{font-size:12.5px}
+  .apx-toast{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+html body .tabs a[data-v=inicio]::before{-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011%2012%203l9%208%27/%3E%3Cpath%20d%3D%27M5%2010v10h5v-6h4v6h5V10%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011%2012%203l9%208%27/%3E%3Cpath%20d%3D%27M5%2010v10h5v-6h4v6h5V10%27/%3E%3C/svg%3E") center/contain no-repeat}html body .tabs a[data-v=teoria]::before{-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%205c3-1.5%206-1.5%209%200v15c-3-1.5-6-1.5-9%200Z%27/%3E%3Cpath%20d%3D%27M21%205c-3-1.5-6-1.5-9%200v15c3-1.5%206-1.5%209%200Z%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%205c3-1.5%206-1.5%209%200v15c-3-1.5-6-1.5-9%200Z%27/%3E%3Cpath%20d%3D%27M21%205c-3-1.5-6-1.5-9%200v15c3-1.5%206-1.5%209%200Z%27/%3E%3C/svg%3E") center/contain no-repeat}html body .tabs a[data-v=tests]::before{-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2718%27%20height%3D%2718%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27m8%2012%203%203%205-6%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%273%27%20width%3D%2718%27%20height%3D%2718%27%20rx%3D%274%27/%3E%3Cpath%20d%3D%27m8%2012%203%203%205-6%27/%3E%3C/svg%3E") center/contain no-repeat}html body .tabs a[data-v=tarjetas]::before{-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276%27%20y%3D%273%27%20width%3D%2714%27%20height%3D%2718%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M3%207v12a2%202%200%200%200%202%202%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%276%27%20y%3D%273%27%20width%3D%2714%27%20height%3D%2718%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M3%207v12a2%202%200%200%200%202%202%27/%3E%3C/svg%3E") center/contain no-repeat}html body .tabs a[data-v=historial]::before{-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020V10M10%2020V4M16%2020v-7M21%2020H3%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020V10M10%2020V4M16%2020v-7M21%2020H3%27/%3E%3C/svg%3E") center/contain no-repeat}

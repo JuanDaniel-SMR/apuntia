@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="ftp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FTP · Apuntia</title>
 <meta name="claude:search" content="App de estudio del tema FTP (File Transfer Protocol) con panel de progreso, teoría resumida, simulador animado de los modos activo y pasivo, terminal FTP de práctica, tarjetas de repaso y tests tipo examen de 15 preguntas. Tiene tests por apartado, simulacro, tests aleatorios y repaso de fallos, con puntos, nota sobre 10, racha y cronómetro. Guarda el progreso y el historial en el navegador.">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#1fbf86">
+<meta name="theme-color" content="#2e8bff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -44,6 +44,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
 <link rel="stylesheet" href="../assets/apuntia.css">
 <script src="../assets/config.js"></script>
 <script src="../assets/sync.js"></script>
+<script src="../assets/fx.js" defer></script>
 </head>
 <body>
 
@@ -781,6 +782,7 @@ function answer(o) {
   if (ok) { S.correct++; delete S.fails[qi]; c.streak = (c.streak || 0) + 1; c.bestStreak = Math.max(c.bestStreak || 0, c.streak); }
   else { S.fails[qi] = 1; c.streak = 0; }
   save(); renderQuiz(); $("qNext").focus();
+  window.APX && APX.answer(ok, c.streak || 0);
 }
 
 function finish() {
@@ -807,6 +809,7 @@ function renderResult(c, score, total) {
     <div class="rev" id="rev">${c.qs.map((qi, k) => { const q = Q[qi], a = c.answers[k], ok = a === 0;
       return `<div class="card ri ${ok ? "" : "bad"}"><b>${k + 1}. ${esc(q.q)}</b>${q.imp ? ' <span class="imp">★</span>' : ""}
         ${ok ? "" : `<p>Tu respuesta: ${esc(q.o[a])}</p>`}<p>Correcta: <b>${esc(q.o[0])}</b></p><p>${esc(q.e)}</p></div>`; }).join("")}</div>`;
+  window.APX && APX.result(score, total);
   requestAnimationFrame(() => requestAnimationFrame(() => { const a = $("resArc"); if (a) a.style.strokeDashoffset = 326.7 * (1 - pct); }));
   $("back").onclick = () => go("tests");
   $("again").onclick = () => { const p = PRE.find(x => x.id === c.id); p ? startTest(p.id, p.name, p.qs) : startRandom(c.id); };

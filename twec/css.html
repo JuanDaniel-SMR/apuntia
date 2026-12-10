@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="css">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSS · Apuntia</title>
 <meta name="claude:search" content="App de estudio del tema de CSS de Tecnologías Web en Entorno Cliente (TWEC): teoría resumida con código, tests tipo examen de 15 preguntas por apartado, simulacro, aleatorios, repaso de fallos, tarjetas e historial.">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#1fbf86">
+<meta name="theme-color" content="#ef4579">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -44,6 +44,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
 <link rel="stylesheet" href="../assets/apuntia.css">
 <script src="../assets/config.js"></script>
 <script src="../assets/sync.js"></script>
+<script src="../assets/fx.js" defer></script>
 </head>
 <body>
 
@@ -199,7 +200,8 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
 .comp code{background:var(--card)}
 .vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 @media(max-width:900px){.tlay{grid-template-columns:1fr}.toc{position:static;display:flex;overflow-x:auto;gap:6px}.toc a{flex:none;border:1px solid var(--line);border-radius:20px}}
-@media(max-width:640px){.comps,.acc,.vs{grid-template-columns:1fr}}
+.vs3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.comps,.acc,.vs,.vs3{grid-template-columns:1fr}}
 </style>
 <style>
 .sim{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -234,7 +236,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
 <section class="view" id="v-teoria">
   <div class="band"><div class="wrap">
     <div class="tools">
-      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Resumen de los apuntes de Moodle y las tareas UD2T1–UD2T10. Lo más preguntado va con borde azul y ★.</p></div>
+      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Resumen de los apuntes de Moodle y las tareas UD2T1–UD2T10. Lo más preguntado va marcado en amarillo con ★.</p></div>
       <label class="switch"><input type="checkbox" id="onlyImp"> Solo lo importante ★</label>
     </div>
     <div class="tlay">
@@ -248,7 +250,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
     color: blue;    /* propiedad: valor; */
     font-size: 16px;
 }</pre>
-    <div class="vs" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="vs vs3">
       <div class="comp"><h4>En línea</h4><p>Atributo <code>style</code> en la etiqueta. Mezcla contenido y diseño.</p></div>
       <div class="comp"><h4>Interno</h4><p>Dentro de <code>&lt;style&gt;</code> en el <code>&lt;head&gt;</code>. Solo para esa página.</p></div>
       <div class="comp"><h4>Externo ★</h4><p>Archivo <code>.css</code> enlazado con <code>&lt;link&gt;</code> en el <code>&lt;head&gt;</code>. El recomendado.</p></div>
@@ -851,6 +853,7 @@ function answer(o) {
   if (ok) { S.correct++; delete S.fails[qi]; c.streak = (c.streak || 0) + 1; c.bestStreak = Math.max(c.bestStreak || 0, c.streak); }
   else { S.fails[qi] = 1; c.streak = 0; }
   save(); renderQuiz(); $("qNext").focus();
+  window.APX && APX.answer(ok, c.streak || 0);
 }
 
 function finish() {
@@ -877,6 +880,7 @@ function renderResult(c, score, total) {
     <div class="rev" id="rev">${c.qs.map((qi, k) => { const q = Q[qi], a = c.answers[k], ok = a === 0;
       return `<div class="card ri ${ok ? "" : "bad"}"><b>${k + 1}. ${esc(q.q)}</b>${q.imp ? ' <span class="imp">★</span>' : ""}
         ${ok ? "" : `<p>Tu respuesta: ${esc(q.o[a])}</p>`}<p>Correcta: <b>${esc(q.o[0])}</b></p><p>${esc(q.e)}</p></div>`; }).join("")}</div>`;
+  window.APX && APX.result(score, total);
   requestAnimationFrame(() => requestAnimationFrame(() => { const a = $("resArc"); if (a) a.style.strokeDashoffset = 326.7 * (1 - pct); }));
   $("back").onclick = () => go("tests");
   $("again").onclick = () => { const p = PRE.find(x => x.id === c.id); p ? startTest(p.id, p.name, p.qs) : startRandom(c.id); };
