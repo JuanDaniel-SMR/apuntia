@@ -372,7 +372,17 @@ const ASIG = [
     { name: "CSS", icon: "{ }", c: "#ef4579", cd: "#c62f5f", desc: "UD2 · Selectores, colores, cajas, display…", href: "twec/css.html", key: "cssEstudio.v1", total: 75, prac: 10, vids: 0, ej: 20 } ] },
   { name: "Aplicaciones Web", short: "AW", temas: [
     { name: "Intro AW", icon: "AW", c: "#00a3b4", cd: "#008290", desc: "Tema 1 · Servidor, red, Nginx, SSH y Docker", href: "aw/intro.html", visit: "awintro", prac: 8, vids: 0 },
-    { name: "WordPress", icon: "WP", c: "#2271b1", cd: "#1b5a8e", desc: "Tema 2 · CMS, Docker Compose y administración", href: "aw/wordpress.html", visit: "wordpress", prac: 8, vids: 0 } ] }
+    { name: "WordPress", icon: "WP", c: "#2271b1", cd: "#1b5a8e", desc: "Tema 2 · CMS, Docker Compose y guía de administración", href: "aw/wordpress.html", visit: "wordpress", prac: 8, vids: 0, guia: true } ] },
+  { name: "Sistemas Operativos en Red", short: "SOR", temas: [
+    { name: "Linux", icon: "$_", c: "#e0a21c", cd: "#b3810f", desc: "Tema 0 · Comandos, permisos, usuarios y procesos", href: "sor/linux.html", visit: "linux", prac: 4, vids: 0 },
+    { name: "Shell Scripts", icon: "#!", c: "#2f9e44", cd: "#257e36", desc: "Tema 0 · Variables, if, case y bucles en bash", href: "sor/scripts.html", visit: "scripts", prac: 12, vids: 0 },
+    { name: "Redes Windows", icon: "WS", c: "#0078d4", cd: "#0060aa", desc: "Tema 1 · S.O. en red y Windows Server", href: "sor/redes-windows.html", visit: "redeswin", prac: 6, vids: 0 },
+    { name: "Dominio y AD", icon: "AD", c: "#5f3dc4", cd: "#4c319d", desc: "Tema 2 · Active Directory y controladores de dominio", href: "sor/dominio.html", visit: "dominio", prac: 4, vids: 0 } ] },
+  { name: "Seguridad Informática", short: "Seguridad", temas: [
+    { name: "Conceptos", icon: "CIA", c: "#c2255c", cd: "#9b1e4a", desc: "Tema 1 · CIA, malware, ataques y leyes", href: "seg/conceptos.html", visit: "segt1", prac: 9, vids: 0 },
+    { name: "FreeFileSync", icon: "FFS", c: "#1c7ed6", cd: "#1665ab", desc: "Sincronizar carpetas y programar copias", href: "seg/freefilesync.html", visit: "ffs", prac: 5, vids: 0 },
+    { name: "Equipos", icon: "CPD", c: "#d9480f", cd: "#ae3a0c", desc: "Tema 2 · CPD, centro de respaldo y SAI", href: "seg/equipos.html", visit: "segt2", prac: 3, vids: 0 },
+    { name: "Almacenamiento", icon: "RAID", c: "#7048e8", cd: "#5a3aba", desc: "Tema 3 · RAID, LVM y copias de seguridad", href: "seg/almacenamiento.html", visit: "segt3", prac: 19, vids: 0 } ] }
 ];
 const GOAL = 1, XP_LVL = 300;
 const NAV = [
@@ -451,7 +461,7 @@ function render() {
     <div class="tg">${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${t.c};--cd:${t.cd}">
       <div class="thd"><div class="tic">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
       ${t.key ? `<div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>` : ""}
-      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}${t.prac ? `<span class="tag">${t.prac} prácticas</span>` : ""}${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}${t.ej ? `<span class="tag">${t.ej} de código</span>` : ""}</div>
+      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}${t.prac ? `<span class="tag">${t.prac} prácticas</span>` : ""}${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}${t.ej ? `<span class="tag">${t.ej} de código</span>` : ""}${t.guia ? `<span class="tag">Guía paso a paso</span>` : ""}</div>
       <div class="tfoot"><span class="tag ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best >= 0 ? "Mejor nota " + String(t.best).replace(".", ",") : t.seen ? "Ya lo has visto" : "Sin empezar"}</span><span class="btn">${t.S.current ? "Continuar" : t.seen ? "Repasar" : "Empezar"}</span></div>
     </a>`).join("")}</div>
   </section>`).join("");
@@ -750,7 +760,7 @@ const H2SMR = (() => {
   });
   return out;
 })();
-const DEFAULT_HOR = [];
+const DEFAULT_HOR = H2SMR;
 const getHor = () => { const h = load("apuntia.horario"); if (!h.slots) h.slots = DEFAULT_HOR.map(x => Object.assign({}, x)); return h; };
 const saveHor = h => { try { localStorage.setItem("apuntia.horario", JSON.stringify(h)); } catch (e) {} };
 let horDay = Math.min(4, Math.max(0, (new Date().getDay() + 6) % 7));

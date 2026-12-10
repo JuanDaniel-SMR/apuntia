@@ -68,6 +68,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
     </a>
     <nav class="tabs">
       <a href="#inicio" data-v="inicio">Inicio</a>
+      <a href="#guia" data-v="guia">Guía</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
     </nav>
@@ -122,6 +123,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
     <div><h1>Gestores de contenidos y WordPress</h1><p class="sub">Tema 2 · Qué es un CMS, instalación con Docker y administración de WordPress.</p></div>
   </div></div>
   <div class="band" style="padding-bottom:0"><div class="wrap"><div class="choose">
+    <a href="#guia"><span class="ci" style="background:#e5484d"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg></span><span><b>Guía paso a paso</b><span>Cómo hacer la tarea de Administración de WordPress, apartado por apartado</span></span></a>
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>CMS, Docker Compose, roles, Astra, Elementor y plugins</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>8 prácticas de Moodle</span></span></a>
     
@@ -389,6 +391,159 @@ networks:
   </div></div>
 </section>
 
+<section class="view" id="v-guia">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Guía: Administración de WordPress</h2><p class="lead">Todo lo que pide la tarea, con los clics exactos. Marca cada apartado cuando lo tengas hecho.</p>
+    <div class="gprog"><div><i id="gbar"></i></div><b id="gnum"></b></div>
+    <div id="guide">
+  <article class="th card isimp" id="g-antes"><h3>Antes de empezar <span class="imp">★ LEE ESTO</span></h3>
+    <ol>
+      <li>Arranca tu Debian y comprueba que WordPress está en marcha: <code>cd /root/docker/wordpress</code> y <code>docker compose ps</code> (los 2 contenedores en <b>Up</b>). Si no: <code>docker compose up -d</code>.</li>
+      <li>Desde tu equipo abre <code>http://IP_DEL_SERVIDOR:8082/wp-admin</code> y entra con tu administrador.</li>
+      <li>Ten abierto tu <b>diario</b> (Google Docs): cada clase pones la fecha, lo que has hecho y las capturas.</li>
+    </ol>
+    <p class="note">Si al instalar un plugin o un tema te pide datos de <b>FTP</b>, es un problema de permisos: en el servidor haz <code>chmod -R 777 /root/docker/wordpress/data_wordpress</code> y recarga. Si una imagen «excede el tamaño máximo», hazla más pequeña (no debe pasar de 200–300 KB).</p>
+    <p class="note">Tamaños: favicon (icono del sitio) <b>512 × 512 px</b>. Logo PNG con fondo transparente y más ancho que alto. Fotos en JPG o WebP. Apunta de dónde sacas cada imagen o con qué programa la has hecho.</p>
+  </article>
+
+  <article class="th card isimp" id="g-preguntas"><h3>1 · Importancia y uso de los CMS <span class="imp">13/11</span></h3>
+    <p>Contesta en el diario, con tus palabras:</p>
+    <ul>
+      <li><b>Página estática</b>: HTML y CSS fijos. Todos los visitantes ven lo mismo y para cambiar algo hay que editar el código y subirlo otra vez al servidor.</li>
+      <li><b>Página dinámica</b>: el servidor la genera en cada visita con un lenguaje como PHP y una base de datos, así que el contenido cambia sin tocar código (entradas, comentarios, usuarios).</li>
+      <li><b>Justificación (6 líneas)</b>, ideas que puedes usar: los redactores publican las noticias semanales sin saber programar; los <b>roles</b> reparten el trabajo (el colaborador escribe y el editor revisa y publica); un plugin añade el foro de soporte; el diseño se cambia una vez en el tema y se aplica a toda la web; todo queda en una base de datos fácil de respaldar; con HTML a mano cada cambio lo tendría que hacer un informático.</li>
+      <li><b>Logotipo</b>: descríbelo y di con qué lo has hecho (Canva, Photoshop, una IA…). <b>Colores corporativos</b>: captura de la paleta. <b>Tipografía</b>: fuente de los títulos y del texto.</li>
+    </ul>
+  </article>
+
+  <article class="th card isimp" id="g-astra"><h3>2 · Personalizar con Astra <span class="imp">13/11</span></h3>
+    <p><b>Instalar el tema</b>: Apariencia › Temas › <b>Añadir nuevo tema</b> › busca «Astra» › <b>Instalar</b> › <b>Activar</b>.</p>
+    <p>Ahora ve a <b>Apariencia › Personalizar</b> y haz esto (captura de cada cosa):</p>
+    <ol>
+      <li><b>Logo y favicon</b>: Cabecera › Identidad del sitio (o «Site Identity») › <b>Seleccionar logotipo</b>. Debajo, <b>Icono del sitio</b> › sube tu imagen de 512 × 512.</li>
+      <li><b>Colores</b>: Global › <b>Colores</b> › en la paleta cambia el color de tema (primario), enlaces, texto y fondo por tus colores corporativos.</li>
+      <li><b>Tipografía</b>: Global › <b>Tipografía</b> › elige la fuente de los <b>encabezados</b> y la del <b>cuerpo</b>.</li>
+      <li><b>Cabecera</b>: Cabecera › <b>Constructor de cabecera</b> (Header Builder): coloca el logo a la izquierda y el menú principal a la derecha. Pulsa en el menú para elegir cuál se muestra.</li>
+      <li><b>Pie de página</b>: Pie de página › <b>Constructor de pie</b> (Footer Builder): pulsa <b>+</b> y añade <b>Copyright</b> (ej. «© 2026 Kebab Lovers»), un <b>Menú</b> o HTML con los enlaces legales (Aviso legal, Privacidad, Cookies) y <b>Social</b> con tus redes.</li>
+      <li>Pulsa <b>Publicar</b> arriba.</li>
+    </ol>
+    <p class="note">Si el logo no se ve con la cabecera transparente: Personalizar › Cabecera transparente › desactiva «Logo diferente para cabecera transparente».</p>
+  </article>
+
+  <article class="th card isimp" id="g-paginas"><h3>3 · Páginas y menú <span class="imp">17/11</span></h3>
+    <ol>
+      <li><b>Páginas › Añadir nueva</b> y crea: <b>Inicio</b>, <b>Contacto</b>, <b>Sobre nosotros</b>, <b>Blog</b> (vacía) y tu <b>página privada</b>. Publica cada una.</li>
+      <li><b>Ajustes › Lectura</b> › «Tu página de inicio muestra»: <b>Una página estática</b>. Portada: <b>Inicio</b>. Página de entradas: <b>Blog</b>. Guardar.</li>
+      <li><b>Apariencia › Menús</b>: crea el menú «Principal», añade las páginas, marca la ubicación <b>Menú principal</b> y guarda.</li>
+    </ol>
+  </article>
+
+  <article class="th card isimp" id="g-elementor"><h3>4 · Maquetar con Elementor <span class="imp">17, 18 y 24/11</span></h3>
+    <p><b>Instalar</b>: Plugins › Añadir nuevo plugin › «Elementor» › Instalar ahora › Activar. Luego en Páginas pasa el ratón por <b>Inicio</b> › <b>Editar con Elementor</b>.</p>
+    <p><b>Ej. 1 · Sección Hero</b> (el banner de bienvenida):</p>
+    <ol>
+      <li>Pulsa el <b>+</b> del centro y elige un contenedor de 1 columna.</li>
+      <li>Con el contenedor seleccionado: pestaña <b>Estilo</b> › Fondo › <b>Clásico</b> (sube tu imagen) o <b>Degradado</b> (elige 2 colores). En <b>Diseño</b> sube la altura mínima (ej. 500 px) y centra el contenido.</li>
+      <li>Arrastra desde la izquierda un widget <b>Encabezado</b> (tu título) y un <b>Editor de texto</b> (un párrafo). Si quieres, un <b>Botón</b> que lleve a Contacto.</li>
+    </ol>
+    <p><b>Ej. 2 · Nuestros servicios</b>:</p>
+    <ol>
+      <li>Añade otro contenedor y elige la estructura de <b>3 columnas</b>.</li>
+      <li>En cada columna arrastra un widget <b>Caja de icono</b> (o Caja de imagen): icono, título y una frase.</li>
+      <li>Arriba de las columnas, un <b>Encabezado</b> «Nuestros servicios». Pulsa <b>Publicar</b>.</li>
+    </ol>
+    <p><b>Ej. 3 · Contacto</b>:</p>
+    <ol>
+      <li>Plugins › Añadir nuevo › <b>WPForms</b> (o Fluent Forms) › Instalar › Activar.</li>
+      <li>WPForms › <b>Añadir nuevo</b> › plantilla «Formulario de contacto simple». Ya trae Nombre, Email y Mensaje: arrastra un campo <b>Texto de una línea</b> y llámalo «Asunto». <b>Guardar</b>.</li>
+      <li>Edita la página Contacto con Elementor › busca el widget <b>WPForms</b> › arrástralo › elige tu formulario › Publicar.</li>
+    </ol>
+    <p><b>Ej. 4 · Sobre nosotros</b>: con Encabezados, Editor de texto e Imágenes haz 4 bloques: <b>propósito</b> (qué hacéis y para quién), <b>origen</b> (cómo empezó), <b>las personas</b> (fotos y nombres del equipo) y <b>pruebas</b> (opiniones de clientes, premios, cifras).</p>
+    <p><b>Ej. 5 · Página privada</b>: edita la página en el editor de WordPress › panel derecho › <b>Estado y visibilidad</b> › <b>Privada</b> › Actualizar.</p>
+    <p class="note">Ojo: «Privada» solo la ven administradores y editores. Si quieres que la vean los suscriptores, ponla <b>Protegida con contraseña</b> y dales la contraseña, o usa un plugin como <b>Members</b> para elegir qué roles la ven.</p>
+    <p class="note">Si Elementor no te funciona, haz lo mismo con el editor de bloques: bloques Portada (hero), Columnas, Encabezado y Párrafo. A la profesora le vale.</p>
+  </article>
+
+  <article class="th card isimp" id="g-roles"><h3>5 · Usuarios, roles y permisos <span class="imp">24/11</span></h3>
+    <ol>
+      <li><b>Blog</b>: ya está si hiciste el paso 3 (Ajustes › Lectura › Página de entradas: Blog).</li>
+      <li><b>Categorías</b>: Entradas › <b>Categorías</b> › escribe el nombre (Eventos, Noticias, Recomendaciones…) › Añadir nueva categoría.</li>
+      <li><b>Usuarios › Añadir nuevo usuario</b>:
+        <ul>
+          <li><code>editor</code> / contraseña <code>editor</code> › Perfil: <b>Editor</b>.</li>
+          <li><code>autor</code> / <code>autor</code> › Perfil: <b>Autor</b>.</li>
+          <li><code>cola</code> / <code>cola</code> › Perfil: <b>Colaborador</b>.</li>
+          <li>Uno más con Perfil: <b>Suscriptor</b>.</li>
+        </ul>
+        Como las contraseñas son débiles, marca la casilla <b>«Confirmar el uso de una contraseña débil»</b>. Pon un email distinto a cada uno (puede ser inventado, ej. <code>autor@kebab.com</code>).</li>
+      <li>Abre una <b>ventana de incógnito</b> (Ctrl + Mayús + N) y entra en <code>/wp-admin</code> con cada usuario. Haz captura del menú de la izquierda de cada uno.</li>
+    </ol>
+    <table class="tb">
+      <tr><td><b>Autor</b></td><td>Ve Entradas, Medios, Comentarios y Perfil. <b>No</b> ve Plugins, Apariencia ni Ajustes. Escribe una entrada: <b>sí puede publicarla</b> él solo.</td></tr>
+      <tr><td><b>Colaborador</b></td><td>Escribe una entrada pero el botón dice <b>«Enviar para revisión»</b>: <b>no puede publicar</b> (ni subir imágenes).</td></tr>
+      <tr><td><b>Editor</b></td><td>Entradas › filtra por <b>Pendiente</b> › abre la del colaborador › <b>Publicar</b>. Puede editar las entradas de todos y gestionar categorías, pero no plugins ni temas.</td></tr>
+      <tr><td><b>Suscriptor</b></td><td>Solo ve su <b>Perfil</b>: puede leer la web, comentar y cambiar sus datos.</td></tr>
+    </table>
+    <p>Al escribir cada entrada, en el panel derecho marca su <b>Categoría</b>. Captura final: abre el Blog en incógnito <b>sin iniciar sesión</b> para que se vean todas las entradas como las vería cualquiera.</p>
+  </article>
+
+  <article class="th card isimp" id="g-backup"><h3>6 · Copias de seguridad con UpdraftPlus <span class="imp">27/11</span></h3>
+    <ol>
+      <li>Plugins › Añadir nuevo › «<b>UpdraftPlus</b>» › Instalar › Activar.</li>
+      <li>Ajustes › <b>Copias de seguridad UpdraftPlus</b> › botón <b>Respaldar ahora</b>.</li>
+      <li>Deja marcadas <b>«Incluir la base de datos»</b> e <b>«Incluir los archivos»</b> › Respaldar ahora. Espera a que acabe.</li>
+      <li>Abajo, en <b>Copias de seguridad existentes</b>, pulsa los botones <b>Base de datos</b>, <b>Plugins</b>, <b>Temas</b>, <b>Subidas</b> y <b>Otros</b> y luego «Descargar a tu equipo».</li>
+      <li>En tu carpeta de Descargas: clic derecho en el archivo › <b>Propiedades</b> › captura (se ve el nombre, el tamaño y la fecha).</li>
+    </ol>
+  </article>
+
+  <article class="th card isimp" id="g-seguridad"><h3>7 · Seguridad: cambiar la ruta del login <span class="imp">27/11</span></h3>
+    <ol>
+      <li>Plugins › Añadir nuevo › «<b>WPS Hide Login</b>» › Instalar › Activar.</li>
+      <li>Ajustes › <b>Generales</b> › baja del todo › <b>URL de acceso</b>: <code>acceso-privado</code> › Guardar cambios.</li>
+      <li><b>Apúntate la nueva dirección</b>: <code>http://IP:8082/acceso-privado</code>.</li>
+      <li>Abre una ventana de <b>incógnito</b> y entra en <code>http://IP:8082/wp-admin</code>: ya no te lleva al login (sale «página no encontrada»). Captura.</li>
+    </ol>
+    <p class="note">Si se te olvida la ruta: en el servidor borra la carpeta del plugin y vuelve el login normal: <code>rm -r /root/docker/wordpress/data_wordpress/wp-content/plugins/wps-hide-login</code></p>
+    <p>Si en vez de eso usas <b>Wordfence</b>: instálalo, actívalo y sigue el asistente; tiene cortafuegos y escáner de malware.</p>
+  </article>
+
+  <article class="th card isimp" id="g-actualizar"><h3>8 · Actualizaciones y estadísticas <span class="imp">27/11</span></h3>
+    <ol>
+      <li><b>Escritorio › Actualizaciones</b>: mira la versión de WordPress, y si hay temas o plugins pendientes, márcalos y pulsa <b>Actualizar</b>. Captura antes y después.</li>
+      <li>Plugins › Añadir nuevo › «<b>WP Statistics</b>» › Instalar › Activar.</li>
+      <li>Menú <b>Estadísticas › Ajustes</b>: revisa las opciones (seguimiento de visitas, privacidad) › Guardar. Captura de la configuración.</li>
+      <li>Visita tu web desde otra ventana y luego mira <b>Estadísticas › Resumen</b>: ya aparecen las visitas.</li>
+    </ol>
+  </article>
+
+  <article class="th card" id="g-entrega"><h3>Antes de entregar</h3>
+    <ul>
+      <li>En el diario, todo ordenado por fecha y con capturas de cada apartado.</li>
+      <li>Sin faltas de ortografía y con buen diseño.</li>
+      <li>La profesora tiene permiso de edición en el diario.</li>
+      <li>Lo que no acabes en clase lo terminas en casa: <b>exporta la máquina virtual</b> (VirtualBox › Archivo › Exportar servicio virtualizado) y llévatela.</li>
+    </ul>
+  </article>
+
+    </div>
+  </div></div>
+</section>
+<style>
+.gprog{display:flex;align-items:center;gap:12px;margin:0 0 18px}.gprog>div{flex:1;height:14px;border-radius:9px;background:var(--ice);overflow:hidden}.gprog i{display:block;height:100%;width:0;background:var(--mint);border-radius:9px;transition:width .4s}.gprog b{font:900 15px Nunito,sans-serif;color:var(--mint-d)}
+#guide{display:grid;gap:16px}#guide .th ol{margin:10px 0;padding-left:22px}#guide .th li{margin:8px 0}
+.gdone{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--ice);font-weight:800;cursor:pointer}.gdone input{width:22px;height:22px;accent-color:var(--mint)}
+.th.isdone{border-color:var(--mint)}
+</style>
+<script>
+{
+const KEY = "apuntia.guia.wordpress"; let D = {}; try { D = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const arts = [...document.querySelectorAll("#guide .th")];
+const upd = () => { const n = arts.filter(a => D[a.id]).length; document.getElementById("gbar").style.width = (n / arts.length * 100) + "%"; document.getElementById("gnum").textContent = n + " / " + arts.length + " hecho"; };
+arts.forEach(a => { const l = document.createElement("label"); l.className = "gdone"; l.innerHTML = '<input type="checkbox"> Lo tengo hecho'; const c = l.querySelector("input"); c.checked = !!D[a.id]; a.classList.toggle("isdone", c.checked); c.onchange = () => { if (c.checked) D[a.id] = Date.now(); else delete D[a.id]; a.classList.toggle("isdone", c.checked); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} upd(); }; a.appendChild(l); });
+upd();
+}
+</script>
 <!-- ================= PRÁCTICA ================= -->
 <section class="view" id="v-practica">
   <div class="band"><div class="wrap">
@@ -402,7 +557,7 @@ networks:
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ths = [...document.querySelectorAll(".th")];
+const ths = [...document.querySelectorAll("#theory .th")];
 $("toc").innerHTML = ths.map(a => `<a href="#teoria" data-t="${a.id}" class="${a.classList.contains("isimp") ? "i" : ""}">${esc(a.querySelector("h3").firstChild.textContent.trim())}</a>`).join("");
 $("toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.dataset.t).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
 const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.classList.toggle("on", a.dataset.t === en.target.id)); }), { rootMargin: "-90px 0px -65% 0px" });
@@ -411,7 +566,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica"];
+const VIEWS = ["inicio", "guia", "teoria", "practica"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="segt1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conceptos de seguridad · Apuntia</title>
+<meta name="claude:search" content="Apuntia: apuntes de Conceptos básicos de seguridad (Seguridad Informática, 2º SMR) con teoría por apartados y las prácticas de Moodle.">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#c2255c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Apuntia">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: app de estudio seria y limpia, como un buen producto educativo
+   IDEA: el examen tipo test con lo importante rodeado en boli azul, y el canal de control/datos como motivo
+   PICTURE: panel de progreso con anillo de dominio; simulador animado de conexiones en la teoría
+   COLOUR/TYPE: tinta #06222e + hielo, boli azul para lo importante, rosa como único acento; Space Grotesk + Inter
+   LAYOUT: barra superior fija, banda de tinta en el inicio, contenido a 1120px, una columna en móvil */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--card:light-dark(#ffffff,#0c3242);--ice:light-dark(#e3f3f9,#0a2b38);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4d6873,#9cbcc9);--line:light-dark(#d3e6ed,#1c4556);--pen:light-dark(#1f5fe0,#7aa8ff);--pink:#ff2e7e;--ok:light-dark(#0a8a55,#4fd69a);--okbg:light-dark(#e2f7ec,#0f3d2c);--bad:light-dark(#d2124a,#ff7aa0);--badbg:light-dark(#ffe6ee,#4a1428);--night:light-dark(#06222e,#03161e);--shadow:light-dark(0 1px 2px #06222e10,0 6px 24px #06222e0d,0 1px 2px #0006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.imp{display:inline-flex;align-items:center;font:600 12px/1 Inter,sans-serif;color:var(--pen);border:2px solid var(--pen);border-radius:20px 14px 18px 12px;padding:4px 9px;transform:rotate(-1.5deg);white-space:nowrap}
+.btn{border-radius:12px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0 20px;font-weight:600;background:var(--pink);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px #ff2e7e40}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}.btn.ghost:hover{box-shadow:none;background:color-mix(in srgb,currentColor 8%,transparent)}
+.btn.ink{background:var(--ink);color:var(--bg)}.btn.ink:hover{box-shadow:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.h2{font-size:clamp(24px,3vw,30px);margin:0 0 6px}.lead{color:var(--soft);margin:0 0 20px}
+.band{padding:clamp(28px,4vw,56px) 0}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../assets/apuntia.css">
+<script src="../assets/config.js"></script>
+<script src="../assets/sync.js"></script>
+</head>
+<body>
+
+<style>
+.bar0{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:20;background:color-mix(in srgb,var(--night) 94%,transparent);backdrop-filter:blur(10px);color:#e6f4f9;border-bottom:1px solid #ffffff14}
+.bar0 .wrap{display:flex;align-items:center;gap:20px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;white-space:nowrap;color:inherit;text-decoration:none}
+.brand svg{flex:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.tabs a{flex:none;padding:10px 14px;border-radius:10px;color:#9cbcc9;text-decoration:none;font-weight:600;font-size:15px}
+.tabs a:hover{color:#fff;background:#ffffff10}
+.tabs a.on{color:#fff;background:#ffffff1a;box-shadow:inset 0 -2px 0 var(--pink)}
+.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;color:#e6f4f9;text-decoration:none;font:600 22px/1 Inter,sans-serif;background:#ffffff10}.back:hover{background:#ffffff22}
+@media(max-width:700px){.brand span{display:none}.tabs{margin-left:0}.bar0 .wrap{gap:10px}}
+</style>
+<div class="bar0">
+  <div class="wrap">
+    <a class="back" href="../" aria-label="Volver a mis asignaturas" title="Mis asignaturas">‹</a>
+    <a class="brand" href="#inicio" aria-label="Inicio del tema">
+      <img src="../icons/icon-192.png" width="34" height="34" alt="" style="border-radius:10px">
+      <span>apuntia<small>Seguridad · Tema 1</small></span>
+    </a>
+    <nav class="tabs">
+      <a href="#inicio" data-v="inicio">Inicio</a>
+      <a href="#teoria" data-v="teoria">Teoría</a>
+      <a href="#practica" data-v="practica">Práctica</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ================= INICIO ================= -->
+<style>
+.hero{background:var(--night);color:#e6f4f9;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 10%,#1f5fe033,transparent 70%),radial-gradient(500px 260px at 10% 110%,#ff2e7e22,transparent 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,56px)}
+.hero h1{font-size:clamp(36px,5.5vw,56px);line-height:1.02}
+.hero p.sub{color:#9cbcc9;font-size:17px;margin:14px 0 24px;max-width:52ch}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn.ghost{color:#e6f4f9}
+.ringbox{display:grid;place-items:center;gap:6px;text-align:center}
+.ring{position:relative;width:min(240px,62vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 clamp(40px,6vw,56px)/1 "Space Grotesk",sans-serif}
+.ring small{color:#9cbcc9;font-size:14px;margin-top:4px}
+.ringbox p{margin:0;color:#9cbcc9;font-size:14px;max-width:30ch}
+.kpis{position:relative;max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff14;border-top:1px solid #ffffff14}
+.kpi{background:var(--night);padding:18px max(2vw,14px)}
+.kpi b{display:block;font:700 clamp(24px,3.4vw,32px)/1.1 "Space Grotesk",sans-serif;color:#fff}
+.kpi span{color:#9cbcc9;font-size:14px}
+.kpis-wrap{background:#ffffff14}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.ringbox{order:-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.topics{padding:8px 0}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:16px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow h3{font-size:16px}.trow small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.meter{height:10px;border-radius:10px;background:var(--ice);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:10px;background:var(--pen);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:5px}
+.mini{min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:14px}
+.mini:hover{border-color:var(--pen);color:var(--pen)}
+.reco{padding:22px;display:grid;gap:14px}
+.reco h3{font-size:20px}.reco p{margin:0;color:var(--soft)}
+.cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.cheat div{background:var(--ice);border-radius:12px;padding:10px 12px}
+.cheat b{display:block;font:700 22px "Space Grotesk",sans-serif}.cheat span{font-size:13px;color:var(--soft)}
+@media(max-width:860px){.dash{grid-template-columns:1fr}}
+@media(max-width:520px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .tm{grid-column:1/-1;order:3}}
+</style>
+
+<section class="view" id="v-inicio">
+  <div class="hero"><div class="wrap" style="grid-template-columns:1fr">
+    <div><h1>Conceptos básicos de seguridad</h1><p class="sub">Tema 1 · Qué proteger, CIA, autenticación, malware, ataques y leyes.</p></div>
+  </div></div>
+  <div class="band" style="padding-bottom:0"><div class="wrap"><div class="choose">
+    
+    <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>CIA, activa/pasiva, malware, ataques y legislación</span></span></a>
+    <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>9 prácticas de Moodle</span></span></a>
+    
+  </div></div></div>
+  <div style="height:40px"></div>
+</section>
+
+<!-- ================= TEORÍA ================= -->
+
+<style>
+.tlay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;align-items:start}
+.toc{position:sticky;top:86px;display:grid;gap:2px}
+.toc a{display:block;padding:8px 12px;border-radius:10px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:500;border-left:3px solid transparent}
+.toc a:hover{background:var(--ice);color:var(--ink)}
+.toc a.on{color:var(--ink);background:var(--ice);border-left-color:var(--pink)}
+.toc a.i::after{content:" ★";color:var(--pen)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:44px;height:26px;border-radius:26px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.switch input:checked{background:var(--pen)}.switch input:checked::after{transform:translateX(18px)}
+.th{padding:clamp(18px,3vw,28px);margin-bottom:16px;scroll-margin-top:84px}
+.th.isimp{border:2px solid var(--pen);border-radius:24px 16px 26px 14px}
+.th h3{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.th p{margin:10px 0}.th ul{margin:10px 0;padding-left:20px}.th li{margin:7px 0}
+.pen{color:var(--pen);font-weight:600;box-shadow:inset 0 -2px 0 var(--pen)}
+.only-imp .th:not(.isimp){display:none}
+.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.comp{background:var(--ice);border-radius:14px;padding:14px 16px}
+.comp h4{margin:0 0 6px;font:600 16px "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:8px}
+.comp h4 em{font-style:normal;font-size:13px;color:var(--soft);font-family:Inter,sans-serif;font-weight:500}
+.comp p{margin:0;font-size:15px}
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.acc .comp b.lvl{display:flex;gap:3px;margin-top:8px}.acc .comp b.lvl i{width:22px;height:6px;border-radius:4px;background:var(--line)}.acc .comp b.lvl i.f{background:var(--pen)}
+.tb{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tb td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb code{font:600 14px "JetBrains Mono",monospace;white-space:nowrap;background:var(--ice);padding:2px 7px;border-radius:6px}
+.note{font-size:14px;color:var(--soft)}
+.th pre{background:#04161d;color:#d6f2ea;border-radius:12px;padding:12px 14px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",monospace;margin:12px 0}
+.th p code,.th li code,.comp code{font:600 13.5px "JetBrains Mono",monospace;background:var(--ice);padding:1px 6px;border-radius:6px}
+.comp code{background:var(--card)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:900px){.tlay{grid-template-columns:1fr}.toc{position:static;display:flex;overflow-x:auto;gap:6px}.toc a{flex:none;border:1px solid var(--line);border-radius:20px}}
+.vs3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:640px){.comps,.acc,.vs,.vs3{grid-template-columns:1fr}}
+</style>
+<style>
+.sim{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.simbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--ice)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{min-height:36px;border:0;background:transparent;color:var(--soft);padding:0 16px;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.fig{position:relative;height:320px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.simcap{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between}
+.simcap p{margin:0;flex:1 1 280px}
+.simcap .n{font:700 13px Inter;color:var(--pink);display:block;margin-bottom:2px}
+.ctrl{display:flex;gap:6px}
+.ctrl button{min-width:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:0 12px}
+.ctrl button:hover{border-color:var(--pen)}
+.ctrl button:disabled{opacity:.4;cursor:default}
+</style>
+<style>
+.term{margin-top:14px;background:#04161d;color:#d6f2ea;border-radius:14px;overflow:hidden;font:14px/1.6 "JetBrains Mono",monospace;border:1px solid #ffffff14}
+.term .tt{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#0a2630;color:#9cbcc9;font:600 13px Inter,sans-serif}
+.term .tt i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tt i:nth-child(2){background:#febc2e}.term .tt i:nth-child(3){background:#28c840}
+.term .tt span{margin-left:8px}
+.tout{height:260px;overflow-y:auto;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tout .c{color:#fff}.tout .h{color:#7aa8ff}.tout .e{color:#ff7aa0}.tout .tip{color:#ffd37a}
+.tin{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #ffffff14}
+.tin label{color:#4fd69a;white-space:nowrap}
+.tin input{flex:1;background:transparent;border:0;color:#fff;font:16px "JetBrains Mono",monospace;outline:none;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.chips button{min-height:32px;border-radius:8px;border:1px solid #ffffff26;background:#ffffff0d;color:#d6f2ea;font:13px "JetBrains Mono",monospace;padding:0 10px}
+.chips button:hover{background:#ffffff1f}
+</style>
+
+<section class="view" id="v-teoria">
+  <div class="band"><div class="wrap">
+    <div class="tools">
+      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Resumen de los apuntes de Moodle. Lo más importante va marcado con ★.</p></div>
+      <label class="switch"><input type="checkbox" id="onlyImp"> Solo lo importante ★</label>
+    </div>
+    <div class="tlay">
+      <nav class="toc" id="toc" aria-label="Apartados"></nav>
+      <div id="theory">
+  <article class="th card isimp" id="t-porque"><h3>¿Por qué y qué proteger? <span class="imp">★</span></h3>
+    <p>Ningún sistema es 100 % seguro: el objetivo es que <b>romper la seguridad cueste más</b> de lo que vale lo protegido. Se protege:</p>
+    <table class="tb">
+      <tr><td><b>Equipos</b></td><td>Servidores, PC, portátiles, móviles, la red. Pueden romperse o robarse.</td></tr>
+      <tr><td><b>Aplicaciones</b></td><td>Con fallos (vulnerabilidades) que hay que parchear: actualizar siempre.</td></tr>
+      <tr><td><b>Datos</b></td><td><b>Lo más importante</b>: el hardware y los programas se pueden volver a comprar, los datos no.</td></tr>
+      <tr><td><b>Comunicaciones</b></td><td>Lo que viaja por la red puede ser espiado o cambiado: cifrar (HTTPS, VPN).</td></tr>
+    </table>
+  </article>
+
+  <article class="th card isimp" id="t-tipos"><h3>Física / lógica, activa / pasiva <span class="imp">★ ENTRA SEGURO</span></h3>
+    <div class="comps">
+      <div class="comp"><h4>Seguridad física</h4><p>Protege el <b>hardware</b>: puertas, cámaras, SAI, extintores, refrigeración, armarios cerrados.</p></div>
+      <div class="comp"><h4>Seguridad lógica</h4><p>Protege el <b>software y los datos</b>: contraseñas, antivirus, cortafuegos, cifrado, permisos.</p></div>
+      <div class="comp"><h4>Seguridad activa</h4><p><b>Evita</b> que ocurra el problema: antivirus, contraseñas, cortafuegos, actualizar.</p></div>
+      <div class="comp"><h4>Seguridad pasiva</h4><p><b>Reduce el daño</b> cuando ya ha pasado: copias de seguridad, RAID, SAI, centro de respaldo.</p></div>
+    </div>
+    <p class="note">Ejemplo: un SAI es seguridad física y pasiva. Una contraseña es lógica y activa. Una copia de seguridad es lógica y pasiva.</p>
+  </article>
+
+  <article class="th card isimp" id="t-cia"><h3>Confidencialidad, integridad, disponibilidad y no repudio <span class="imp">★ ENTRA SEGURO</span></h3>
+    <table class="tb">
+      <tr><td><b>Confidencialidad</b></td><td>Solo pueden <b>ver</b> la información los autorizados. Se consigue con cifrado y permisos.</td></tr>
+      <tr><td><b>Integridad</b></td><td>La información <b>no ha sido modificada</b>. Se comprueba con resúmenes (hash): <code>md5sum</code>, <code>sha256sum</code>, o <code>sum</code> en Linux.</td></tr>
+      <tr><td><b>Disponibilidad</b></td><td>La información y los servicios <b>funcionan cuando se necesitan</b>. Se consigue con RAID, SAI, servidores redundantes.</td></tr>
+      <tr><td><b>No repudio</b></td><td>Quien envía algo <b>no puede negar</b> que lo hizo (y quien lo recibe tampoco). Se consigue con la <b>firma digital</b>.</td></tr>
+    </table>
+    <p>Las tres primeras forman la tríada <span class="pen">CIA</span> (<i>Confidentiality, Integrity, Availability</i>). La <b>autenticación</b> (saber quién eres) también es clave.</p>
+  </article>
+
+  <article class="th card isimp" id="t-auth"><h3>Autenticación: sabes, tienes, eres <span class="imp">★</span></h3>
+    <table class="tb">
+      <tr><td><b>Algo que sabes</b></td><td>Contraseña, PIN, pregunta secreta.</td></tr>
+      <tr><td><b>Algo que tienes</b></td><td>Tarjeta, móvil (SMS, app), llave USB, DNI electrónico.</td></tr>
+      <tr><td><b>Algo que eres</b></td><td>Biometría: huella, cara, iris, voz.</td></tr>
+    </table>
+    <p>Combinar dos (ej. contraseña + código del móvil) es la <span class="pen">autenticación en dos pasos (2FA)</span>, mucho más segura.</p>
+    <p><b>Algoritmo del DNI</b>: la letra se calcula con el resto de dividir el número entre 23 y la tabla <code>TRWAGMYFPDXBNJZSQVHLCKE</code> (resto 0 = T, 1 = R…). Sirve para comprobar que un DNI es válido (integridad).</p>
+  </article>
+
+  <article class="th card isimp" id="t-aaa"><h3>AAA <span class="imp">★</span></h3>
+    <table class="tb">
+      <tr><td><b>Autenticación</b></td><td>Comprobar quién eres.</td></tr>
+      <tr><td><b>Autorización</b></td><td>Qué puedes hacer una vez dentro (permisos).</td></tr>
+      <tr><td><b>Auditoría</b> (accounting)</td><td>Registrar lo que haces (logs) para revisarlo después.</td></tr>
+    </table>
+    <p><b>Cifrado</b>: transformar los datos para que solo los lea quien tenga la clave. <b>Simétrico</b>: la misma clave para cifrar y descifrar. <b>Asimétrico</b>: clave pública y clave privada.</p>
+  </article>
+
+  <article class="th card isimp" id="t-vuln"><h3>Vulnerabilidad, malware, exploit <span class="imp">★ ENTRA</span></h3>
+    <table class="tb">
+      <tr><td><b>Vulnerabilidad</b></td><td>Un fallo en un programa o sistema que se puede aprovechar.</td></tr>
+      <tr><td><b>Exploit</b></td><td>El programa o técnica que aprovecha una vulnerabilidad.</td></tr>
+      <tr><td><b>Malware</b></td><td>Software malicioso: <b>virus</b> (se pega a otros archivos), <b>gusano</b> (se propaga solo por la red), <b>troyano</b> (parece útil pero abre la puerta), <b>ransomware</b> (cifra tus datos y pide rescate), <b>spyware</b> (espía), <b>adware</b> (publicidad), <b>keylogger</b> (graba lo que tecleas).</td></tr>
+      <tr><td><b>Amenaza</b> / <b>riesgo</b></td><td>Lo que puede pasar / la probabilidad de que pase y el daño que haría.</td></tr>
+    </table>
+    <p>Ejemplo clásico: el <b>autorun.inf</b> de Windows ejecutaba un programa al meter un USB y los virus lo aprovechaban. Desde Windows 7 está desactivado.</p>
+  </article>
+
+  <article class="th card isimp" id="t-ataques"><h3>Tipos de ataques <span class="imp">★ ENTRA</span></h3>
+    <table class="tb">
+      <tr><td><b>Interrupción</b></td><td>Se corta un servicio (ataque a la disponibilidad). Ej.: <b>DoS/DDoS</b>.</td></tr>
+      <tr><td><b>Interceptación</b></td><td>Alguien escucha la comunicación (a la confidencialidad). Ej.: <b>sniffing</b>.</td></tr>
+      <tr><td><b>Modificación</b></td><td>Alguien cambia los datos (a la integridad). Ej.: <b>man in the middle</b>.</td></tr>
+      <tr><td><b>Fabricación</b></td><td>Alguien se hace pasar por otro (a la autenticidad). Ej.: <b>spoofing</b>, <b>phishing</b>.</td></tr>
+    </table>
+    <p>Otros: <b>ingeniería social</b> (engañar a una persona), <b>fuerza bruta</b> (probar contraseñas), <b>phishing</b> (correos o webs falsas), <b>pharming</b> (redirigir a una web falsa).</p>
+    <p><b>Atacantes</b>: <b>hacker</b> (experto, no siempre malo), <b>cracker</b> (rompe sistemas para dañar o lucrarse), <b>script kiddie</b> (usa herramientas de otros sin saber), <b>insiders</b> (empleados de dentro), <b>sniffers</b>, <b>ciberdelincuentes</b>.</p>
+  </article>
+
+  <article class="th card" id="t-practicas"><h3>Buenas prácticas</h3>
+    <ul>
+      <li>Contraseñas largas y distintas en cada sitio; usa un gestor de contraseñas y 2FA.</li>
+      <li>Actualizar sistema y programas; antivirus y cortafuegos activos.</li>
+      <li>Copias de seguridad frecuentes y comprobadas (regla 3-2-1).</li>
+      <li>Principio de <b>menor privilegio</b>: no trabajar como administrador.</li>
+      <li>No abrir adjuntos ni enlaces sospechosos; desconfiar de las urgencias.</li>
+      <li>Cifrar portátiles y USB; bloquear la sesión al levantarte.</li>
+    </ul>
+  </article>
+
+  <article class="th card isimp" id="t-leyes"><h3>Legislación <span class="imp">★</span></h3>
+    <table class="tb">
+      <tr><td><b>RGPD y LOPDGDD</b></td><td>Protección de <b>datos personales</b> (antes LOPD). Exige consentimiento, informar al usuario, derechos <b>ARCO-POL</b> (acceso, rectificación, supresión u olvido, oposición, portabilidad, limitación) y medidas de seguridad. La vigila la <b>AEPD</b>.</td></tr>
+      <tr><td><b>LSSI-CE</b></td><td>Ley de servicios de la sociedad de la información y comercio electrónico: webs que venden o se anuncian (aviso legal, cookies, spam).</td></tr>
+      <tr><td><b>LPI</b></td><td>Ley de propiedad intelectual: derechos de autor del software, música, películas…</td></tr>
+      <tr><td><b>Administración electrónica</b></td><td>Trámites con la Administración por Internet con <b>certificado digital</b>, DNIe o Cl@ve.</td></tr>
+    </table>
+  </article>
+
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section class="view" id="v-practica">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Práctica</h2><p class="lead">Las tareas del Moodle de Seguridad Informática. Ábrelas para ver el enunciado completo y entregarlas.</p>
+    <div id="practica"></div>
+  </div></div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ths = [...document.querySelectorAll("#theory .th")];
+$("toc").innerHTML = ths.map(a => `<a href="#teoria" data-t="${a.id}" class="${a.classList.contains("isimp") ? "i" : ""}">${esc(a.querySelector("h3").firstChild.textContent.trim())}</a>`).join("");
+$("toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.dataset.t).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
+const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.classList.toggle("on", a.dataset.t === en.target.id)); }), { rootMargin: "-90px 0px -65% 0px" });
+ths.forEach(t => spy.observe(t));
+const KEY = "apuntia.onlyImp", oi = $("onlyImp");
+const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
+try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
+applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
+const VIEWS = ["inicio", "teoria", "practica"];
+function show(v) {
+  VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  window.scrollTo(0, 0);
+}
+function route() { const h = location.hash.slice(1); show(VIEWS.includes(h) ? h : (h === "videos" ? "practica" : "inicio")); }
+addEventListener("hashchange", route); route();
+try { const v = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); v["segt1"] = Date.now(); localStorage.setItem("apuntia.visits", JSON.stringify(v)); } catch (e) {}
+}
+</script>
+<script>window.PRACTICA = {"course": "Seguridad Informática", "items": [{"t": "Apuntes · Tema 1", "d": "Conceptos básicos sobre seguridad.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=63627", "files": ["Apuntes.pdf"]}, {"t": "Presentación express", "d": "Resumen del tema.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=98427"}, {"t": "Presentación completa", "d": "Presentación con ejercicios.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/url/view.php?id=283554"}, {"t": "Algoritmo del DNI", "d": "Calcula la letra del DNI con el resto de dividir entre 23.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=304307"}, {"t": "Act. · SA/SP, SF, SL", "d": "Clasifica medidas en seguridad activa/pasiva y física/lógica.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=200764"}, {"t": "Act. · CIA + no repudio", "d": "Ejemplos de confidencialidad, integridad, disponibilidad y no repudio.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=200808"}, {"t": "Entrega de tareas (24/09)", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=99451"}, {"t": "Tarea (29/09)", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=367921"}, {"t": "Ampliación", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=304745"}]};</script>
+<script src="../assets/practica.js" defer></script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
+</body>
+</html>
