@@ -17,8 +17,8 @@ html body h1,html body h2,html body h3,html body .h2{font-family:Nunito,sans-ser
 html body .bar0{background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);border-bottom:2px solid var(--line)}
 html body .brand{color:var(--ink);font:900 19px Nunito,sans-serif}
 html body .brand small{display:block;font:700 12px Nunito,sans-serif;color:var(--soft);letter-spacing:0}
-html body .back{background:var(--ice);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px}
-html body .back:hover{background:var(--mint-t)}
+html body a.back{background:var(--ice);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px}
+html body a.back:hover{background:var(--mint-t)}
 html body .tabs a{color:var(--soft);font-weight:800;border-radius:12px;border:2px solid transparent}
 html body .tabs a:hover{color:var(--ink);background:var(--ice)}
 html body .tabs a.on{color:var(--mint-d);background:var(--mint-t);border-color:color-mix(in srgb,var(--mint) 45%,transparent);box-shadow:none}
@@ -80,8 +80,8 @@ html body .resume{background:var(--mint-t);color:var(--ink);border:2px solid var
 html body .resume small{color:var(--soft)}
 
 /* Tarjetas de repaso */
-html body .face.front{background:linear-gradient(160deg,#2e8bff,#1c6ed6);color:#fff}
-html body .face.front small{color:#dbeaff}
+html body .face.front{background:linear-gradient(160deg,var(--h1,#2e8bff),var(--h2,#1c6ed6));color:#fff}
+html body .face.front small{color:#ffffffd0}
 html body .face.back{border:2px solid var(--line);border-bottom-width:5px}
 html body .th pre{border-radius:14px}
 html body .modal .card{border-radius:24px}
