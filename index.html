@@ -746,7 +746,19 @@ function accBtn() {
 }
 
 // ---------- AGENDA: calendario ----------
-const TYPES = { Examen: "#e5484d", Entrega: "#ff8a3d", Recordatorio: "#2e8bff" };
+const TYPES = { Examen: "#e5484d", Entrega: "#ff8a3d", Recordatorio: "#2e8bff", Moodle: "#f98012" };
+let MEV = [];
+const allEv = () => getAg().events.concat(MEV);
+async function loadMoodle() {
+  try {
+    const api = A(); if (!api.configured) return; await api.ready; if (!api.sb) return;
+    const desde = new Date(Date.now() - 14 * 864e5).toISOString();
+    const { data, error } = await api.sb.from("moodle_eventos").select("uid,titulo,curso,fecha,url").gte("fecha", desde).order("fecha").limit(200);
+    if (error || !data) return;
+    MEV = data.map(e => { const d = new Date(e.fecha); return { id: "m" + e.uid, moodle: true, type: "Moodle", title: e.titulo, subject: e.curso, url: e.url, date: iso(d), time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }; });
+    renderSoon(); if (view === "agenda") renderAgenda();
+  } catch (e) {}
+}
 const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -760,9 +772,9 @@ function evRow(ev, withDate = true) {
   const d = parseIso(ev.date), c = TYPES[ev.type] || "#64757f";
   return `<div class="ev" style="--c:${c}">${withDate ? `<div class="when"><b>${d.getDate()}</b><small>${MES[d.getMonth()].slice(0, 3)}</small></div>` : `<div class="when"><b style="font-size:16px">${esc(ev.time || "—")}</b></div>`}
     <div><h3><span class="ttag">${esc(ev.type)}</span>${esc(ev.title)}</h3><p>${[ev.subject, withDate && ev.time ? ev.time : "", ev.note].filter(Boolean).map(esc).join(" · ")}</p></div>
-    <button class="x2" type="button" data-evdel="${ev.id}" aria-label="Borrar">✕</button></div>`;
+    ${ev.moodle ? `<a class="x2" href="${esc(ev.url)}" target="_blank" rel="noopener" aria-label="Abrir en Moodle" title="Abrir en Moodle" style="text-decoration:none;display:grid;place-items:center">↗</a>` : `<button class="x2" type="button" data-evdel="${ev.id}" aria-label="Borrar">✕</button>`}</div>`;
 }
-function upcoming(n) { const t = iso(new Date()); return getAg().events.filter(e => e.date >= t).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))).slice(0, n); }
+function upcoming(n) { const t = iso(new Date()); return allEv().filter(e => e.date >= t).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))).slice(0, n); }
 function renderSoon() {
   const U = upcoming(3), el = $("soon"); if (!el) return;
   el.innerHTML = U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">Nada apuntado. Añade tus exámenes y entregas en la Agenda.</p>`;
@@ -772,7 +784,7 @@ function renderAgenda() {
   if (agTab === "hor") return renderHorario(t);
   const A = getAg(), y = calM.getFullYear(), m = calM.getMonth(), today = iso(new Date());
   const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
-  const byDay = {}; A.events.forEach(e => (byDay[e.date] = byDay[e.date] || []).push(e));
+  const byDay = {}; allEv().forEach(e => (byDay[e.date] = byDay[e.date] || []).push(e));
   let cells = ""; for (let i = 0; i < 42; i++) {
     const d = new Date(y, m, i - first + 1), k = iso(d), ev = byDay[k] || [];
     if (i >= 35 && d.getMonth() !== m) break;
@@ -785,7 +797,7 @@ function renderAgenda() {
       <div class="grid7">${["L", "M", "X", "J", "V", "S", "D"].map(d => `<span class="dn">${d}</span>`).join("")}${cells}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 10px"><h2 style="font-size:18px">${sd.getDate()} de ${MES[sd.getMonth()]}</h2><button class="btn sm" type="button" data-addev="${selDay}">+ Añadir</button></div>
       <div class="evl">${dayEv.length ? dayEv.map(e => evRow(e, false)).join("") : `<p class="empty">Nada este día.</p>`}</div></div>
-    <div class="card panel"><div class="ptitle"><h2>Próximos</h2></div><p class="sub">Lo que tienes por delante</p><div class="evl">${U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">No tienes nada apuntado todavía.</p>`}</div>
+    <div class="card panel"><div class="ptitle"><h2>Próximos</h2></div><p class="sub">Lo tuyo y las entregas de Moodle (se actualizan solas cada mañana)</p><div class="evl">${U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">No tienes nada apuntado todavía.</p>`}</div>
       <button class="btn" type="button" data-addev="${selDay}" style="width:100%;margin-top:14px">Añadir examen o entrega</button></div></div>`;
 }
 $("agenda").addEventListener("click", e => {
@@ -925,7 +937,7 @@ function installAsk(force) {
 }
 
 // ---------- arranque ----------
-render(); route(); accBtn(); renderTop(); renderSoon();
+render(); route(); accBtn(); renderTop(); renderSoon(); loadMoodle();
 async function onAuth() {
   accBtn(); render();
   if (offMsg) { offMsg(); offMsg = null; } clearInterval(pollT);
