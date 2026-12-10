@@ -20,10 +20,45 @@
   };
   const stamp = k => +(ls.getItem(k + ".ts") || 0);
 
+  // Cuánto progreso hay de verdad en un dato (para no pisar lo de la cuenta con un dispositivo vacío)
+  function weight(d) {
+    if (!d || typeof d !== "object") return 0;
+    let w = (d.history || []).length * 1000 + (d.answered || 0) + Object.keys(d.qs || {}).length + (d.events || []).length + (d.slots || []).length;
+    if (!("history" in d) && !("events" in d) && !("qs" in d)) Object.values(d).forEach(v => { if (v && typeof v === "object") w += Object.keys(v).length; });
+    return w;
+  }
+  // Junta el progreso de dos dispositivos en vez de quedarse solo con uno
+  function merge(k, a, b) {
+    if (!a || !b) return a || b;
+    if (/Estudio\.v1$/.test(k)) {
+      const H = new Map(); [...(a.history || []), ...(b.history || [])].forEach(h => { const key = h.date + ":" + h.score + ":" + h.total; if (!H.has(key)) H.set(key, h); });
+      const history = [...H.values()].sort((x, y) => x.date - y.date);
+      const qs = Object.assign({}, b.qs || {}); Object.entries(a.qs || {}).forEach(([q, v]) => { if (!qs[q] || (v.n || 0) >= (qs[q].n || 0)) qs[q] = v; });
+      const best = Object.assign({}, b.best || {}); Object.entries(a.best || {}).forEach(([t, v]) => { if (best[t] == null || v > best[t]) best[t] = v; });
+      const sumT = history.reduce((n, h) => n + (h.total || 0), 0), sumS = history.reduce((n, h) => n + (h.score || 0), 0);
+      return Object.assign({}, b, a, { history, qs, best, fails: Object.assign({}, b.fails || {}, a.fails || {}), cards: Object.assign({}, b.cards || {}, a.cards || {}),
+        answered: Math.max(a.answered || 0, b.answered || 0, sumT), correct: Math.max(a.correct || 0, b.correct || 0, sumS), current: a.current || b.current || null });
+    }
+    if (k === "apuntia.ej") {
+      const out = {}; [b, a].forEach(o => Object.entries(o || {}).forEach(([id, set]) => { out[id] = out[id] || {}; Object.entries(set || {}).forEach(([i, ts]) => { if (!out[id][i] || ts < out[id][i]) out[id][i] = ts; }); }));
+      return out;
+    }
+    if (k === "apuntia.agenda") {
+      const E = new Map(); [...(b.events || []), ...(a.events || [])].forEach(e => E.set(e.id, e));
+      const del = new Set([...(a.deleted || []), ...(b.deleted || [])]);
+      return Object.assign({}, b, a, { events: [...E.values()].filter(e => !del.has(e.id)), deleted: [...del].slice(-200) });
+    }
+    return null;
+  }
   async function push(k) {
-    if (!api.sb || !api.user) return;
+    if (!api.sb || !api.user || !api.pulled) return;
     const v = ls.getItem(k); if (!v) return;
     let data; try { data = JSON.parse(v); } catch (e) { return; }
+    // antes de subir, junta con lo que haya subido otro dispositivo mientras tanto
+    try {
+      const { data: row } = await api.sb.from("progress").select("data").eq("user_id", api.user.id).eq("key", k).maybeSingle();
+      if (row && row.data && weight(row.data) > 0) { const M = merge(k, data, row.data); if (M) { data = M; const ms = JSON.stringify(M); if (ms !== v) { silent = true; rawSet(k, ms); silent = false; } } }
+    } catch (e) {}
     await api.sb.from("progress").upsert({ user_id: api.user.id, key: k, data, updated_at: new Date(stamp(k) || Date.now()).toISOString() }, { onConflict: "user_id,key" });
     pushStats();
   }
@@ -34,19 +69,24 @@
     let tests = 0, xp = 0; const days = new Set();
     KEYS.forEach(k => { let S = {}; try { S = JSON.parse(ls.getItem(k)) || {}; } catch (e) {}
       const h = S.history || []; tests += h.length; xp += (S.correct || 0) * 10 + h.length * 20; h.forEach(x => days.add(day(x.date))); });
+    // ejercicios de código: 15 XP cada uno y el día cuenta para la racha
+    let codigo = 0; try { const E = JSON.parse(ls.getItem("apuntia.ej")) || {}; Object.values(E).forEach(set => Object.values(set || {}).forEach(ts => { codigo++; if (ts > 1) days.add(day(ts)); })); } catch (e) {}
+    xp += codigo * 15;
     let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
     while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
     const last = [...days].map(x => { const [y, m, d2] = x.split("-"); return new Date(+y, m - 1, +d2); }).sort((a, b) => b - a)[0];
     const iso = last ? last.getFullYear() + "-" + String(last.getMonth() + 1).padStart(2, "0") + "-" + String(last.getDate()).padStart(2, "0") : null;
-    return { tests, xp, streak, last_study: iso };
+    return { tests, xp, streak, codigo, last_study: iso };
   };
   let statT = null;
   function pushStats() {
-    if (!api.sb || !api.user || !api.profile) return;
+    if (!api.sb || !api.user || !api.profile || !api.pulled) return;
     clearTimeout(statT); statT = setTimeout(async () => {
       const st = api.stats();
+      // los totales nunca bajan por entrar desde un dispositivo con menos datos
+      ["tests", "xp", "codigo"].forEach(k => { if ((api.profile[k] || 0) > (st[k] || 0)) st[k] = api.profile[k]; });
       const { error } = await api.sb.from("profiles").update({ ...st, updated_at: new Date().toISOString() }).eq("id", api.user.id);
-      if (error) { const { last_study, ...rest } = st; await api.sb.from("profiles").update(rest).eq("id", api.user.id); }
+      if (error) { const { last_study, codigo, ...rest } = st; const r2 = await api.sb.from("profiles").update({ ...rest, codigo }).eq("id", api.user.id); if (r2.error) await api.sb.from("profiles").update(rest).eq("id", api.user.id); }
       Object.assign(api.profile, st);
     }, 600);
   }
@@ -59,11 +99,26 @@
     let changed = false;
     for (const k of KEYS) {
       const r = remote[k], lt = stamp(k), local = ls.getItem(k);
-      if (r && (!local || Date.parse(r.updated_at) > lt)) {
+      let lw = 0; try { lw = weight(JSON.parse(local)); } catch (e) {}
+      const rw = r ? weight(r.data) : 0;
+      // si hay progreso en los dos sitios, se juntan
+      if (r && local && lw > 0 && rw > 0) {
+        let L = null; try { L = JSON.parse(local); } catch (e) {}
+        const M = merge(k, L, r.data);
+        if (M) {
+          const ms = JSON.stringify(M);
+          if (ms !== local) { silent = true; rawSet(k, ms); rawSet(k + ".ts", String(Date.now())); silent = false; changed = true; }
+          if (ms !== JSON.stringify(r.data)) { api.pulled = true; await push(k); }
+          continue;
+        }
+      }
+      // un dispositivo nuevo (sin progreso) nunca pisa lo que hay en la cuenta, aunque sea más reciente
+      if (r && (!local || Date.parse(r.updated_at) > lt || (lw === 0 && rw > 0))) {
         const nv = JSON.stringify(r.data);
         if (nv !== local) { silent = true; rawSet(k, nv); rawSet(k + ".ts", String(Date.parse(r.updated_at))); silent = false; changed = true; }
-      } else if (local && (!r || lt > Date.parse(r.updated_at))) await push(k);
+      } else if (local && (!r || lt > Date.parse(r.updated_at)) && !(lw === 0 && rw > 0)) { api.pulled = true; await push(k); }
     }
+    api.pulled = true; pushStats();
     if (changed && !sessionStorage.getItem("apuntia.reloaded")) { sessionStorage.setItem("apuntia.reloaded", "1"); location.reload(); }
     else sessionStorage.removeItem("apuntia.reloaded");
   }
@@ -78,8 +133,8 @@
         api.sb.auth.onAuthStateChange((ev, session) => {
           const was = api.user && api.user.id; api.user = session ? session.user : null;
           // fuera del callback de auth (si no, supabase-js puede quedarse bloqueado)
-          if (api.user && api.user.id !== was) { api.profileReady = false; setTimeout(() => loadProfile().then(() => { pull(); emit(); }), 0); return; }
-          if (!api.user) { api.profile = null; api.profileReady = true; }
+          if (api.user && api.user.id !== was) { api.profileReady = false; api.pulled = false; setTimeout(() => loadProfile().then(() => { pull(); emit(); }), 0); return; }
+          if (!api.user) { api.profile = null; api.profileReady = true; api.pulled = false; }
           emit();
         });
         if (api.user) { await loadProfile(); await pull(); }
@@ -107,7 +162,7 @@
   api.setProfile = async (username, name) => {
     username = String(username).trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("usuario_invalido");
-    const { last_study, ...st } = api.stats();
+    const { last_study, codigo, ...st } = api.stats();
     const row = { id: api.user.id, username, name: String(name || username).trim().slice(0, 30), ...st };
     const { data, error } = await api.sb.from("profiles").upsert(row).select().single();
     if (error) throw error;
@@ -151,7 +206,7 @@
   api.findUsers = async q => {
     q = String(q).trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (q.length < 2) return [];
-    let { data, error } = await api.sb.from("profiles").select(PCOLS + ",avatar_url").ilike("username", q + "%").neq("id", api.user.id).limit(8);
+    let { data, error } = await api.sb.from("profiles").select(PCOLS + ",codigo,avatar_url").ilike("username", q + "%").neq("id", api.user.id).limit(8);
     if (error) ({ data } = await api.sb.from("profiles").select(PCOLS).ilike("username", q + "%").neq("id", api.user.id).limit(8));
     return data || [];
   };
@@ -160,7 +215,7 @@
     const { data: fr } = await api.sb.from("friendships").select("*");
     const ids = [...new Set((fr || []).map(f => f.requester === me ? f.addressee : f.requester))];
     let ps = [];
-    if (ids.length) { const r1 = await api.sb.from("profiles").select(PCOLS + ",avatar_url").in("id", ids); ps = r1.error ? (await api.sb.from("profiles").select(PCOLS).in("id", ids)).data : r1.data; }
+    if (ids.length) { const r1 = await api.sb.from("profiles").select(PCOLS + ",codigo,avatar_url").in("id", ids); ps = r1.error ? (await api.sb.from("profiles").select(PCOLS).in("id", ids)).data : r1.data; }
     const P = {}; (ps || []).forEach(p => P[p.id] = p);
     const out = { friends: [], incoming: [], outgoing: [] };
     (fr || []).forEach(f => {

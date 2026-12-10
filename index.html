@@ -307,7 +307,7 @@ div.cls{cursor:default}
 .rk.me{background:var(--mint-t);border-radius:14px}
 </style>
 <section class="view" id="v-ranking">
-  <div class="vh"><div><h1>Ranking</h1><p>Tú contra tus amigos.</p></div><div class="seg" id="rkSeg"><button type="button" data-k="tests" class="on">Tests</button><button type="button" data-k="xp">XP</button><button type="button" data-k="streak">Racha</button></div></div>
+  <div class="vh"><div><h1>Ranking</h1><p>Tú contra tus amigos.</p></div><div class="seg" id="rkSeg"><button type="button" data-k="xp" class="on">XP</button><button type="button" data-k="tests">Tests</button><button type="button" data-k="codigo">Código</button><button type="button" data-k="streak">Racha</button></div></div>
   <div id="ranking"></div>
 </section>
 
@@ -358,7 +358,7 @@ div.cls{cursor:default}
     <a class="acc out" id="accBtn" href="#perfil"><span class="av" id="accAv"></span><b id="accTxt">Entrar</b></a>
   </div>
   <div class="card panel"><div class="ptitle"><h2>Próximamente</h2><a href="#agenda">Agenda</a></div><p class="sub">Exámenes y entregas que vienen</p><div class="evl" id="soon"></div></div>
-  <div class="card panel"><div class="ptitle"><h2>Top amigos</h2><a href="#ranking">Ver todo</a></div><p class="sub">Por tests hechos</p><div class="mini" id="topMini"></div></div>
+  <div class="card panel"><div class="ptitle"><h2>Top amigos</h2><a href="#ranking">Ver todo</a></div><p class="sub">Por XP: tests y ejercicios de código</p><div class="mini" id="topMini"></div></div>
   <div class="card panel"><h2>Tu semana</h2><p class="sub" id="weekTxt">Tests hechos cada día</p><div class="week" id="week"></div></div>
   <div class="card panel"><div class="ptitle"><h2>Logros</h2><span id="achC" style="color:var(--soft)"></span></div><p class="sub">Pulsa una medalla para ver cómo se consigue.</p><div class="ach" id="ach"></div></div>
 </aside>
@@ -514,6 +514,8 @@ function render() {
     t.seen = t.visit ? !!visits[t.visit] : hist.length > 0 || !!t.S.answered;
     if (t.key) { if (t.S.current) pick = t; else if (!pick || (!pick.S.current && t.dom < pick.dom)) pick = t; }
   });
+  let codigo = 0; try { const E = JSON.parse(localStorage.getItem("apuntia.ej")) || {}; Object.values(E).forEach(set => Object.values(set || {}).forEach(ts => { codigo++; if (ts > 1) days.add(day(ts)); })); } catch (e) {}
+  xp += codigo * 15;
   let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
   while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
   const lvl = Math.floor(xp / XP_LVL) + 1, inLvl = xp % XP_LVL;
@@ -645,13 +647,13 @@ function onIncoming(m) {
 function stopChat() { chatWith = null; const fr = $("fr"); if (fr) fr.classList.remove("chatting"); }
 
 // ---------- RANKING ----------
-let rkKey = "tests";
+let rkKey = "xp";
 $("rkSeg").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; rkKey = b.dataset.k; $$("#rkSeg button", x => x.classList.toggle("on", x === b)); renderRanking(); });
 function board(k) {
   const me = A().profile ? Object.assign({}, A().profile, A().stats(), { me: true }) : null;
   return [...(me ? [me] : []), ...FR.friends].sort((a, b) => (b[k] || 0) - (a[k] || 0) || (b.xp || 0) - (a.xp || 0));
 }
-const unit = { tests: "tests", xp: "XP", streak: "días" };
+const unit = { tests: "tests", xp: "XP", streak: "días", codigo: "códigos" };
 async function renderRanking() {
   const t = $("ranking"); if (needAccount(t, "el ranking")) return;
   await loadFriends(); const B = board(rkKey);
@@ -662,8 +664,8 @@ async function renderRanking() {
 function renderTop() {
   const M = $("topMini");
   if (!A().configured || !A().user || !A().profile) { M.innerHTML = `<p class="empty" style="padding:0">Entra con tu cuenta y añade amigos para competir.</p>`; return; }
-  const B = board("tests").slice(0, 5);
-  M.innerHTML = B.map((p, i) => `<div class="rk ${p.me ? "me" : ""}"><span class="pos">${i + 1}</span>${avatar(p)}<div class="who"><b>${esc(p.me ? "Tú" : p.name)}</b></div><span class="val">${p.tests || 0}</span></div>`).join("") + (B.length < 2 ? `<a class="btn sm ghost" href="#amigos" style="margin-top:8px">Añadir amigos</a>` : "");
+  const B = board("xp").slice(0, 5);
+  M.innerHTML = B.map((p, i) => `<div class="rk ${p.me ? "me" : ""}"><span class="pos">${i + 1}</span>${avatar(p)}<div class="who"><b>${esc(p.me ? "Tú" : p.name)}</b></div><span class="val">${p.xp || 0}</span></div>`).join("") + (B.length < 2 ? `<a class="btn sm ghost" href="#amigos" style="margin-top:8px">Añadir amigos</a>` : "");
 }
 
 // ---------- PERFIL / CUENTA ----------
@@ -809,7 +811,7 @@ $("agenda").addEventListener("click", e => {
   if (mv) { calM.setMonth(calM.getMonth() + +mv.dataset.mv); renderAgenda(); }
   else if (dd) { selDay = dd.dataset.day; const d = parseIso(selDay); if (d.getMonth() !== calM.getMonth()) { calM = new Date(d.getFullYear(), d.getMonth(), 1); } renderAgenda(); }
   else if (add) eventForm(add.dataset.addev);
-  else if (del) { if (del.dataset.sure) { const A = getAg(); A.events = A.events.filter(x => x.id !== del.dataset.evdel); saveAg(A); renderAgenda(); toast("Borrado"); } else { del.dataset.sure = 1; del.textContent = "¿?"; del.title = "Pulsa otra vez para borrar"; } }
+  else if (del) { if (del.dataset.sure) { const A = getAg(); A.events = A.events.filter(x => x.id !== del.dataset.evdel); A.deleted = [...(A.deleted || []), del.dataset.evdel].slice(-200); saveAg(A); renderAgenda(); toast("Borrado"); } else { del.dataset.sure = 1; del.textContent = "¿?"; del.title = "Pulsa otra vez para borrar"; } }
   else if (hl) { saveHor({ slots: H2SMR.map(x => Object.assign({}, x)) }); renderAgenda(); toast("Horario cargado"); }
   else if (hd) { horDay = +hd.dataset.hd; renderAgenda(); }
   else if (hc) classForm(+hc.dataset.hc);

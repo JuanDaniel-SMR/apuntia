@@ -150,7 +150,7 @@
     tries++;
     const out = document.getElementById("ejOut");
     out.innerHTML = `<div class="ej-res">${res.map(r => `<div class="ej-r ${r.ok ? "y" : "n"}"><i>${r.ok ? "✓" : "✗"}</i><span>${esc(r.m)}</span></div>`).join("")}</div>
-      ${all ? `<div class="ej-win">¡Correcto! +10 XP</div><div class="ej-acts">${cur < items.length - 1 ? `<button type="button" class="btn" data-next>Siguiente ejercicio</button>` : ""}<button type="button" class="btn ghost" data-back>Ver todos</button></div>`
+      ${all ? `<div class="ej-win">¡Correcto! +15 XP</div><div class="ej-acts">${cur < items.length - 1 ? `<button type="button" class="btn" data-next>Siguiente ejercicio</button>` : ""}<button type="button" class="btn ghost" data-back>Ver todos</button></div>`
         : tries >= 2 ? `<details class="ej-sol"><summary style="cursor:pointer;font-weight:800">Ver la solución</summary><pre>${esc(it.sol)}</pre></details>` : ""}`;
     if (all) {
       const D = load(); D[E.id] = D[E.id] || {}; const first = !D[E.id][cur]; D[E.id][cur] = Date.now(); save(D);
