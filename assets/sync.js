@@ -25,6 +25,27 @@
     const v = ls.getItem(k); if (!v) return;
     let data; try { data = JSON.parse(v); } catch (e) { return; }
     await api.sb.from("progress").upsert({ user_id: api.user.id, key: k, data, updated_at: new Date(stamp(k) || Date.now()).toISOString() }, { onConflict: "user_id,key" });
+    pushStats();
+  }
+
+  // --- Estadísticas para el ranking de amigos (mismas cuentas que el inicio) ---
+  const day = t => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  api.stats = () => {
+    let tests = 0, xp = 0; const days = new Set();
+    KEYS.forEach(k => { let S = {}; try { S = JSON.parse(ls.getItem(k)) || {}; } catch (e) {}
+      const h = S.history || []; tests += h.length; xp += (S.correct || 0) * 10 + h.length * 20; h.forEach(x => days.add(day(x.date))); });
+    let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+    while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
+    return { tests, xp, streak };
+  };
+  let statT = null;
+  function pushStats() {
+    if (!api.sb || !api.user || !api.profile) return;
+    clearTimeout(statT); statT = setTimeout(async () => {
+      const st = api.stats();
+      await api.sb.from("profiles").update({ ...st, updated_at: new Date().toISOString() }).eq("id", api.user.id);
+      Object.assign(api.profile, st);
+    }, 600);
   }
 
   // Trae lo de la cuenta. Gana lo más reciente; si algo local cambia, recarga la página una vez.
@@ -53,10 +74,11 @@
         api.user = data.session ? data.session.user : null;
         api.sb.auth.onAuthStateChange((ev, session) => {
           const was = api.user && api.user.id; api.user = session ? session.user : null;
-          if (api.user && api.user.id !== was) pull();
+          if (api.user && api.user.id !== was) { loadProfile().then(() => { pull(); emit(); }); return; }
+          if (!api.user) api.profile = null;
           emit();
         });
-        if (api.user) await pull();
+        if (api.user) { await loadProfile(); await pull(); }
       } catch (e) {}
       emit(); res(api.user);
     };
@@ -64,9 +86,74 @@
     document.head.appendChild(s);
   });
 
+  async function loadProfile() {
+    try {
+      const { data } = await api.sb.from("profiles").select("*").eq("id", api.user.id).maybeSingle();
+      api.profile = data || null;
+      if (!data) { // primera vez: crea el perfil con el usuario elegido al registrarse
+        const m = api.user.user_metadata || {};
+        if (m.username) await api.setProfile(m.username, m.name || m.username).catch(() => {});
+      } else pushStats();
+    } catch (e) { api.profile = null; }
+  }
+  api.setProfile = async (username, name) => {
+    username = String(username).trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("usuario_invalido");
+    const row = { id: api.user.id, username, name: String(name || username).trim().slice(0, 30), ...api.stats() };
+    const { data, error } = await api.sb.from("profiles").upsert(row).select().single();
+    if (error) throw error;
+    api.profile = data; emit(); return data;
+  };
+
+  // --- Amigos ---
+  api.findUsers = async q => {
+    q = String(q).trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    if (q.length < 2) return [];
+    const { data } = await api.sb.from("profiles").select("id,username,name,tests,xp,streak").ilike("username", q + "%").neq("id", api.user.id).limit(8);
+    return data || [];
+  };
+  api.friends = async () => {
+    const me = api.user.id;
+    const { data: fr } = await api.sb.from("friendships").select("*");
+    const ids = [...new Set((fr || []).map(f => f.requester === me ? f.addressee : f.requester))];
+    const { data: ps } = ids.length ? await api.sb.from("profiles").select("id,username,name,tests,xp,streak").in("id", ids) : { data: [] };
+    const P = {}; (ps || []).forEach(p => P[p.id] = p);
+    const out = { friends: [], incoming: [], outgoing: [] };
+    (fr || []).forEach(f => {
+      const other = P[f.requester === me ? f.addressee : f.requester]; if (!other) return;
+      const item = { fid: f.id, ...other };
+      if (f.status === "accepted") out.friends.push(item);
+      else if (f.addressee === me) out.incoming.push(item); else out.outgoing.push(item);
+    });
+    return out;
+  };
+  api.addFriend = async id => { const { error } = await api.sb.from("friendships").insert({ requester: api.user.id, addressee: id }); if (error) throw error; };
+  api.acceptFriend = async fid => { const { error } = await api.sb.from("friendships").update({ status: "accepted" }).eq("id", fid); if (error) throw error; };
+  api.removeFriend = async fid => { const { error } = await api.sb.from("friendships").delete().eq("id", fid); if (error) throw error; };
+
+  // --- Chat ---
+  api.messages = async other => {
+    const me = api.user.id;
+    const { data } = await api.sb.from("messages").select("*")
+      .or(`and(sender.eq.${me},receiver.eq.${other}),and(sender.eq.${other},receiver.eq.${me})`)
+      .order("created_at", { ascending: false }).limit(80);
+    return (data || []).reverse();
+  };
+  api.send = async (other, body) => {
+    body = String(body).trim().slice(0, 500); if (!body) return null;
+    const { data, error } = await api.sb.from("messages").insert({ sender: api.user.id, receiver: other, body }).select().single();
+    if (error) throw error; return data;
+  };
+  api.onMessage = fn => {
+    const ch = api.sb.channel("msg-" + api.user.id)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "receiver=eq." + api.user.id }, p => fn(p.new))
+      .subscribe();
+    return () => api.sb.removeChannel(ch);
+  };
+
   const back = () => location.origin + location.pathname.replace(/[^/]*$/, "");
-  api.signUp = async (email, password, name) => {
-    const { data, error } = await api.sb.auth.signUp({ email, password, options: { data: { name }, emailRedirectTo: back() } });
+  api.signUp = async (email, password, name, username) => {
+    const { data, error } = await api.sb.auth.signUp({ email, password, options: { data: { name, username: String(username || "").toLowerCase() }, emailRedirectTo: back() } });
     if (error) throw error; return data;
   };
   api.signIn = async (email, password) => {
@@ -76,5 +163,5 @@
     const { error } = await api.sb.auth.resetPasswordForEmail(email, { redirectTo: back() }); if (error) throw error;
   };
   api.signOut = async () => { await api.sb.auth.signOut(); };
-  api.name = () => api.user ? (api.user.user_metadata && api.user.user_metadata.name) || api.user.email.split("@")[0] : "";
+  api.name = () => api.user ? (api.profile && api.profile.name) || (api.user.user_metadata && api.user.user_metadata.name) || api.user.email.split("@")[0] : "";
 })();

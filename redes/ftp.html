@@ -70,6 +70,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
     <nav class="tabs">
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
+      <a href="#practica" data-v="practica">Práctica</a>
       <a href="#tests" data-v="tests">Tests</a>
       <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
       <a href="#historial" data-v="historial">Historial</a>
@@ -142,6 +143,10 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
       <div class="kpi"><b id="kBest">–</b><span>mejor nota</span></div>
     </div></div>
   </div>
+  <div class="band" style="padding-bottom:0"><div class="wrap"><div class="choose">
+    <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>Apuntes resumidos, tests y tarjetas</span></span></a>
+    <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>6 prácticas de Moodle y 4 vídeos</span></span></a>
+  </div></div></div>
   <div class="band"><div class="wrap dash">
     <div>
       <h2 class="h2">Dominio por apartado</h2>
@@ -362,6 +367,14 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
   </article>
       </div>
     </div>
+  </div></div>
+</section>
+
+<!-- ================= PRÁCTICA ================= -->
+<section class="view" id="v-practica">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Práctica</h2><p class="lead">Las prácticas del Moodle de la asignatura y mis vídeos explicándolas paso a paso.</p>
+    <div id="practica"></div>
   </div></div>
 </section>
 
@@ -1008,7 +1021,7 @@ oi.checked = !!S.onlyImp; applyImp();
 oi.onchange = () => { S.onlyImp = oi.checked; save(); applyImp(); };
 
 // ---------- NAVEGACIÓN ----------
-const VIEWS = ["inicio", "teoria", "tests", "tarjetas", "historial", "quiz", "result"];
+const VIEWS = ["inicio", "teoria", "practica", "tests", "tarjetas", "historial", "quiz", "result"];
 function show(v) {
   if (v !== "quiz") stopClock();
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
@@ -1026,7 +1039,7 @@ function go(v) {
   if (v === "quiz" || v === "result") { show(v); return; }
   if (location.hash.slice(1) === v) show(v); else location.hash = v;
 }
-function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
+function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "practica", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
 window.addEventListener("hashchange", route);
 
 document.addEventListener("click", e => {
@@ -1055,6 +1068,8 @@ window.addEventListener("pagehide", stopClock);
 route();
 }
 </script>
+<script>window.PRACTICA = {"course": "Servicios en Red", "items": [{"t": "Práctica 1 · Cliente FTP (RedIRIS)", "d": "Conéctate como cliente a un servidor FTP público y practica los comandos básicos: entrar como anónimo, moverte por carpetas y descargar archivos.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93397", "files": ["Practica 1- Cliente FTP.pdf"]}, {"t": "Práctica 3.2 · Servidores FTP Linux", "d": "Sigue el documento para instalar y configurar servidores FTP en Linux, haciendo capturas desde tu equipo en cada paso.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93401", "files": ["Practica 4- Servidor FTP vsftpd Ubuntu.pdf", "SERVIDORES FTP LINUX.pdf"], "video": "EzFm2ZbO-ZQ"}, {"t": "Práctica 3.3 · Windows Server", "d": "Instala el servidor FTP de IIS en Windows Server, crea 2 cuentas de usuario y prueba a subir y bajar ficheros desde un cliente Linux.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93402", "files": ["instalacion_y_configuracion_del_servidor_ftp_iis_en_windows_server.pdf"], "video": "fsDiMz2bFmQ"}, {"t": "Práctica 3.4 · Servidor vsftpd", "d": "Instala vsftpd con apt y configúralo en /etc/vsftpd.conf. Haz una copia del archivo antes de tocarlo.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93403", "video": "EzFm2ZbO-ZQ"}, {"t": "Práctica 3.5 · Clientes FTP gráficos (gFTP)", "d": "Usa gFTP para conectarte a un sitio remoto, descargar y subir un archivo y crear una carpeta.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93404", "video": "WUmQJb7djiI"}, {"t": "Práctica 3.6 · ProFTPd", "d": "Instala y configura ProFTPd para controlar quién puede acceder al FTP.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93405", "video": "wlB8_BgXS78"}], "videos": [{"id": "fsDiMz2bFmQ", "t": "Servidor FTP en Windows Server con IIS | Paso a paso", "dur": "5:46"}, {"id": "EzFm2ZbO-ZQ", "t": "Cómo montar un servidor FTP con vsftpd en Ubuntu 22.04 (anónimo + usuarios)", "dur": "6:03"}, {"id": "wlB8_BgXS78", "t": "Servidor FTP en Linux con ProFTPD | Usuarios enjaulados paso a paso", "dur": "3:52"}, {"id": "WUmQJb7djiI", "t": "Clientes FTP gráficos en Linux: FileZilla y gFTP | Paso a paso", "dur": "2:47"}]};</script>
+<script src="../assets/practica.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>

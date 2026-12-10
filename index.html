@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Apuntia · Apuntes y tests para aprobar</title>
-<meta name="claude:search" content="Apuntia, app de estudio con apuntes y tests tipo examen por asignatura y tema. Muestra racha de días, puntos de experiencia, nivel y objetivo diario, con tarjetas de tema y progreso. Estilo de app educativa colorida, tipo Duolingo o Quizlet.">
-<meta name="description" content="Apuntia: apuntes resumidos y tests tipo examen por asignatura. Estudia cada día, sube de nivel y aprueba.">
+<meta name="claude:search" content="Apuntia, app de estudio de 2º SMR con apuntes, prácticas, vídeos y tests tipo examen por asignatura y tema. Racha de días, puntos XP, niveles, logros, amigos con chat y ranking. Estilo de app educativa colorida, tipo Duolingo o Quizlet.">
+<meta name="description" content="Apuntia: apuntes resumidos, prácticas, vídeos y tests tipo examen por asignatura. Estudia cada día, sube de nivel y compite con tus amigos.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1fbf86">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,69 +21,132 @@
 <script src="assets/sync.js"></script>
 <style>
 /* VOICE: app educativa alegre y seria a la vez, como una buena app de idiomas
-   IDEA: la libreta de estudio con racha, puntos y niveles; cada tema es una ficha que se rellena
-   PICTURE: tarjeta de bienvenida con la mascota (una libreta con ojos) y el objetivo del día
-   COLOUR/TYPE: menta #1fbf86 dominante, sol #ffc23d para puntos, fuego #ff8a3d para la racha; Nunito 900/700
-   LAYOUT: barra fija con racha y cuenta, tarjeta de hoy, cifras, asignaturas en rejilla */
-:root{color-scheme:light dark;--mint:#1fbf86;--mint-d:#149a6a;--mint-t:light-dark(#e3f8ef,#123a2d);--sun:#ffc23d;--sun-d:#e0a21c;--fire:#ff8a3d;--sky:#2e8bff;--sky-d:#1c6ed6;--berry:#ff5a8a;--berry-d:#d93d6c;
+   IDEA: la libreta de estudio con racha, puntos y niveles; cada tema es una ficha de color
+   PICTURE: tarjeta de hoy con la mascota (una libreta con ojos) y el objetivo del día
+   COLOUR/TYPE: menta #1fbf86, sol #ffc23d, fuego #ff8a3d; cada tema con su color; Nunito 900/700
+   LAYOUT: en ordenador, menú a la izquierda, contenido en el centro y panel de semana/logros/amigos a la derecha */
+:root{color-scheme:light dark;--mint:#1fbf86;--mint-d:#149a6a;--mint-t:light-dark(#e3f8ef,#123a2d);--sun:#ffc23d;--sun-d:#e0a21c;--fire:#ff8a3d;--sky:#2e8bff;--sky-d:#1c6ed6;
 --bg:light-dark(#f6f8fa,#10191d);--card:light-dark(#ffffff,#18262c);--ice:light-dark(#eef3f6,#1f3038);--ink:light-dark(#1d2b33,#eef5f8);--soft:light-dark(#64757f,#9db2bc);--line:light-dark(#e2e8ec,#2b3d45);--bad:light-dark(#e5484d,#ff7b80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
-.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:16px;border:0;border-bottom:4px solid var(--mint-d);background:var(--mint);color:#fff;font:900 14px Nunito,sans-serif;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .08s,border-width .08s}
 .btn:active{transform:translateY(2px);border-bottom-width:2px}
 .btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px}
 .btn.sky{background:var(--sky);border-bottom-color:var(--sky-d)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:12px;border-radius:12px}
+.btn:disabled{opacity:.6;cursor:default}
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px}
+.panel{padding:18px 20px}
+.panel h2{font-size:20px}.panel .sub{color:var(--soft);font-size:14px;margin:2px 0 14px}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-weight:800;font-size:14px}
+.f input,.inp{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--ice);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 14px;width:100%}
+.f input:focus,.inp:focus{outline:0;border-color:var(--sky);background:var(--card)}
+.f small{color:var(--soft);font-size:13px}
+.msg{font-size:14px;font-weight:700;margin:4px 0 12px}.msg.err{color:var(--bad)}.msg.ok{color:var(--mint-d)}
+.av{display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:900;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- estructura ---------- */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr) 340px;gap:28px;max-width:1320px;margin:0 auto;padding:0 24px}
+.side{position:sticky;top:0;height:100vh;padding:22px 18px 22px 0;display:flex;flex-direction:column;gap:6px;border-right:2px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:900 27px Nunito,sans-serif;color:var(--mint);letter-spacing:-.02em;text-decoration:none;margin:0 0 18px 8px}
+.logo img{width:40px;height:40px;border-radius:11px}
+.nav a{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:14px;border:2px solid transparent;color:var(--soft);font:800 16px Nunito,sans-serif;text-decoration:none;position:relative}
+.nav a:hover{background:var(--ice);color:var(--ink)}
+.nav a.on{background:var(--mint-t);color:var(--mint-d);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+.nav svg{flex:none}
+.dot{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;border-radius:11px;background:var(--fire);color:#fff;font:900 12px/22px Nunito;text-align:center;padding:0 6px}
+.dot:empty{display:none}
+.main{padding:22px 0 60px}
+.rail{padding:22px 0 60px;display:flex;flex-direction:column;gap:16px}
+.rtop{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:12px;font:900 17px Nunito,sans-serif;white-space:nowrap}
+.chip.fire{color:var(--fire)}.chip.xp{color:var(--sun-d)}
+.acc{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 6px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;text-decoration:none}
+.acc .av{width:30px;height:30px;border-radius:9px;background:var(--sky);font-size:14px}
+.acc.out .av{background:var(--ice);color:var(--soft)}
+.mtop,.bnav{display:none}
+.view{display:none}.view.on{display:block}
+@media(max-width:1180px){.app{grid-template-columns:84px minmax(0,1fr) 300px;gap:20px}.logo span,.nav b{display:none}.nav a{justify-content:center;padding:12px}.side{padding-right:10px}.logo{margin-left:0;justify-content:center}.dot{right:4px;top:8px;transform:none}}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);padding:0 16px;gap:0}
+  .side{display:none}
+  .rail{padding-top:0}.rtop{display:none}
+  body:not(.v-aprender) .rail{display:none}
+  .mtop{display:flex;position:sticky;top:0;z-index:20;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+  .mtop .logo{margin:0 auto 0 0;font-size:23px}.mtop .logo img{width:34px;height:34px}
+  .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--line)}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;color:var(--soft);font:800 11px Nunito,sans-serif;text-decoration:none;position:relative}
+  .bnav a.on{color:var(--mint-d);background:var(--mint-t)}
+  .bnav .dot{right:calc(50% - 22px);top:2px;transform:none;min-width:18px;height:18px;font-size:11px;line-height:18px}
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .main{padding-top:16px}
+}
+@media(max-width:420px){.mtop .chip{padding:0 4px;font-size:15px}.mtop .logo span{display:none}}
 </style>
 </head>
-<body>
+<body class="v-aprender">
+
+<header class="mtop">
+  <a class="logo" href="#aprender"><img src="icons/icon-192.png" alt=""><span>apuntia</span></a>
+  <span class="chip fire" title="Días seguidos estudiando"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="currentColor"/></svg><span class="kStreak">0</span></span>
+  <span class="chip xp" title="Puntos de experiencia"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg><span class="kXp">0</span></span>
+</header>
+
+<div class="app">
+<aside class="side">
+  <a class="logo" href="#aprender"><img src="icons/icon-192.png" alt=""><span>apuntia</span></a>
+  <nav class="nav" id="nav"></nav>
+</aside>
+
+<main class="main">
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
-.top .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:900 23px Nunito,sans-serif;color:var(--mint);letter-spacing:-.02em;text-decoration:none;margin-right:auto}
-.logo img{width:36px;height:36px;border-radius:10px}
-.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;font:900 16px Nunito,sans-serif;white-space:nowrap}
-.chip svg{flex:none}
-.chip.fire{color:var(--fire)}.chip.xp{color:var(--sun-d)}
-.acc{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 6px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
-.acc .av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--sky);color:#fff;font-weight:900;font-size:14px}
-.acc.out .av{background:var(--ice);color:var(--soft)}
-@media(max-width:520px){.logo span{display:none}.acc b{display:none}.acc{padding:0 6px}.chip{padding:0 6px}}
-</style>
-<header class="top"><div class="wrap">
-  <a class="logo" href="./"><img src="icons/icon-192.png" alt=""><span>apuntia</span></a>
-  <span class="chip fire" title="Racha de días seguidos estudiando"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="currentColor"/><path d="M10 12c2 1.5 3 3 3 4.5a3 3 0 0 1-6 0c0-1.5 1-3 3-4.5Z" fill="#ffd27a"/></svg><span id="cStreak">0</span></span>
-  <span class="chip xp" title="Puntos de experiencia"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg><span id="cXp">0</span></span>
-  <button class="acc out" id="accBtn" type="button"><span class="av" id="accAv"></span><b id="accTxt">Entrar</b></button>
-</div></header>
-
-<style>
-.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;padding:clamp(20px,3.5vw,32px);margin-top:clamp(18px,3vw,30px);border-bottom-width:5px}
-.mascot{width:clamp(110px,18vw,170px);height:auto}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:center;padding:clamp(20px,3vw,30px);border-bottom-width:5px}
+.mascot{width:clamp(104px,14vw,150px);height:auto}
 .mascot .eye{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.today h1{font-size:clamp(28px,4.6vw,42px)}
+.today h1{font-size:clamp(27px,3.6vw,38px)}
 .today p{color:var(--soft);margin:6px 0 0;font-size:17px}
-.goal{margin:16px 0 18px;max-width:460px}
-.goal .lab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px}
-.goal .lab span{color:var(--soft)}
+.goal{margin:16px 0 18px;max-width:440px}
+.goal .lab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px}.goal .lab span{color:var(--soft)}
 .bar{height:16px;border-radius:12px;background:var(--ice);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:12px;background:linear-gradient(var(--sun),var(--sun-d));box-shadow:inset 0 3px 0 #ffffff55;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.today .acts{display:flex;gap:10px;flex-wrap:wrap}
-@media(max-width:600px){.today{grid-template-columns:1fr;text-align:center;justify-items:center}.goal{margin-inline:auto;width:100%}.today .acts{justify-content:center}}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.stat{padding:14px;display:flex;gap:10px;align-items:center}
+.stat .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.stat b{display:block;font:900 22px/1.1 Nunito,sans-serif}.stat span{color:var(--soft);font-size:13px;font-weight:700}
+.lvl{display:block;height:6px;border-radius:6px;background:var(--ice);margin-top:6px;overflow:hidden}.lvl i{display:block;height:100%;background:var(--sky)}
+.install{display:none;align-items:center;gap:14px;padding:14px 18px;margin-top:14px;background:var(--mint-t);border-color:color-mix(in srgb,var(--mint) 35%,transparent)}
+.install.on{display:flex}.install div{flex:1}.install b{display:block;font-weight:900}.install p{margin:0;color:var(--soft);font-size:14px}
+.subj{margin-top:34px}
+.shead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.shead h2{font-size:clamp(22px,3vw,27px)}.shead small{font-weight:700;font-size:14px;color:var(--soft)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.tema{display:flex;flex-direction:column;gap:12px;padding:16px;border-bottom-width:5px;color:inherit;text-decoration:none;transition:transform .12s,border-color .12s}
+a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
+.thd{display:flex;gap:12px;align-items:center}
+.tic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;font:900 16px/1 Nunito,sans-serif;flex:none;background:var(--c);box-shadow:inset 0 -5px 0 #0000002a}
+.tema h3{font-size:21px}.tema p{margin:2px 0 0;color:var(--soft);font-size:14px;font-weight:700;line-height:1.35}
+.tprog .lab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);margin-bottom:5px}
+.tprog .bar{height:11px}.tprog .bar i{background:var(--c)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:800;padding:4px 9px;border-radius:9px;background:var(--ice);white-space:nowrap}
+.tag.hot{background:var(--fire);color:#fff}
+.tfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.tema .btn{min-height:40px;padding:0 14px;font-size:12px;background:var(--c);border-bottom-color:var(--cd)}
+@media(max-width:700px){.today{grid-template-columns:1fr;text-align:center;justify-items:center}.goal{margin-inline:auto;width:100%}.today .acts{justify-content:center}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<main class="wrap">
-  <section class="card today">
+<section class="view on" id="v-aprender">
+  <div class="card today">
     <svg class="mascot" viewBox="0 0 160 170" aria-label="Api, la libreta de Apuntia">
       <ellipse cx="80" cy="160" rx="52" ry="8" fill="#00000018"/>
-      <rect x="22" y="16" width="116" height="136" rx="22" fill="#149a6a"/>
-      <rect x="22" y="10" width="116" height="136" rx="22" fill="#1fbf86"/>
+      <rect x="22" y="16" width="116" height="136" rx="22" fill="#149a6a"/><rect x="22" y="10" width="116" height="136" rx="22" fill="#1fbf86"/>
       <rect x="36" y="24" width="88" height="108" rx="12" fill="#fff"/>
       <g fill="#149a6a"><circle cx="30" cy="40" r="4"/><circle cx="30" cy="66" r="4"/><circle cx="30" cy="92" r="4"/><circle cx="30" cy="118" r="4"/></g>
       <path d="M48 104h64M48 116h40" stroke="#e2e8ec" stroke-width="5" stroke-linecap="round"/>
@@ -96,287 +159,449 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
     <div>
       <h1 id="hello">¡Hola! ¿Repasamos un poco?</h1>
       <p id="helloSub">Haz un test al día para mantener la racha.</p>
-      <div class="goal">
-        <div class="lab">Objetivo de hoy <span id="goalTxt">0 / 1 test</span></div>
-        <div class="bar"><i id="goalBar" style="width:0%"></i></div>
-      </div>
+      <div class="goal"><div class="lab">Objetivo de hoy <span id="goalTxt">0 / 1 test</span></div><div class="bar"><i id="goalBar" style="width:0%"></i></div></div>
       <div class="acts"><a class="btn" id="mainCta" href="twec/css.html#tests">Seguir estudiando</a></div>
     </div>
-  </section>
-
-<style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-.stat{padding:14px 16px;display:flex;gap:12px;align-items:center}
-.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
-.stat b{display:block;font:900 24px/1.1 Nunito,sans-serif}
-.stat span{color:var(--soft);font-size:13px;font-weight:700}
-.lvl{display:block;height:6px;border-radius:6px;background:var(--ice);margin-top:6px;overflow:hidden}.lvl i{display:block;height:100%;background:var(--sky)}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-  <section class="stats">
-    <div class="card stat"><div class="ic" style="background:#fff1e6"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="#ff8a3d"/></svg></div><div><b id="sStreak">0</b><span>días de racha</span></div></div>
-    <div class="card stat"><div class="ic" style="background:#fff6dc"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="#e0a21c"/></svg></div><div><b id="sXp">0</b><span>puntos XP</span></div></div>
+  </div>
+  <div class="stats">
+    <div class="card stat"><div class="ic" style="background:#fff1e6"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="#ff8a3d"/></svg></div><div><b class="kStreak">0</b><span>días de racha</span></div></div>
+    <div class="card stat"><div class="ic" style="background:#fff6dc"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="#e0a21c"/></svg></div><div><b class="kXp">0</b><span>puntos XP</span></div></div>
     <div class="card stat"><div class="ic" style="background:#e3efff"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l2.6 5.5 6 .8-4.4 4.1 1.1 6L11 15.5 5.7 18.4l1.1-6L2.4 8.3l6-.8Z" fill="#2e8bff"/></svg></div><div style="flex:1"><b id="sLvl">Nivel 1</b><span id="sLvlTxt">0 / 300 XP</span><span class="lvl"><i id="sLvlBar" style="width:0%"></i></span></div></div>
-    <div class="card stat"><div class="ic" style="background:#e3f8ef"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5" stroke="#1fbf86" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b id="sTests">0</b><span>tests hechos</span></div></div>
-  </section>
-
-
-<style>
-.duo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px}
-.panel{padding:18px 20px}
-.panel h2{font-size:20px;margin-bottom:2px}.panel .sub{color:var(--soft);font-size:14px;margin:0 0 14px}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
-.wd{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:6px;justify-content:flex-end}
-.wd i{display:block;width:min(34px,80%);align-self:center;border-radius:10px 10px 6px 6px;background:var(--ice);min-height:8px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
-.wd.on i{background:linear-gradient(var(--sun),var(--sun-d));box-shadow:inset 0 3px 0 #ffffff55}
-.wd.now b{color:var(--ink);background:var(--ice)}
-.wd b{font-size:12px;font-weight:900;color:var(--soft);padding:2px 6px;border-radius:8px}
-.wd small{font-size:11px;font-weight:800;color:var(--sun-d);min-height:14px}
-.ach{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 4px;border-radius:16px;cursor:pointer;border:0;background:transparent;color:var(--ink);font:inherit}
-.a:hover{background:var(--ice)}
-.a .m{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:inset 0 -4px 0 #0002}
-.a span{font-size:12px;font-weight:800;line-height:1.15}
-.a.lock .m{background:var(--ice)!important;box-shadow:none}.a.lock .m svg{opacity:.55;filter:grayscale(1) brightness(.55)}.a.lock span{color:var(--soft)}
-.achc{color:var(--soft);font-size:14px;font-weight:800}
-@media(max-width:820px){.duo{grid-template-columns:1fr}}
-@media(max-width:380px){.ach{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-  <section class="duo">
-    <div class="card panel"><h2>Tu semana</h2><p class="sub" id="weekTxt">Tests hechos cada día</p><div class="week" id="week"></div></div>
-    <div class="card panel"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2>Logros</h2><span class="achc" id="achC"></span></div><p class="sub">Pulsa una medalla para ver cómo se consigue.</p><div class="ach" id="ach"></div></div>
-  </section>
-
-<style>
-.install{display:none;align-items:center;gap:14px;padding:14px 18px;margin-top:16px;background:var(--mint-t);border-color:color-mix(in srgb,var(--mint) 35%,transparent)}
-.install.on{display:flex}
-.install div{flex:1}.install b{display:block;font-weight:900}.install p{margin:0;color:var(--soft);font-size:14px}
-.subj{margin-top:clamp(30px,5vw,46px)}
-.shead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.shead h2{font-size:clamp(22px,3.2vw,28px)}
-.shead small{display:block;font:700 14px Nunito,sans-serif;color:var(--soft);letter-spacing:0}
-.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.tema{display:flex;flex-direction:column;gap:14px;padding:18px;border-bottom-width:5px;color:inherit;text-decoration:none;transition:transform .12s}
-a.tema:hover{transform:translateY(-3px)}
-.thd{display:flex;gap:14px;align-items:center}
-.tic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff;font:900 20px/1 Nunito,sans-serif;flex:none;box-shadow:inset 0 -5px 0 #0000002a}
-.tema h3{font-size:22px}.tema p{margin:2px 0 0;color:var(--soft);font-size:14px;font-weight:700}
-.tprog .lab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);margin-bottom:5px}
-.tprog .bar{height:12px}
-.tprog .bar i{background:var(--c)}
-.tfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
-.badge{font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;background:var(--ice);white-space:nowrap}
-.badge.hot{background:var(--fire);color:#fff}
-.tema .btn{min-height:42px;padding:0 16px;font-size:13px;background:var(--c);border-bottom-color:var(--cd)}
-.soon{display:grid;place-items:center;text-align:center;min-height:clamp(80px,14vw,150px);border-style:dashed;color:var(--soft);font-weight:800;padding:18px}
-footer{color:var(--soft);font-size:13px;text-align:center;padding:40px 0 calc(28px + env(safe-area-inset-bottom))}
-</style>
+    <div class="card stat"><div class="ic" style="background:#e3f8ef"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5" stroke="#1fbf86" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b class="kTests">0</b><span>tests hechos</span></div></div>
+  </div>
   <div class="card install" id="install">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="2" width="16" height="30" rx="4" fill="none" stroke="#149a6a" stroke-width="2.6"/><path d="M17 10v10m0 0-4-4m4 4 4-4" stroke="#149a6a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><b>Instala Apuntia en el móvil</b><p id="instTxt">Tenla en la pantalla de inicio como una app, también sin Internet.</p></div>
     <button class="btn" id="instBtn" type="button" hidden>Instalar</button>
   </div>
-
   <div id="subjects"></div>
+</section>
+
+<style>
+.vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vh h1{font-size:clamp(28px,4vw,36px)}.vh p{margin:4px 0 0;color:var(--soft)}
+.gate{text-align:center;padding:34px 22px;display:grid;justify-items:center;gap:10px}
+.gate p{color:var(--soft);margin:0 0 6px;max-width:40ch}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.search{display:flex;gap:8px}
+.urow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:2px solid var(--line)}
+.urow:first-child{border-top:0}
+.urow .av{width:42px;height:42px;font-size:18px;border-radius:13px}
+.urow .who{flex:1}.urow b{display:block;font-weight:900}.urow small{color:var(--soft);font-weight:700}
+.urow .btns{display:flex;gap:6px}
+.urow.click{cursor:pointer;border-radius:14px;padding:10px}.urow.click:hover,.urow.click.on{background:var(--ice)}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--fire);color:#fff;font:900 12px/22px Nunito;text-align:center;padding:0 6px}
+.ftitle{font-size:15px;font-weight:900;color:var(--soft);margin:16px 0 4px}
+.ftitle:first-child{margin-top:0}
+.empty{color:var(--soft);font-size:15px;padding:10px 4px}
+.chat{display:flex;flex-direction:column;height:min(620px,calc(100vh - 140px));padding:0;overflow:hidden}
+.chd{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:2px solid var(--line)}
+.chd .av{width:40px;height:40px;font-size:17px}
+.chd b{display:block;font-weight:900}.chd small{color:var(--soft);font-weight:700}
+.chback{display:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.bub{max-width:78%;padding:9px 13px;border-radius:18px;font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+.bub.me{align-self:flex-end;background:var(--mint);color:#fff;border-bottom-right-radius:6px}
+.bub.them{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.bub time{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.chin{display:flex;gap:8px;padding:12px;border-top:2px solid var(--line);background:var(--card)}
+.chin input{flex:1}
+.cempty{flex:1;display:grid;place-items:center;text-align:center;color:var(--soft);padding:24px}
+@media(max-width:900px){.fr{grid-template-columns:1fr}.fr.chatting .flist{display:none}.fr:not(.chatting) .chat{display:none}.chback{display:block}.chat{height:calc(100vh - 200px)}}
+</style>
+<section class="view" id="v-amigos">
+  <div class="vh"><div><h1>Amigos</h1><p>Añade a tus compañeros, escribe y mirad quién estudia más.</p></div></div>
+  <div id="amigos"></div>
+</section>
+
+<style>
+.seg{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--ice);border-radius:14px;padding:4px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:11px;background:transparent;font:800 15px Nunito;color:var(--soft);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:6px 0 18px}
+.pod{display:grid;justify-items:center;gap:6px;text-align:center}
+.pod .av{width:58px;height:58px;font-size:24px;border-radius:18px;box-shadow:inset 0 -5px 0 #0002}
+.pod b{font-weight:900;font-size:15px;overflow-wrap:anywhere}
+.pod .blk{width:100%;border-radius:16px 16px 8px 8px;display:grid;place-items:center;color:#fff;font:900 28px Nunito;box-shadow:inset 0 -6px 0 #0002}
+.pod.p1 .blk{height:120px;background:var(--sun)}.pod.p2 .blk{height:88px;background:#a9b7c0}.pod.p3 .blk{height:66px;background:#e3995b}
+.pod small{color:var(--soft);font-weight:800}
+.rk{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:2px solid var(--line)}
+.rk:first-child{border-top:0}
+.rk .pos{width:28px;font:900 18px Nunito;color:var(--soft);text-align:center}
+.rk .av{width:40px;height:40px;font-size:17px}
+.rk .who{flex:1}.rk b{display:block;font-weight:900}.rk small{color:var(--soft);font-weight:700}
+.rk .val{font:900 20px Nunito}
+.rk.me{background:var(--mint-t);border-radius:14px}
+</style>
+<section class="view" id="v-ranking">
+  <div class="vh"><div><h1>Ranking</h1><p>Tú contra tus amigos.</p></div><div class="seg" id="rkSeg"><button type="button" data-k="tests" class="on">Tests</button><button type="button" data-k="xp">XP</button><button type="button" data-k="streak">Racha</button></div></div>
+  <div id="ranking"></div>
+</section>
+
+<style>
+.me{display:flex;gap:16px;align-items:center;padding:22px;border-bottom-width:5px}
+.me .av{width:76px;height:76px;font-size:34px;border-radius:22px;box-shadow:inset 0 -6px 0 #0002}
+.me h2{font-size:26px}.me span{color:var(--soft);font-weight:700;overflow-wrap:anywhere}
+.auth{max-width:460px;padding:24px;border-bottom-width:5px}
+.auth h2{font-size:26px;margin-bottom:4px}.auth>p{color:var(--soft);margin:0 0 16px}
+.auth .seg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px}
+.auth .btn{width:100%}
+.link{background:none;border:0;color:var(--sky);font:800 14px Nunito;cursor:pointer;padding:10px 0 0;display:block;margin:0 auto}
+.info{background:var(--ice);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft);margin:14px 0}
+</style>
+<section class="view" id="v-perfil">
+  <div class="vh"><div><h1>Perfil</h1><p>Tu cuenta de Apuntia.</p></div></div>
+  <div id="perfil"></div>
+</section>
 </main>
-<footer>Apuntia · apuntes y tests hechos a partir del material de clase</footer>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.wd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;justify-content:flex-end}
+.wd i{display:block;width:min(30px,80%);border-radius:9px 9px 5px 5px;background:var(--ice);min-height:8px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.wd.on i{background:linear-gradient(var(--sun),var(--sun-d));box-shadow:inset 0 3px 0 #ffffff55}
+.wd b{font-size:12px;font-weight:900;color:var(--soft);padding:2px 6px;border-radius:8px}.wd.now b{color:var(--ink);background:var(--ice)}
+.wd small{font-size:11px;font-weight:800;color:var(--sun-d);min-height:14px}
+.ach{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:8px 2px;border-radius:14px;cursor:pointer;border:0;background:transparent;color:var(--ink);font:inherit}
+.a:hover{background:var(--ice)}
+.a .m{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 -4px 0 #0002}
+.a span{font-size:11.5px;font-weight:800;line-height:1.15}
+.a.lock .m{background:var(--ice)!important;box-shadow:none}.a.lock .m svg{opacity:.55;filter:grayscale(1) brightness(.55)}.a.lock span{color:var(--soft)}
+.ptitle{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ptitle a,.ptitle span{font-size:14px;font-weight:800;color:var(--sky);text-decoration:none}
+.mini{display:grid;gap:2px}
+.mini .rk{padding:8px 6px}.mini .av{width:34px;height:34px;font-size:15px}.mini .val{font-size:17px}
+</style>
+<aside class="rail">
+  <div class="rtop">
+    <span class="chip fire" title="Días seguidos estudiando"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="currentColor"/></svg><span class="kStreak">0</span></span>
+    <span class="chip xp" title="Puntos de experiencia"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg><span class="kXp">0</span></span>
+    <a class="acc out" id="accBtn" href="#perfil"><span class="av" id="accAv"></span><b id="accTxt">Entrar</b></a>
+  </div>
+  <div class="card panel"><div class="ptitle"><h2>Top amigos</h2><a href="#ranking">Ver todo</a></div><p class="sub">Por tests hechos</p><div class="mini" id="topMini"></div></div>
+  <div class="card panel"><h2>Tu semana</h2><p class="sub" id="weekTxt">Tests hechos cada día</p><div class="week" id="week"></div></div>
+  <div class="card panel"><div class="ptitle"><h2>Logros</h2><span id="achC" style="color:var(--soft)"></span></div><p class="sub">Pulsa una medalla para ver cómo se consigue.</p><div class="ach" id="ach"></div></div>
+</aside>
+</div>
+
+<nav class="bnav" id="bnav"></nav>
 
 <style>
 .modal{position:fixed;inset:0;z-index:50;background:#10191dcc;display:none;place-items:center;padding:16px;backdrop-filter:blur(3px)}
 .modal.on{display:grid}
-.mbox{width:100%;max-width:420px;padding:26px;border-bottom-width:5px;position:relative;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+.mbox{width:100%;max-width:400px;padding:26px;border-bottom-width:5px;position:relative;text-align:center;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
-.mbox h2{font-size:26px;margin-bottom:4px}.mbox>p{color:var(--soft);margin:0 0 18px}
-.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito;cursor:pointer}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--ice);border-radius:14px;padding:4px;margin-bottom:16px}
-.seg button{min-height:40px;border:0;border-radius:11px;background:transparent;font:800 15px Nunito;color:var(--soft);cursor:pointer}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
-.f{display:grid;gap:6px;margin-bottom:12px}
-.f label{font-weight:800;font-size:14px}
-.f input{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--ice);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 14px}
-.f input:focus{outline:0;border-color:var(--sky);background:var(--card)}
-.msg{font-size:14px;font-weight:700;margin:4px 0 12px;min-height:1px}.msg.err{color:var(--bad)}.msg.ok{color:var(--mint-d)}
+.mbox h2{font-size:24px;margin:10px 0 4px}.mbox p{color:var(--soft);margin:0 0 16px}
 .mbox .btn{width:100%}
-.link{background:none;border:0;color:var(--sky);font:800 14px Nunito;cursor:pointer;padding:10px 0 0;display:block;margin:0 auto}
-.me{display:flex;gap:14px;align-items:center;margin-bottom:18px}
-.me .av{width:56px;height:56px;border-radius:16px;background:var(--sky);color:#fff;display:grid;place-items:center;font:900 24px Nunito}
-.me b{display:block;font-size:20px}.me span{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
-.info{background:var(--ice);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft);margin-bottom:16px}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1d2b33;color:#fff;font:800 15px Nunito;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px #0003;animation:pop .2s;max-width:calc(100vw - 32px)}
+@media(min-width:901px){.toast{bottom:28px}}
 </style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="card mbox" id="mbox"></div></div>
 
 <script>
 {
 // ---------- ASIGNATURAS ----------
-// Para añadir un tema: crea su página en la carpeta de la asignatura, añádelo aquí, en assets/config.js (keys) y en sw.js.
+// Para añadir un tema: crea su página en la carpeta de la asignatura y añádelo aquí (y en sw.js; si tiene tests, también en assets/config.js).
 const ASIG = [
-  { name: "Servicios en Red", short: "Redes", c: "#2e8bff", cd: "#1c6ed6",
-    temas: [{ name: "FTP", icon: "FTP", desc: "Tema 5 · Funcionamiento del servicio FTP", href: "redes/ftp.html", key: "ftpEstudio.v1", total: 75 }] },
-  { name: "Tecnologías Web en Entorno Cliente", short: "TWEC", c: "#ef4579", cd: "#c62f5f",
-    temas: [{ name: "CSS", icon: "{ }", desc: "UD2 · Selectores, colores, cajas, display, position…", href: "twec/css.html", key: "cssEstudio.v1", total: 75 }] }
+  { name: "Servicios en Red", short: "Redes", temas: [
+    { name: "DHCP", icon: "DHCP", c: "#ff8a3d", cd: "#d9661c", desc: "Tema 1 · Reparto automático de IPs", href: "redes/dhcp.html", visit: "dhcp", prac: 6, vids: 0 },
+    { name: "DNS", icon: "DNS", c: "#8a63d2", cd: "#6a45b3", desc: "Tema 2 · De nombres a direcciones IP", href: "redes/dns.html", visit: "dns", prac: 9, vids: 3 },
+    { name: "HTTP", icon: "HTTP", c: "#1fbf86", cd: "#149a6a", desc: "Tema 3 · Servidores web, HTTPS y hosts virtuales", href: "redes/http.html", visit: "http", prac: 9, vids: 7 },
+    { name: "FTP", icon: "FTP", c: "#2e8bff", cd: "#1c6ed6", desc: "Tema 4 · Transferencia de archivos", href: "redes/ftp.html", key: "ftpEstudio.v1", total: 75, prac: 6, vids: 4 } ] },
+  { name: "Tecnologías Web en Entorno Cliente", short: "TWEC", temas: [
+    { name: "CSS", icon: "{ }", c: "#ef4579", cd: "#c62f5f", desc: "UD2 · Selectores, colores, cajas, display…", href: "twec/css.html", key: "cssEstudio.v1", total: 75, prac: 10, vids: 0 } ] }
 ];
 const GOAL = 1, XP_LVL = 300;
+const NAV = [
+  ["aprender", "Aprender", '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
+  ["amigos", "Amigos", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/>'],
+  ["ranking", "Ranking", '<path d="M8 21V11H3v10h18V7h-5v14"/><path d="M8 21h8V3H8v8"/>'],
+  ["perfil", "Perfil", '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.3 4-6.5 8-6.5s7.2 2.2 8 6.5"/>']
+];
+const COLORS = ["#2e8bff", "#ef4579", "#ff8a3d", "#8a63d2", "#1fbf86", "#e0a21c", "#00a3b4"];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $$ = (s, f) => document.querySelectorAll(s).forEach(f);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
 const day = t => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 const nota = (s, t) => Math.round(s / t * 100) / 10;
+const colorOf = s => COLORS[[...String(s || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const avatar = p => `<span class="av" style="background:${colorOf(p.username || p.name)}">${esc((p.name || p.username || "?").charAt(0).toUpperCase())}</span>`;
+const A = () => window.APUNTIA || { configured: false };
+const toast = t => { $$(".toast", e => e.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+const modal = $("modal"), box = $("mbox");
+const close = () => modal.classList.remove("on");
+modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".x,[data-close]")) close(); });
+addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+const pop = html => { box.innerHTML = `<button class="x" aria-label="Cerrar">×</button>` + html; modal.classList.add("on"); };
 
+// ---------- navegación ----------
+const navHtml = NAV.map(([k, t, ic]) => `<a href="#${k}" data-v="${k}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${t}</b>${k === "amigos" ? '<span class="dot nDot"></span>' : ""}</a>`).join("");
+$("nav").innerHTML = navHtml; $("bnav").innerHTML = navHtml;
+let view = "aprender";
+function route() {
+  const h = location.hash.slice(1); view = NAV.some(n => n[0] === h) ? h : "aprender";
+  $$(".view", v => v.classList.toggle("on", v.id === "v-" + view));
+  $$(".nav a,.bnav a", a => a.classList.toggle("on", a.dataset.v === view));
+  document.body.className = "v-" + view;
+  if (view === "amigos") renderAmigos(); else stopChat();
+  if (view === "ranking") renderRanking();
+  if (view === "perfil") renderPerfil();
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+// ---------- APRENDER ----------
 function render() {
-  const all = [], days = new Set(); let xp = 0, tests = 0, weakest = null;
-  ASIG.forEach(a => a.temas.forEach(t => {
-    const S = load(t.key); t.S = S;
-    const hist = S.history || [];
+  const days = new Set(); let xp = 0, tests = 0, pick = null, visits = {};
+  try { visits = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); } catch (e) {}
+  const temas = ASIG.flatMap(a => a.temas);
+  temas.forEach(t => {
+    t.S = t.key ? load(t.key) : {};
+    const hist = t.S.history || [];
     hist.forEach(h => days.add(day(h.date)));
-    xp += (S.correct || 0) * 10 + hist.length * 20; tests += hist.length;
-    t.dom = Math.min(100, Math.round(Object.values(S.qs || {}).filter(x => x && x.l === 1).length / t.total * 100));
+    xp += (t.S.correct || 0) * 10 + hist.length * 20; tests += hist.length;
+    t.dom = t.key ? Math.min(100, Math.round(Object.values(t.S.qs || {}).filter(x => x && x.l === 1).length / t.total * 100)) : 0;
     t.best = hist.reduce((m, h) => Math.max(m, nota(h.score, h.total)), -1);
     t.today = hist.filter(h => day(h.date) === day(Date.now())).length;
-    if (S.current) weakest = weakest && weakest.cur ? weakest : Object.assign(t, { cur: 1 });
-    else if (!weakest || (!weakest.cur && t.dom < weakest.dom)) weakest = t;
-  }));
-  // racha: días seguidos hasta hoy (o hasta ayer si hoy aún no has estudiado)
-  let streak = 0, d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+    t.seen = t.visit ? !!visits[t.visit] : hist.length > 0 || !!t.S.answered;
+    if (t.key) { if (t.S.current) pick = t; else if (!pick || (!pick.S.current && t.dom < pick.dom)) pick = t; }
+  });
+  let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
   while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
   const lvl = Math.floor(xp / XP_LVL) + 1, inLvl = xp % XP_LVL;
-  const doneToday = ASIG.flatMap(a => a.temas).reduce((s, t) => s + t.today, 0);
-  $("cStreak").textContent = $("sStreak").textContent = streak;
-  $("cXp").textContent = $("sXp").textContent = xp;
+  const doneToday = temas.reduce((s, t) => s + t.today, 0);
+  $$(".kStreak", e => e.textContent = streak); $$(".kXp", e => e.textContent = xp); $$(".kTests", e => e.textContent = tests);
   $("sLvl").textContent = "Nivel " + lvl; $("sLvlTxt").textContent = inLvl + " / " + XP_LVL + " XP"; $("sLvlBar").style.width = inLvl / XP_LVL * 100 + "%";
-  $("sTests").textContent = tests;
   $("goalTxt").textContent = Math.min(doneToday, GOAL) + " / " + GOAL + " test";
   requestAnimationFrame(() => $("goalBar").style.width = Math.min(100, doneToday / GOAL * 100) + "%");
-  const name = window.APUNTIA && APUNTIA.user ? APUNTIA.name() : "";
+  const name = A().user ? A().name() : "";
   $("hello").textContent = doneToday >= GOAL ? `¡Objetivo cumplido${name ? ", " + name : ""}!` : `¡Hola${name ? ", " + name : ""}! ¿Repasamos un poco?`;
   $("helloSub").textContent = doneToday >= GOAL ? "Hoy ya has sumado a tu racha. Si quieres, sigue un poco más." : streak ? `Llevas ${streak} día${streak === 1 ? "" : "s"} seguidos. Haz un test hoy para no perder la racha.` : "Haz un test al día para empezar tu racha.";
-  if (weakest) { $("mainCta").href = weakest.href + "#tests"; $("mainCta").textContent = weakest.cur ? "Continuar test de " + weakest.name : "Repasar " + weakest.name; }
+  if (pick) { $("mainCta").href = pick.href + "#tests"; $("mainCta").textContent = pick.S.current ? "Continuar test de " + pick.name : "Hacer un test de " + pick.name; }
 
+  $("subjects").innerHTML = ASIG.map(a => `
+  <section class="subj"><div class="shead"><h2>${esc(a.short)}</h2><small>${esc(a.name)}</small></div>
+    <div class="tg">${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${t.c};--cd:${t.cd}">
+      <div class="thd"><div class="tic">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
+      ${t.key ? `<div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>` : ""}
+      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}<span class="tag">${t.prac} prácticas</span>${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}</div>
+      <div class="tfoot"><span class="tag ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best >= 0 ? "Mejor nota " + String(t.best).replace(".", ",") : t.seen ? "Ya lo has visto" : "Sin empezar"}</span><span class="btn">${t.S.current ? "Continuar" : t.seen ? "Repasar" : "Empezar"}</span></div>
+    </a>`).join("")}</div>
+  </section>`).join("");
 
-  // ---- semana ----
-  const per = {}; ASIG.forEach(a => a.temas.forEach(t => (t.S.history || []).forEach(h => { const k = day(h.date); per[k] = (per[k] || 0) + 1; })));
+  // semana
+  const per = {}; temas.forEach(t => (t.S.history || []).forEach(h => { const k = day(h.date); per[k] = (per[k] || 0) + 1; }));
   const W = [], DN = ["D", "L", "M", "X", "J", "V", "S"];
-  for (let i = 6; i >= 0; i--) { const dd = new Date(); dd.setDate(dd.getDate() - i); W.push({ n: per[day(dd)] || 0, l: DN[dd.getDay()], today: i === 0 }); }
-  const mx = Math.max(2, ...W.map(w => w.n)), wt = W.reduce((a, w) => a + w.n, 0);
-  $("week").innerHTML = W.map(w => `<div class="wd ${w.n ? "on" : ""} ${w.today ? "now" : ""}"><small>${w.n || ""}</small><i style="height:${w.n ? Math.round(18 + w.n / mx * 92) : 8}px"></i><b>${w.l}</b></div>`).join("");
+  for (let i = 6; i >= 0; i--) { const dd = new Date(); dd.setDate(dd.getDate() - i); W.push({ n: per[day(dd)] || 0, l: DN[dd.getDay()], now: i === 0 }); }
+  const mx = Math.max(2, ...W.map(w => w.n)), wt = W.reduce((s, w) => s + w.n, 0);
+  $("week").innerHTML = W.map(w => `<div class="wd ${w.n ? "on" : ""} ${w.now ? "now" : ""}"><small>${w.n || ""}</small><i style="height:${w.n ? Math.round(16 + w.n / mx * 84) : 8}px"></i><b>${w.l}</b></div>`).join("");
   $("weekTxt").textContent = wt ? `${wt} test${wt === 1 ? "" : "s"} en los últimos 7 días` : "Aún no has hecho tests esta semana";
-  // ---- logros ----
-  const temas = ASIG.flatMap(a => a.temas), answered = temas.reduce((s2, t) => s2 + (t.S.answered || 0), 0);
-  const perfect = temas.some(t => (t.S.history || []).some(h => h.score === h.total));
-  const A = [
+  // logros
+  const answered = temas.reduce((s, t) => s + (t.S.answered || 0), 0);
+  const ACH = [
     ["Primer paso", "Termina tu primer test.", tests >= 1, "#1fbf86", '<path d="M8 15l4 4 8-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
     ["En racha", "Estudia 3 días seguidos.", streak >= 3, "#ff8a3d", '<path d="M14 4c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-8Z" fill="#fff"/>'],
-    ["Imparable", "Estudia 7 días seguidos.", streak >= 7, "#e5484d", '<path d="M14 3c1 4 7 6 7 12a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 1-7 2-9Z" fill="#fff"/><path d="M14 14c2 1.5 3 3 3 4.5a3 3 0 0 1-6 0c0-1.5 1-3 3-4.5Z" fill="#e5484d"/>'],
-    ["Matrícula", "Saca un 10 en un test.", perfect, "#ffc23d", '<path d="M14 4l3 6 6.5.9-4.7 4.5 1.1 6.5L14 18.8l-5.9 3.1 1.1-6.5-4.7-4.5L11 10Z" fill="#fff"/>'],
+    ["Imparable", "Estudia 7 días seguidos.", streak >= 7, "#e5484d", '<path d="M14 3c1 4 7 6 7 12a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 1-7 2-9Z" fill="#fff"/>'],
+    ["Matrícula", "Saca un 10 en un test.", temas.some(t => (t.S.history || []).some(h => h.score === h.total)), "#ffc23d", '<path d="M14 4l3 6 6.5.9-4.7 4.5 1.1 6.5L14 18.8l-5.9 3.1 1.1-6.5-4.7-4.5L11 10Z" fill="#fff"/>'],
     ["Centenario", "Responde 100 preguntas.", answered >= 100, "#2e8bff", '<text x="14" y="19" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="11" fill="#fff">100</text>'],
-    ["Explorador", "Haz un test de cada tema.", temas.every(t => (t.S.history || []).length), "#8a63d2", '<circle cx="14" cy="14" r="8" stroke="#fff" stroke-width="3" fill="none"/><path d="M17.5 10.5l-2 5-5 2 2-5Z" fill="#fff"/>'],
+    ["Explorador", "Abre todos los temas.", temas.every(t => t.seen), "#8a63d2", '<circle cx="14" cy="14" r="8" stroke="#fff" stroke-width="3" fill="none"/><path d="M17.5 10.5l-2 5-5 2 2-5Z" fill="#fff"/>'],
     ["Experto", "Domina un tema al 80%.", temas.some(t => t.dom >= 80), "#ef4579", '<path d="M6 11l4-5h8l4 5-8 11Z" fill="#fff"/>'],
     ["Nivel 5", "Llega al nivel 5.", lvl >= 5, "#149a6a", '<text x="14" y="19.5" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#fff">5</text>']
   ];
-  $("ach").innerHTML = A.map((a, i) => `<button type="button" class="a ${a[2] ? "" : "lock"}" data-a="${i}"><span class="m" style="background:${a[3]}"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">${a[4]}</svg></span><span>${a[0]}</span></button>`).join("");
-  $("achC").textContent = A.filter(a => a[2]).length + " / " + A.length;
-  window.__ACH = A;
-  // ---- subida de nivel ----
+  $("ach").innerHTML = ACH.map((a, i) => `<button type="button" class="a ${a[2] ? "" : "lock"}" data-a="${i}"><span class="m" style="background:${a[3]}"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true">${a[4]}</svg></span><span>${a[0]}</span></button>`).join("");
+  $("achC").textContent = ACH.filter(a => a[2]).length + " / " + ACH.length;
+  window.__ACH = ACH;
   let prevL = 0; try { prevL = +localStorage.getItem("apuntia.lvl") || 0; localStorage.setItem("apuntia.lvl", lvl); } catch (e) {}
-  if (prevL && lvl > prevL) levelUp(lvl);
-
-  $("subjects").innerHTML = ASIG.map(a => `
-  <section class="subj">
-    <div class="shead"><h2>${esc(a.short)}<small>${esc(a.name)}</small></h2></div>
-    <div class="tg">
-      ${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${a.c};--cd:${a.cd}">
-        <div class="thd"><div class="tic" style="background:${a.c}">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
-        <div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>
-        <div class="tfoot"><span class="badge ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best < 0 ? "Sin empezar" : "Mejor nota " + String(t.best).replace(".", ",")}</span><span class="btn">${t.S.current ? "Continuar" : t.best < 0 ? "Empezar" : "Practicar"}</span></div>
-      </a>`).join("")}
-      <div class="card soon">Más temas de ${esc(a.short)} muy pronto</div>
-    </div>
-  </section>`).join("");
+  if (prevL && lvl > prevL) pop(`<svg width="100" height="100" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="50" fill="#2e8bff"/><circle cx="55" cy="55" r="40" fill="#4a9dff"/><path d="M55 22l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3Z" fill="#ffc23d" stroke="#e0a21c" stroke-width="3" stroke-linejoin="round"/></svg><h2 id="mT">¡Subes al nivel ${lvl}!</h2><p>Sigue así: cada test suma puntos XP.</p><button class="btn" data-close>¡Vamos!</button>`);
 }
-const modal = $("modal"), box = $("mbox");
-render();
+$("ach").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return; const a = window.__ACH[+b.dataset.a];
+  pop(`<span style="width:84px;height:84px;border-radius:50%;display:inline-grid;place-items:center;background:${a[2] ? a[3] : "var(--ice)"};box-shadow:inset 0 -6px 0 #0002"><svg width="44" height="44" viewBox="0 0 28 28" aria-hidden="true" style="${a[2] ? "" : "opacity:.55;filter:grayscale(1) brightness(.55)"}">${a[4]}</svg></span><h2 id="mT">${esc(a[0])}</h2><p>${esc(a[1])}</p><p style="font-weight:800;color:${a[2] ? "var(--mint-d)" : "var(--soft)"}">${a[2] ? "¡Conseguido!" : "Todavía no lo tienes."}</p><button class="btn" data-close>Vale</button>`);
+});
 
-// ---------- CUENTA ----------
-const close = () => modal.classList.remove("on");
-modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".x")) close(); });
-addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-
-function accBtn() {
-  const u = window.APUNTIA && APUNTIA.user;
-  $("accBtn").classList.toggle("out", !u);
-  if (u) $("accAv").textContent = APUNTIA.name().charAt(0).toUpperCase(); else $("accAv").innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="currentColor"/><path d="M1.8 15c.6-3.4 3.2-5 6.2-5s5.6 1.6 6.2 5Z" fill="currentColor"/></svg>';
-  $("accTxt").textContent = u ? APUNTIA.name() : "Entrar";
+// ---------- sin cuenta / sin usuario ----------
+const gate = (title, text) => `<div class="card gate"><svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#2e8bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><h2>${title}</h2><p>${text}</p><a class="btn sky" href="#perfil">Entrar o crear cuenta</a></div>`;
+function usernameForm(target) {
+  target.innerHTML = `<div class="card auth"><h2>Elige tu nombre de usuario</h2><p>Es lo que verán tus amigos para encontrarte.</p>
+    <form id="uf" novalidate><div class="f"><label for="uN">Nombre</label><input id="uN" maxlength="30" value="${esc(A().name())}"></div>
+    <div class="f"><label for="uU">Usuario</label><input id="uU" maxlength="20" autocapitalize="none" placeholder="ej. juan_smr"><small>De 3 a 20 letras minúsculas, números o _</small></div>
+    <div class="msg" id="uMsg"></div><button class="btn" type="submit">Guardar</button></form></div>`;
+  $("uf").onsubmit = async e => {
+    e.preventDefault(); const m = $("uMsg");
+    try { await A().setProfile($("uU").value, $("uN").value); toast("Usuario guardado"); onAuth(); route(); }
+    catch (err) { m.className = "msg err"; m.textContent = /usuario_invalido/.test(err.message) ? "Usa de 3 a 20 letras minúsculas, números o _." : /duplicate|unique/i.test(err.message) ? "Ese usuario ya existe. Prueba otro." : /relation|schema|does not exist/i.test(err.message) ? "Las amistades todavía no están activadas en la base de datos." : "No se ha podido guardar: " + err.message; }
+  };
 }
-function openAuth(mode = "in", note = "") {
-  if (!APUNTIA.configured) {
-    box.innerHTML = `<button class="x" aria-label="Cerrar">×</button><h2 id="mT">Cuentas</h2><p>Muy pronto podrás crear tu cuenta y tener tu progreso en el móvil y en el ordenador.</p><div class="info">De momento tu progreso se guarda en este dispositivo.</div><button class="btn" type="button" onclick="document.getElementById('modal').classList.remove('on')">Vale</button>`;
-    modal.classList.add("on"); return;
+function needAccount(target, what) {
+  if (!A().configured) { target.innerHTML = `<div class="card gate"><h2>Muy pronto</h2><p>Las cuentas aún no están activadas.</p></div>`; return true; }
+  if (!A().user) { target.innerHTML = gate("Entra para ver " + what, "Crea una cuenta gratis para añadir amigos, chatear y comparar vuestro progreso."); return true; }
+  if (!A().profile) { usernameForm(target); return true; }
+  return false;
+}
+
+// ---------- AMIGOS + CHAT ----------
+let FR = { friends: [], incoming: [], outgoing: [] }, chatWith = null, unread = {}, offMsg = null, pollT = null;
+async function loadFriends() { try { FR = await A().friends(); } catch (e) { FR = { friends: [], incoming: [], outgoing: [] }; } dots(); }
+function dots() { const n = FR.incoming.length + Object.values(unread).reduce((s, x) => s + x, 0); $$(".nDot", d => d.textContent = n || ""); }
+async function renderAmigos() {
+  const t = $("amigos"); if (needAccount(t, "a tus amigos")) return;
+  if (!t.querySelector(".fr")) {
+    t.innerHTML = `<div class="fr" id="fr"><div class="flist"><div class="card panel" style="margin-bottom:16px"><h2>Añadir amigos</h2><p class="sub">Busca a tus compañeros por su usuario.</p>
+      <form class="search" id="sf"><input class="inp" id="sq" placeholder="Usuario" autocapitalize="none" autocomplete="off"><button class="btn sky" type="submit">Buscar</button></form><div id="sres"></div></div>
+      <div class="card panel" id="flist"></div></div>
+    <div class="card chat" id="chat"><div class="cempty"><div><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/></svg><p>Elige a un amigo para escribirle.</p></div></div></div></div>`;
+    $("sf").onsubmit = async e => {
+      e.preventDefault(); const q = $("sq").value, r = $("sres");
+      if (q.trim().length < 2) { r.innerHTML = `<p class="empty">Escribe al menos 2 letras.</p>`; return; }
+      const us = await A().findUsers(q).catch(() => []);
+      const known = new Set([...FR.friends, ...FR.incoming, ...FR.outgoing].map(f => f.id));
+      r.innerHTML = us.length ? us.map(u => `<div class="urow">${avatar(u)}<div class="who"><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></div>${known.has(u.id) ? `<span class="tag">Ya está en tu lista</span>` : `<button class="btn sm" data-add="${u.id}">Añadir</button>`}</div>`).join("") : `<p class="empty">No hay nadie con ese usuario.</p>`;
+    };
+  }
+  await loadFriends(); drawFriends();
+}
+function drawFriends() {
+  const L = $("flist"); if (!L) return;
+  const row = (f, btns, click) => `<div class="urow ${click ? "click" : ""} ${chatWith && chatWith.id === f.id ? "on" : ""}" ${click ? `data-chat="${f.id}"` : ""}>${avatar(f)}<div class="who"><b>${esc(f.name)}</b><small>@${esc(f.username)} · ${f.tests} tests · ${f.streak} días</small></div>${btns}</div>`;
+  L.innerHTML = `
+    ${FR.incoming.length ? `<p class="ftitle">Solicitudes (${FR.incoming.length})</p>${FR.incoming.map(f => row(f, `<div class="btns"><button class="btn sm" data-acc="${f.fid}">Aceptar</button><button class="btn sm ghost" data-del="${f.fid}" aria-label="Rechazar">✕</button></div>`)).join("")}` : ""}
+    <p class="ftitle">Tus amigos (${FR.friends.length})</p>
+    ${FR.friends.length ? FR.friends.map(f => row(f, unread[f.id] ? `<span class="badge">${unread[f.id]}</span>` : "", true)).join("") : `<p class="empty">Todavía no tienes amigos aquí. Búscalos arriba por su usuario.</p>`}
+    ${FR.outgoing.length ? `<p class="ftitle">Esperando respuesta</p>${FR.outgoing.map(f => row(f, `<button class="btn sm ghost" data-del="${f.fid}">Cancelar</button>`)).join("")}` : ""}`;
+}
+$("amigos").addEventListener("click", async e => {
+  const add = e.target.closest("[data-add]"), acc = e.target.closest("[data-acc]"), del = e.target.closest("[data-del]"), ch = e.target.closest("[data-chat]"), rm = e.target.closest("[data-rm]"), bk = e.target.closest(".chback");
+  try {
+    if (add) { add.disabled = true; await A().addFriend(add.dataset.add); add.outerHTML = `<span class="tag">Solicitud enviada</span>`; await loadFriends(); drawFriends(); toast("Solicitud enviada"); }
+    else if (acc) { await A().acceptFriend(+acc.dataset.acc); await loadFriends(); drawFriends(); toast("¡Ahora sois amigos!"); }
+    else if (del) { await A().removeFriend(+del.dataset.del); await loadFriends(); drawFriends(); }
+    else if (rm) { if (rm.dataset.sure) { await A().removeFriend(+rm.dataset.rm); stopChat(); await loadFriends(); drawFriends(); $("chat").innerHTML = `<div class="cempty"><p>Elige a un amigo para escribirle.</p></div>`; toast("Amigo eliminado"); } else { rm.dataset.sure = 1; rm.textContent = "¿Seguro?"; } }
+    else if (bk) { stopChat(); drawFriends(); }
+    else if (ch) openChat(FR.friends.find(f => f.id === ch.dataset.chat));
+  } catch (err) { toast("No se ha podido: " + (err.message || err)); }
+});
+const hhmm = t => new Date(t).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+const bubble = m => `<div class="bub ${m.sender === A().user.id ? "me" : "them"}">${esc(m.body)}<time>${hhmm(m.created_at)}</time></div>`;
+async function openChat(f) {
+  if (!f) return; chatWith = f; unread[f.id] = 0; dots(); drawFriends(); $("fr").classList.add("chatting");
+  const C = $("chat");
+  C.innerHTML = `<div class="chd"><button class="chback" type="button" aria-label="Volver">‹</button>${avatar(f)}<div style="flex:1"><b>${esc(f.name)}</b><small>@${esc(f.username)} · ${f.tests} tests · nivel ${Math.floor((f.xp || 0) / XP_LVL) + 1}</small></div><button class="btn sm ghost" type="button" data-rm="${f.fid}">Quitar amigo</button></div>
+    <div class="msgs" id="msgs"><p class="empty" style="text-align:center">Cargando…</p></div>
+    <form class="chin" id="chf"><input class="inp" id="chi" maxlength="500" placeholder="Escribe un mensaje" autocomplete="off"><button class="btn" type="submit">Enviar</button></form>`;
+  const M = $("msgs"), msgs = await A().messages(f.id).catch(() => []);
+  M.innerHTML = msgs.length ? msgs.map(bubble).join("") : `<p class="empty" style="text-align:center">Aún no habéis hablado. ¡Salúdale!</p>`;
+  M.scrollTop = M.scrollHeight;
+  $("chf").onsubmit = async e => {
+    e.preventDefault(); const i = $("chi"), v = i.value.trim(); if (!v) return; i.value = "";
+    try { const m = await A().send(f.id, v); if (M.querySelector(".empty")) M.innerHTML = ""; M.insertAdjacentHTML("beforeend", bubble(m)); M.scrollTop = M.scrollHeight; }
+    catch (err) { i.value = v; toast("No se ha enviado: " + (err.message || err)); }
+  };
+  if (matchMedia("(min-width:901px)").matches) $("chi").focus();
+}
+function onIncoming(m) {
+  if (chatWith && m.sender === chatWith.id && view === "amigos") { const M = $("msgs"); if (M) { if (M.querySelector(".empty")) M.innerHTML = ""; M.insertAdjacentHTML("beforeend", bubble(m)); M.scrollTop = M.scrollHeight; } }
+  else { unread[m.sender] = (unread[m.sender] || 0) + 1; dots(); drawFriends(); const f = FR.friends.find(x => x.id === m.sender); toast((f ? f.name : "Un amigo") + ": " + m.body.slice(0, 60)); }
+}
+function stopChat() { chatWith = null; const fr = $("fr"); if (fr) fr.classList.remove("chatting"); }
+
+// ---------- RANKING ----------
+let rkKey = "tests";
+$("rkSeg").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; rkKey = b.dataset.k; $$("#rkSeg button", x => x.classList.toggle("on", x === b)); renderRanking(); });
+function board(k) {
+  const me = A().profile ? Object.assign({}, A().profile, A().stats(), { me: true }) : null;
+  return [...(me ? [me] : []), ...FR.friends].sort((a, b) => (b[k] || 0) - (a[k] || 0) || (b.xp || 0) - (a.xp || 0));
+}
+const unit = { tests: "tests", xp: "XP", streak: "días" };
+async function renderRanking() {
+  const t = $("ranking"); if (needAccount(t, "el ranking")) return;
+  await loadFriends(); const B = board(rkKey);
+  const pod = [B[1], B[0], B[2]].map((p, i) => p ? `<div class="pod p${[2, 1, 3][i]}">${avatar(p)}<b>${esc(p.me ? "Tú" : p.name)}</b><small>${p[rkKey] || 0} ${unit[rkKey]}</small><div class="blk">${[2, 1, 3][i]}</div></div>` : `<div></div>`).join("");
+  t.innerHTML = `${B.length > 1 ? `<div class="podium">${pod}</div>` : ""}<div class="card" style="padding:6px">${B.map((p, i) => `<div class="rk ${p.me ? "me" : ""}"><span class="pos">${i + 1}</span>${avatar(p)}<div class="who"><b>${esc(p.me ? p.name + " (tú)" : p.name)}</b><small>@${esc(p.username)}</small></div><span class="val">${p[rkKey] || 0}</span></div>`).join("")}</div>
+    ${B.length < 2 ? `<div class="card gate" style="margin-top:16px"><h2>Invita a tus compañeros</h2><p>Cuando tengas amigos, aquí veréis quién estudia más.</p><a class="btn" href="#amigos">Añadir amigos</a></div>` : ""}`;
+}
+function renderTop() {
+  const M = $("topMini");
+  if (!A().configured || !A().user || !A().profile) { M.innerHTML = `<p class="empty" style="padding:0">Entra con tu cuenta y añade amigos para competir.</p>`; return; }
+  const B = board("tests").slice(0, 5);
+  M.innerHTML = B.map((p, i) => `<div class="rk ${p.me ? "me" : ""}"><span class="pos">${i + 1}</span>${avatar(p)}<div class="who"><b>${esc(p.me ? "Tú" : p.name)}</b></div><span class="val">${p.tests || 0}</span></div>`).join("") + (B.length < 2 ? `<a class="btn sm ghost" href="#amigos" style="margin-top:8px">Añadir amigos</a>` : "");
+}
+
+// ---------- PERFIL / CUENTA ----------
+function renderPerfil(mode = "in", note = "") {
+  const t = $("perfil"), api = A();
+  if (!api.configured) { t.innerHTML = `<div class="card gate"><h2>Muy pronto</h2><p>Las cuentas aún no están activadas. Tu progreso se guarda en este dispositivo.</p></div>`; return; }
+  if (api.user) {
+    if (!api.profile) { usernameForm(t); return; }
+    const p = api.profile, st = api.stats();
+    t.innerHTML = `<div class="card me"><span class="av" style="background:${colorOf(p.username)}">${esc(p.name.charAt(0).toUpperCase())}</span><div><h2>${esc(p.name)}</h2><span>@${esc(p.username)} · ${esc(api.user.email)}</span></div></div>
+      <div class="stats"><div class="card stat"><div><b>${st.tests}</b><span>tests</span></div></div><div class="card stat"><div><b>${st.xp}</b><span>XP</span></div></div><div class="card stat"><div><b>${st.streak}</b><span>días de racha</span></div></div><div class="card stat"><div><b>${FR.friends.length}</b><span>amigos</span></div></div></div>
+      <div class="info">Tu progreso se guarda en tu cuenta. Entra con el mismo email en el móvil o en el ordenador y lo tendrás igual.</div>
+      <button class="btn ghost" type="button" id="out">Cerrar sesión</button>`;
+    $("out").onclick = async () => { await api.signOut(); FR = { friends: [], incoming: [], outgoing: [] }; dots(); renderPerfil(); };
+    return;
   }
   const up = mode === "up";
-  box.innerHTML = `<button class="x" aria-label="Cerrar">×</button>
-    <h2 id="mT">${up ? "Crea tu cuenta" : "Entra en Apuntia"}</h2>
-    <p>${up ? "Gratis. Tu progreso se guardará en la nube." : "Recupera tu racha y tu progreso en cualquier dispositivo."}</p>
+  t.innerHTML = `<div class="card auth"><h2>${up ? "Crea tu cuenta" : "Entra en Apuntia"}</h2><p>${up ? "Gratis. Guarda tu progreso en la nube y añade amigos." : "Recupera tu racha y tus amigos en cualquier dispositivo."}</p>
     <div class="seg"><button type="button" data-m="in" class="${up ? "" : "on"}">Entrar</button><button type="button" data-m="up" class="${up ? "on" : ""}">Registrarme</button></div>
     <form id="af" novalidate>
-      ${up ? `<div class="f"><label for="aN">Nombre</label><input id="aN" autocomplete="nickname" maxlength="30" required></div>` : ""}
-      <div class="f"><label for="aE">Email</label><input id="aE" type="email" autocomplete="email" required></div>
-      <div class="f"><label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required></div>
+      ${up ? `<div class="f"><label for="aN">Nombre</label><input id="aN" autocomplete="nickname" maxlength="30"></div><div class="f"><label for="aU">Usuario</label><input id="aU" maxlength="20" autocapitalize="none" placeholder="ej. juan_smr"><small>Así te encontrarán tus amigos: de 3 a 20 minúsculas, números o _</small></div>` : ""}
+      <div class="f"><label for="aE">Email</label><input id="aE" type="email" autocomplete="email"></div>
+      <div class="f"><label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="6"></div>
       <div class="msg ${note ? "ok" : ""}" id="aMsg">${esc(note)}</div>
       <button class="btn" type="submit">${up ? "Crear cuenta" : "Entrar"}</button>
-    </form>
-    ${up ? "" : `<button class="link" type="button" id="aReset">He olvidado la contraseña</button>`}`;
-  modal.classList.add("on");
-  box.querySelector(".seg").onclick = e => { const b = e.target.closest("[data-m]"); if (b) openAuth(b.dataset.m); };
-  const msg = (t, ok) => { const m = $("aMsg"); m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); };
+    </form>${up ? "" : `<button class="link" type="button" id="aReset">He olvidado la contraseña</button>`}</div>`;
+  t.querySelector(".seg").onclick = e => { const b = e.target.closest("[data-m]"); if (b) renderPerfil(b.dataset.m); };
+  const msg = (x, ok) => { const m = $("aMsg"); m.textContent = x; m.className = "msg " + (ok ? "ok" : "err"); };
   $("af").onsubmit = async e => {
     e.preventDefault();
-    const em = $("aE").value.trim(), pw = $("aP").value, nm = up ? $("aN").value.trim() : "";
+    const em = $("aE").value.trim(), pw = $("aP").value, nm = up ? $("aN").value.trim() : "", un = up ? $("aU").value.trim().toLowerCase() : "";
     if (up && !nm) return msg("Escribe tu nombre.");
+    if (up && !/^[a-z0-9_]{3,20}$/.test(un)) return msg("El usuario debe tener de 3 a 20 letras minúsculas, números o _.");
     if (!/^\S+@\S+\.\S+$/.test(em)) return msg("Escribe un email válido.");
     if (pw.length < 6) return msg("La contraseña necesita al menos 6 caracteres.");
-    const btn = e.target.querySelector(".btn"); btn.disabled = true; btn.textContent = "Un momento…";
+    const b = e.target.querySelector(".btn"); b.disabled = true; b.textContent = "Un momento…";
     try {
-      if (up) {
-        const r = await APUNTIA.signUp(em, pw, nm);
-        if (r.session) close(); else openAuth("in", "¡Cuenta creada! Te hemos mandado un email: pulsa el enlace para confirmarla y luego entra.");
-      } else { await APUNTIA.signIn(em, pw); close(); }
+      if (up) { const r = await api.signUp(em, pw, nm, un); if (!r.session) renderPerfil("in", "¡Cuenta creada! Te hemos mandado un email: pulsa el enlace para confirmarla y luego entra."); }
+      else await api.signIn(em, pw);
     } catch (err) {
-      const t = String(err.message || err);
-      msg(/Invalid login/i.test(t) ? "Email o contraseña incorrectos." : /confirm/i.test(t) ? "Confirma tu email antes de entrar (mira tu correo)." : /registered/i.test(t) ? "Ese email ya tiene cuenta. Entra con él." : "No se ha podido: " + t);
-      btn.disabled = false; btn.textContent = up ? "Crear cuenta" : "Entrar";
+      const x = String(err.message || err);
+      msg(/Invalid login/i.test(x) ? "Email o contraseña incorrectos." : /confirm/i.test(x) ? "Confirma tu email antes de entrar (mira tu correo)." : /registered/i.test(x) ? "Ese email ya tiene cuenta. Entra con él." : "No se ha podido: " + x);
+      b.disabled = false; b.textContent = up ? "Crear cuenta" : "Entrar";
     }
   };
   const rs = $("aReset"); if (rs) rs.onclick = async () => {
     const em = $("aE").value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return msg("Escribe primero tu email arriba.");
-    try { await APUNTIA.reset(em); msg("Te hemos mandado un email para cambiar la contraseña.", 1); } catch (err) { msg("No se ha podido enviar: " + (err.message || err)); }
+    try { await api.reset(em); msg("Te hemos mandado un email para cambiar la contraseña.", 1); } catch (err) { msg("No se ha podido enviar: " + (err.message || err)); }
   };
 }
-function openMe() {
-  const u = APUNTIA.user;
-  box.innerHTML = `<button class="x" aria-label="Cerrar">×</button>
-    <div class="me"><div class="av">${esc(APUNTIA.name().charAt(0).toUpperCase())}</div><div><b id="mT">${esc(APUNTIA.name())}</b><span>${esc(u.email)}</span></div></div>
-    <div class="info">Tu progreso se guarda en tu cuenta. Entra con el mismo email en el móvil o en el ordenador y lo tendrás igual.</div>
-    <button class="btn ghost" type="button" id="aOut">Cerrar sesión</button>`;
-  modal.classList.add("on");
-  $("aOut").onclick = async () => { await APUNTIA.signOut(); close(); };
+function accBtn() {
+  const u = A().user, av = $("accAv");
+  $("accBtn").classList.toggle("out", !u);
+  if (u) { av.textContent = A().name().charAt(0).toUpperCase(); av.style.background = colorOf((A().profile || {}).username || A().name()); }
+  else { av.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="currentColor"/><path d="M1.8 15c.6-3.4 3.2-5 6.2-5s5.6 1.6 6.2 5Z" fill="currentColor"/></svg>'; av.style.background = ""; }
+  $("accTxt").textContent = u ? A().name() : "Entrar";
 }
 
-function levelUp(l) {
-  box.innerHTML = `<button class="x" aria-label="Cerrar">×</button><div style="text-align:center"><svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="50" fill="#2e8bff"/><circle cx="55" cy="55" r="40" fill="#4a9dff"/><path d="M55 22l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3Z" fill="#ffc23d" stroke="#e0a21c" stroke-width="3" stroke-linejoin="round"/></svg>
-    <h2 id="mT" style="margin-top:10px">¡Subes al nivel ${l}!</h2><p>Sigue así: cada test suma puntos XP.</p><button class="btn" type="button" style="width:100%" onclick="document.getElementById('modal').classList.remove('on')">¡Vamos!</button></div>`;
-  modal.classList.add("on");
+// ---------- arranque ----------
+render(); route(); accBtn(); renderTop();
+async function onAuth() {
+  accBtn(); render();
+  if (offMsg) { offMsg(); offMsg = null; } clearInterval(pollT);
+  if (A().user && A().profile) {
+    await loadFriends();
+    try { offMsg = A().onMessage(onIncoming); } catch (e) {}
+    pollT = setInterval(async () => { if (document.hidden) return; const n = FR.incoming.length; await loadFriends(); if (view === "amigos") drawFriends(); if (FR.incoming.length > n) toast("Tienes una solicitud de amistad"); renderTop(); }, 30000);
+  } else { FR = { friends: [], incoming: [], outgoing: [] }; dots(); }
+  renderTop();
+  if (view !== "aprender") route();
 }
-$("ach").addEventListener("click", e => {
-  const b = e.target.closest("[data-a]"); if (!b) return; const a = window.__ACH[+b.dataset.a];
-  box.innerHTML = `<button class="x" aria-label="Cerrar">×</button><div style="text-align:center"><span class="m" style="width:84px;height:84px;border-radius:50%;display:inline-grid;place-items:center;background:${a[2] ? a[3] : "var(--ice)"};box-shadow:inset 0 -6px 0 #0002"><svg width="44" height="44" viewBox="0 0 28 28" aria-hidden="true" style="${a[2] ? "" : "opacity:.55;filter:grayscale(1) brightness(.55)"}">${a[4]}</svg></span>
-    <h2 id="mT" style="margin-top:12px">${esc(a[0])}</h2><p>${esc(a[1])}</p><div class="info">${a[2] ? "¡Conseguido!" : "Todavía no lo tienes. ¡A por él!"}</div><button class="btn" type="button" style="width:100%" onclick="document.getElementById('modal').classList.remove('on')">Vale</button></div>`;
-  modal.classList.add("on");
-});
-$("accBtn").onclick = () => (window.APUNTIA && APUNTIA.user ? openMe() : openAuth());
-accBtn();
-if (window.APUNTIA) { APUNTIA.onChange(() => { accBtn(); render(); }); }
+if (window.APUNTIA) APUNTIA.onChange(onAuth);
 
-// ---------- INSTALAR ----------
+// ---------- instalar ----------
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 if (!standalone) {
   if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { $("instTxt").textContent = "En Safari pulsa Compartir y luego «Añadir a pantalla de inicio»."; $("install").classList.add("on"); }
