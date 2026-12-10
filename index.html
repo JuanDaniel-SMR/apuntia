@@ -136,6 +136,20 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
 .install{display:none;align-items:center;gap:14px;padding:14px 18px;margin-top:14px;background:var(--mint-t);border-color:color-mix(in srgb,var(--mint) 35%,transparent)}
 .install.on{display:flex}.install div{flex:1}.install b{display:block;font-weight:900}.install p{margin:0;color:var(--soft);font-size:14px}
 .subj{margin-top:34px}
+#subjects{scroll-margin-top:84px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.sblock{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;min-height:190px;padding:18px;border-radius:24px;background:linear-gradient(150deg,var(--c),var(--cd));color:#fff;text-decoration:none;box-shadow:0 5px 0 color-mix(in srgb,var(--cd) 75%,#000);transition:transform .12s}
+.sblock:hover{transform:translateY(-2px)}.sblock:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--cd) 75%,#000)}
+.sblock .sic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#ffffff2e;font:900 18px Nunito,sans-serif;letter-spacing:-.5px}
+.sblock .stx b{display:block;font:900 19px/1.2 Nunito,sans-serif}.sblock .stx small{display:block;margin-top:4px;font-weight:800;font-size:13.5px;opacity:.9}
+.sbar{height:9px;border-radius:6px;background:#ffffff3a;overflow:hidden}.sbar i{display:block;height:100%;background:#fff;border-radius:6px}
+.sseen{font-weight:800;font-size:12.5px;opacity:.92}
+.sback{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:var(--ice);color:var(--ink);font:800 14px Nunito,sans-serif;text-decoration:none;margin-bottom:14px}
+.shero{display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:24px;background:linear-gradient(150deg,var(--c),var(--cd));color:#fff;margin-bottom:16px}
+.shero .sic{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;background:#ffffff2e;font:900 18px Nunito,sans-serif}
+.shero h2{font-size:clamp(21px,3vw,26px);color:#fff}.shero small{font-weight:700;opacity:.92}
+@media (max-width:600px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sblock{min-height:170px;padding:14px;border-radius:20px}.sblock .sic{width:48px;height:48px;font-size:15px;border-radius:14px}.sblock .stx b{font-size:15.5px}}
+
 .shead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .shead h2{font-size:clamp(22px,3vw,27px)}.shead small{font-weight:700;font-size:14px;color:var(--soft)}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
@@ -394,6 +408,17 @@ const ASIG = [
   { name: "Proyecto Intermodular", short: "Proyecto", temas: [
     { name: "Proyecto Intermodular", icon: "PI", c: "#ae3ec9", cd: "#8b32a1", desc: "2º trimestre · Caso práctico: la red de Atlántico Gestión", href: "proyecto/index.html", visit: "proyecto", prac: 6, vids: 0 } ] }
 ];
+const SUBJ = {
+  "Servicios en Red": { slug: "redes", icon: "SR", c: "#2e8bff", cd: "#1c6ed6" },
+  "Tecnologías Web en Entorno Cliente": { slug: "twec", icon: "</>", c: "#ef4579", cd: "#c62f5f" },
+  "Aplicaciones Web": { slug: "aw", icon: "AW", c: "#1fbf86", cd: "#149a6a" },
+  "Sistemas Operativos en Red": { slug: "sor", icon: "SOR", c: "#ff8a3d", cd: "#d9661c" },
+  "Seguridad Informática": { slug: "seguridad", icon: "SEG", c: "#8a63d2", cd: "#6a45b3" },
+  "Itinerario Personal para la Empleabilidad II": { slug: "ipe", icon: "IPE", c: "#00a3b4", cd: "#008290" },
+  "Proyecto Intermodular": { slug: "proyecto", icon: "PI", c: "#ae3ec9", cd: "#8b32a1" }
+};
+ASIG.forEach(a => Object.assign(a, SUBJ[a.name] || { slug: a.short.toLowerCase(), icon: a.short.slice(0, 3), c: "#1fbf86", cd: "#149a6a" }));
+let openSubj = null;
 const GOAL = 1, XP_LVL = 300;
 const NAV = [
   ["aprender", "Aprender", '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
@@ -425,7 +450,9 @@ const navHtml = NAV.map(([k, t, ic]) => `<a href="#${k}" data-v="${k}"><svg widt
 $("nav").innerHTML = navHtml; $("bnav").innerHTML = navHtml;
 let view = "aprender";
 function route() {
-  const h = location.hash.slice(1); view = NAV.some(n => n[0] === h) ? h : "aprender";
+  const [h, sub] = location.hash.slice(1).split("/"); view = NAV.some(n => n[0] === h) ? h : "aprender";
+  openSubj = view === "aprender" && ASIG.some(a => a.slug === sub) ? sub : null;
+  if (view === "aprender" && window.__rendered) renderSubjects();
   $$(".view", v => v.classList.toggle("on", v.id === "v-" + view));
   $$(".nav a,.bnav a", a => a.classList.toggle("on", a.dataset.v === view));
   document.body.className = "v-" + view;
@@ -434,10 +461,37 @@ function route() {
   if (view === "agenda") renderAgenda();
   if (view === "perfil") renderPerfil();
   scrollTo(0, 0);
+  if (openSubj || backFromSubj) { $("subjects").scrollIntoView({ block: "start" }); }
+  backFromSubj = false;
 }
+let backFromSubj = false;
+document.addEventListener("click", e => { if (e.target.closest(".sback")) backFromSubj = true; });
 addEventListener("hashchange", route);
 
 // ---------- APRENDER ----------
+function renderSubjects() {
+  const box = $("subjects");
+  const A0 = ASIG.find(a => a.slug === openSubj);
+  if (!A0) {
+    box.innerHTML = `<div class="shead" style="margin-top:34px"><h2>Mis asignaturas</h2><small>2º SMR · IES Salmedina</small></div>
+    <div class="sgrid">${ASIG.map(a => { const n = a.temas.length, v = a.temas.filter(t => t.seen).length; return `<a class="sblock" href="#aprender/${a.slug}" style="--c:${a.c};--cd:${a.cd}">
+      <span class="sic">${esc(a.icon)}</span>
+      <span class="stx"><b>${esc(a.name)}</b><small>${n} tema${n === 1 ? "" : "s"}${a.temas.some(t => t.key) ? " · con tests" : ""}</small></span>
+      <span class="sbar"><i style="width:${Math.round(v / n * 100)}%"></i></span><span class="sseen">${v} de ${n} vistos</span>
+    </a>`; }).join("")}</div>`;
+    return;
+  }
+  const a = A0;
+  box.innerHTML = `<section class="subj"><a class="sback" href="#aprender">‹ Todas las asignaturas</a>
+    <div class="shero" style="--c:${a.c};--cd:${a.cd}"><span class="sic">${esc(a.icon)}</span><div><h2>${esc(a.name)}</h2><small>${a.temas.length} tema${a.temas.length === 1 ? "" : "s"} · elige uno para ver su teoría y sus prácticas</small></div></div>
+    <div class="tg">${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${t.c};--cd:${t.cd}">
+      <div class="thd"><div class="tic">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
+      ${t.key ? `<div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>` : ""}
+      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}${t.prac ? `<span class="tag">${t.prac} prácticas</span>` : ""}${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}${t.ej ? `<span class="tag">${t.ej} de código</span>` : ""}${t.guia ? `<span class="tag">Guía paso a paso</span>` : ""}</div>
+      <div class="tfoot"><span class="tag ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best >= 0 ? "Mejor nota " + String(t.best).replace(".", ",") : t.seen ? "Ya lo has visto" : "Sin empezar"}</span><span class="btn">${t.S.current ? "Continuar" : t.seen ? "Repasar" : "Empezar"}</span></div>
+    </a>`).join("")}</div>
+  </section>`;
+}
 function render() {
   const days = new Set(); let xp = 0, tests = 0, pick = null, visits = {};
   try { visits = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); } catch (e) {}
@@ -466,15 +520,7 @@ function render() {
   $("helloSub").textContent = doneToday >= GOAL ? "Hoy ya has sumado a tu racha. Si quieres, sigue un poco más." : streak ? `Llevas ${streak} día${streak === 1 ? "" : "s"} seguidos. Haz un test hoy para no perder la racha.` : "Haz un test al día para empezar tu racha.";
   if (pick) { $("mainCta").href = pick.href + "#tests"; $("mainCta").textContent = pick.S.current ? "Continuar test de " + pick.name : "Hacer un test de " + pick.name; }
 
-  $("subjects").innerHTML = ASIG.map(a => `
-  <section class="subj"><div class="shead"><h2>${esc(a.short)}</h2><small>${esc(a.name)}</small></div>
-    <div class="tg">${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${t.c};--cd:${t.cd}">
-      <div class="thd"><div class="tic">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
-      ${t.key ? `<div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>` : ""}
-      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}${t.prac ? `<span class="tag">${t.prac} prácticas</span>` : ""}${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}${t.ej ? `<span class="tag">${t.ej} de código</span>` : ""}${t.guia ? `<span class="tag">Guía paso a paso</span>` : ""}</div>
-      <div class="tfoot"><span class="tag ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best >= 0 ? "Mejor nota " + String(t.best).replace(".", ",") : t.seen ? "Ya lo has visto" : "Sin empezar"}</span><span class="btn">${t.S.current ? "Continuar" : t.seen ? "Repasar" : "Empezar"}</span></div>
-    </a>`).join("")}</div>
-  </section>`).join("");
+  window.__rendered = true; renderSubjects();
 
   // semana
   const per = {}; temas.forEach(t => (t.S.history || []).forEach(h => { const k = day(h.date); per[k] = (per[k] || 0) + 1; }));
