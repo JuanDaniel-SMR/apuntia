@@ -48,6 +48,7 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
 .f small{color:var(--soft);font-size:13px}
 .msg{font-size:14px;font-weight:700;margin:4px 0 12px}.msg.err{color:var(--bad)}.msg.ok{color:var(--mint-d)}
 .av{display:grid;place-items:center;border-radius:12px;color:#fff;font-weight:900;flex:none}
+.av.pic{background:var(--ice);overflow:hidden}.av.pic img{width:100%;height:100%;object-fit:cover;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- estructura ---------- */
@@ -310,9 +311,14 @@ div.cls{cursor:default}
 </section>
 
 <style>
+.mepic{position:relative;cursor:pointer;flex:none}.mepic .cam{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.cfg details{border-top:2px solid var(--line)}.cfg details:first-of-type{border-top:0}
+.cfg summary{list-style:none;cursor:pointer;padding:14px 2px;font:800 16px Nunito,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.cfg summary::-webkit-details-marker{display:none}.cfg summary::after{content:"›";font-size:22px;color:var(--soft);transition:transform .2s}.cfg details[open] summary::after{transform:rotate(90deg)}
+.cfgb{padding:0 2px 16px}.cfgb .row2{display:flex;gap:10px;flex-wrap:wrap}.cfgb .sub{margin:0 0 10px}
 .me{display:flex;gap:16px;align-items:center;padding:22px;border-bottom-width:5px}
 .me .av{width:76px;height:76px;font-size:34px;border-radius:22px;box-shadow:inset 0 -6px 0 #0002}
-.me h2{font-size:26px}.me span{color:var(--soft);font-weight:700;overflow-wrap:anywhere}
+.me h2{font-size:26px}.me span{color:var(--soft);font-weight:700;overflow-wrap:anywhere}.me .av{color:#fff}.me .cam{color:var(--ink)}
 .auth{max-width:460px;padding:24px;border-bottom-width:5px}
 .auth h2{font-size:26px;margin-bottom:4px}.auth>p{color:var(--soft);margin:0 0 16px}
 .auth .seg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px}
@@ -436,7 +442,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } ca
 const day = t => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 const nota = (s, t) => Math.round(s / t * 100) / 10;
 const colorOf = s => COLORS[[...String(s || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-const avatar = p => `<span class="av" style="background:${colorOf(p.username || p.name)}">${esc((p.name || p.username || "?").charAt(0).toUpperCase())}</span>`;
+const avatar = p => p.avatar_url ? `<span class="av pic"><img src="${esc(p.avatar_url)}" alt="" loading="lazy"></span>` : `<span class="av" style="background:${colorOf(p.username || p.name)}">${esc((p.name || p.username || "?").charAt(0).toUpperCase())}</span>`;
 const A = () => window.APUNTIA || { configured: false };
 const toast = t => { $$(".toast", e => e.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
 const modal = $("modal"), box = $("mbox");
@@ -667,12 +673,25 @@ function renderPerfil(mode = "in", note = "") {
     if (!api.profile && !api.profileReady) { t.innerHTML = `<div class="card gate"><h2>Cargando tu cuenta…</h2><p>Un segundo.</p></div>`; return; }
     if (!api.profile) { usernameForm(t); return; }
     const p = api.profile, st = api.stats();
-    t.innerHTML = `<div class="card me"><span class="av" style="background:${colorOf(p.username)}">${esc(p.name.charAt(0).toUpperCase())}</span><div><h2>${esc(p.name)}</h2><span>@${esc(p.username)} · ${esc(api.user.email)}</span></div></div>
+    t.innerHTML = `<div class="card me"><label class="mepic" title="Cambiar foto">${avatar(p)}<span class="cam" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" id="picIn" hidden></label><div><h2>${esc(p.name)}</h2><span>@${esc(p.username)} · ${esc(api.user.email)}</span></div></div>
       <div class="stats"><div class="card stat"><div><b>${st.tests}</b><span>tests</span></div></div><div class="card stat"><div><b>${st.xp}</b><span>XP</span></div></div><div class="card stat"><div><b>${st.streak}</b><span>días de racha</span></div></div><div class="card stat"><div><b>${FR.friends.length}</b><span>amigos</span></div></div></div>
       <div class="info">Tu progreso, tu agenda y tu horario se guardan en tu cuenta. Entra con la misma cuenta en el móvil o en el ordenador y lo tendrás igual.</div>
       <div class="card panel" id="pushCard" style="margin-bottom:14px"></div>
+      <div class="card panel cfg"><div class="ptitle"><h2>Ajustes de la cuenta</h2></div>
+        <details><summary>Foto de perfil</summary><div class="cfgb"><p class="sub">Se recorta en cuadrado y se guarda pequeña.</p><div class="row2"><label class="btn sm" style="cursor:pointer">Elegir foto<input type="file" accept="image/*" id="picIn2" hidden></label>${p.avatar_url ? `<button class="btn sm ghost" type="button" id="picDel">Quitar foto</button>` : ""}</div><div class="msg" id="mPic"></div></div></details>
+        <details><summary>Nombre y usuario</summary><form class="cfgb" id="fName" novalidate><div class="f"><label for="cN">Nombre</label><input id="cN" maxlength="30" value="${esc(p.name)}"></div><div class="f"><label for="cU">Usuario</label><input id="cU" maxlength="20" autocapitalize="none" value="${esc(p.username)}"><small>De 3 a 20 letras minúsculas, números o _</small></div><div class="msg" id="mName"></div><button class="btn sm" type="submit">Guardar</button></form></details>
+        <details><summary>Correo electrónico</summary><form class="cfgb" id="fMail" novalidate><p class="sub">Ahora: <b>${esc(api.user.email)}</b>${api.provider() === "google" ? " (entras con Google)" : ""}</p><div class="f"><label for="cM">Correo nuevo</label><input id="cM" type="email" autocomplete="email"></div><div class="msg" id="mMail"></div><button class="btn sm" type="submit">Cambiar correo</button></form></details>
+        <details><summary>Contraseña</summary><form class="cfgb" id="fPw" novalidate>${api.provider() === "google" ? `<p class="sub">Entras con Google. Si pones una contraseña, también podrás entrar con tu correo.</p>` : ""}<div class="f"><label for="cP">Contraseña nueva</label><input id="cP" type="password" autocomplete="new-password" minlength="8"></div><div class="f"><label for="cP2">Repítela</label><input id="cP2" type="password" autocomplete="new-password"></div><div class="msg" id="mPw"></div><button class="btn sm" type="submit">Cambiar contraseña</button></form></details>
+      </div>
       <button class="btn ghost" type="button" id="out">Cerrar sesión</button>`;
     pushCard();
+    const say = (id, ok, txt) => { const m = $(id); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = txt; };
+    const pic = async f => { if (!f) return; try { toast("Subiendo foto…"); await api.uploadAvatar(f); toast("Foto cambiada"); accBtn(); renderPerfil(); } catch (err) { const m = /no_imagen/.test(err.message) ? "Ese archivo no es una imagen." : /bucket|not found|policy|row-level|avatar_url/i.test(err.message) ? "Las fotos aún no están activadas en el servidor." : "No se ha podido subir: " + err.message; toast(m); } };
+    $("picIn").onchange = e => pic(e.target.files[0]); $("picIn2").onchange = e => pic(e.target.files[0]);
+    if ($("picDel")) $("picDel").onclick = async () => { await api.removeAvatar().catch(() => {}); toast("Foto quitada"); accBtn(); renderPerfil(); };
+    $("fName").onsubmit = async e => { e.preventDefault(); try { await api.setProfile($("cU").value, $("cN").value); toast("Guardado"); accBtn(); renderPerfil(); } catch (err) { say("mName", false, /usuario_invalido/.test(err.message) ? "Usa de 3 a 20 letras minúsculas, números o _." : /duplicate|unique/i.test(err.message) ? "Ese usuario ya lo tiene otra persona." : "No se ha podido guardar: " + err.message); } };
+    $("fMail").onsubmit = async e => { e.preventDefault(); const v = $("cM").value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return say("mMail", false, "Escribe un correo válido."); try { await api.changeEmail(v); say("mMail", true, "Te hemos enviado un correo de confirmación. Ábrelo (y si te llega otro al correo antiguo, confírmalo también) para terminar el cambio."); } catch (err) { say("mMail", false, /already|registered|exists/i.test(err.message) ? "Ese correo ya tiene una cuenta." : /rate|seconds/i.test(err.message) ? "Espera un minuto antes de volver a intentarlo." : "No se ha podido: " + err.message); } };
+    $("fPw").onsubmit = async e => { e.preventDefault(); const a = $("cP").value, b2 = $("cP2").value; if (a.length < 8) return say("mPw", false, "Mínimo 8 caracteres."); if (a !== b2) return say("mPw", false, "Las dos contraseñas no coinciden."); try { await api.changePassword(a); $("cP").value = $("cP2").value = ""; say("mPw", true, "Contraseña cambiada."); } catch (err) { say("mPw", false, /same|different/i.test(err.message) ? "La nueva tiene que ser distinta de la actual." : /reauth|recent/i.test(err.message) ? "Por seguridad, cierra sesión, vuelve a entrar y repite el cambio." : "No se ha podido: " + err.message); } };
     $("out").onclick = async () => { await api.signOut(); FR = { friends: [], incoming: [], outgoing: [] }; dots(); renderPerfil(); };
     return;
   }
@@ -716,7 +735,7 @@ function renderPerfil(mode = "in", note = "") {
 function accBtn() {
   const u = A().user, av = $("accAv");
   $("accBtn").classList.toggle("out", !u);
-  if (u) { av.textContent = A().name().charAt(0).toUpperCase(); av.style.background = colorOf((A().profile || {}).username || A().name()); }
+  if (u) { const pu = (A().profile || {}).avatar_url; if (pu) { av.innerHTML = `<img src="${esc(pu)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`; av.style.background = "var(--ice)"; } else { av.textContent = A().name().charAt(0).toUpperCase(); av.style.background = colorOf((A().profile || {}).username || A().name()); } }
   else { av.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="currentColor"/><path d="M1.8 15c.6-3.4 3.2-5 6.2-5s5.6 1.6 6.2 5Z" fill="currentColor"/></svg>'; av.style.background = ""; }
   $("accTxt").textContent = u ? A().name() : "Entrar";
 }

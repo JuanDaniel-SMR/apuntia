@@ -111,18 +111,53 @@
     api.profile = data; emit(); return data;
   };
 
+  // --- Cuenta: foto, correo y contraseña ---
+  const PCOLS = "id,username,name,tests,xp,streak";
+  api.provider = () => (api.user && api.user.app_metadata && api.user.app_metadata.provider) || "email";
+  api.uploadAvatar = async file => {
+    if (!file || !/^image\//.test(file.type)) throw new Error("no_imagen");
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("no_imagen")); i.src = URL.createObjectURL(file); });
+    const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
+    const side = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+    c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, S, S); URL.revokeObjectURL(img.src);
+    let blob = await new Promise(r => c.toBlob(r, "image/webp", 0.85)), type = "image/webp";
+    if (!blob || blob.type !== "image/webp") { blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85)); type = "image/jpeg"; }
+    const path = api.user.id + "/avatar";
+    const { error } = await api.sb.storage.from("avatars").upload(path, blob, { upsert: true, contentType: type, cacheControl: "3600" });
+    if (error) throw error;
+    const url = api.sb.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+    const { error: e2 } = await api.sb.from("profiles").update({ avatar_url: url }).eq("id", api.user.id);
+    if (e2) throw e2;
+    api.profile.avatar_url = url; emit(); return url;
+  };
+  api.removeAvatar = async () => {
+    await api.sb.storage.from("avatars").remove([api.user.id + "/avatar"]).catch(() => {});
+    await api.sb.from("profiles").update({ avatar_url: null }).eq("id", api.user.id);
+    api.profile.avatar_url = null; emit();
+  };
+  api.changeEmail = async email => {
+    const { error } = await api.sb.auth.updateUser({ email: String(email).trim() }, { emailRedirectTo: back() });
+    if (error) throw error;
+  };
+  api.changePassword = async pw => {
+    const { error } = await api.sb.auth.updateUser({ password: pw });
+    if (error) throw error;
+  };
+
   // --- Amigos ---
   api.findUsers = async q => {
     q = String(q).trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
     if (q.length < 2) return [];
-    const { data } = await api.sb.from("profiles").select("id,username,name,tests,xp,streak").ilike("username", q + "%").neq("id", api.user.id).limit(8);
+    let { data, error } = await api.sb.from("profiles").select(PCOLS + ",avatar_url").ilike("username", q + "%").neq("id", api.user.id).limit(8);
+    if (error) ({ data } = await api.sb.from("profiles").select(PCOLS).ilike("username", q + "%").neq("id", api.user.id).limit(8));
     return data || [];
   };
   api.friends = async () => {
     const me = api.user.id;
     const { data: fr } = await api.sb.from("friendships").select("*");
     const ids = [...new Set((fr || []).map(f => f.requester === me ? f.addressee : f.requester))];
-    const { data: ps } = ids.length ? await api.sb.from("profiles").select("id,username,name,tests,xp,streak").in("id", ids) : { data: [] };
+    let ps = [];
+    if (ids.length) { const r1 = await api.sb.from("profiles").select(PCOLS + ",avatar_url").in("id", ids); ps = r1.error ? (await api.sb.from("profiles").select(PCOLS).in("id", ids)).data : r1.data; }
     const P = {}; (ps || []).forEach(p => P[p.id] = p);
     const out = { friends: [], incoming: [], outgoing: [] };
     (fr || []).forEach(f => {
