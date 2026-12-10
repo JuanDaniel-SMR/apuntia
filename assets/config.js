@@ -7,5 +7,5 @@ window.APUNTIA_CONFIG = {
   // Claves de progreso de cada tema que se sincronizan con la cuenta
   keys: ["ftpEstudio.v1", "cssEstudio.v1", "apuntia.agenda", "apuntia.horario"],
   // Clave pública para los avisos diarios (la privada va solo en los secretos de Supabase)
-  vapidPublic: "BF7Fozqp6w1xF3EkPmFUH91V_oCqnbjye79F4LFwFQ82xBkP4Cve45iQ0QQGEvW6_AudNdvM7G4chDrnrEEISjU"
+  vapidPublic: "BOLoTP-wBzpREPsa6hoWi6bubciJzgx2In2hmOaKcYzMKYxEhMXY1u4cUKOwSwH9aTfLDu97iOkHr2kDvTzIkuA"
 };
