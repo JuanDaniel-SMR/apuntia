@@ -3,7 +3,7 @@
 (function () {
   const cfg = window.APUNTIA_CONFIG || {};
   const KEYS = cfg.keys || [];
-  const SB_SRC = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  const SB_SRC = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";
   const api = window.APUNTIA = { configured: !!(cfg.url && cfg.anonKey), user: null, sb: null, subs: [] };
   api.onChange = fn => { api.subs.push(fn); };
   const emit = () => api.subs.forEach(fn => { try { fn(api.user); } catch (e) {} });
