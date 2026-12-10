@@ -3,149 +3,320 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Estudiar · Mis asignaturas</title>
-<meta name="description" content="App de estudio de 2º SMR: apuntes y tests por asignatura (Servicios en Red, TWEC…).">
+<title>Apuntia · Apuntes y tests para aprobar</title>
+<meta name="claude:search" content="Apuntia, app de estudio con apuntes y tests tipo examen por asignatura y tema. Muestra racha de días, puntos de experiencia, nivel y objetivo diario, con tarjetas de tema y progreso. Estilo de app educativa colorida, tipo Duolingo o Quizlet.">
+<meta name="description" content="Apuntia: apuntes resumidos y tests tipo examen por asignatura. Estudia cada día, sube de nivel y aprueba.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#06222e">
+<meta name="theme-color" content="#1fbf86">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Estudiar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Apuntia">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="assets/config.js"></script>
+<script src="assets/sync.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--card:light-dark(#ffffff,#0c3242);--ice:light-dark(#e3f3f9,#0a2b38);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4d6873,#9cbcc9);--line:light-dark(#d3e6ed,#1c4556);--pen:light-dark(#1f5fe0,#7aa8ff);--pink:#ff2e7e;--night:light-dark(#06222e,#03161e);--shadow:light-dark(0 1px 2px #06222e10,0 6px 24px #06222e0d,0 1px 2px #0006)}
+/* VOICE: app educativa alegre y seria a la vez, como una buena app de idiomas
+   IDEA: la libreta de estudio con racha, puntos y niveles; cada tema es una ficha que se rellena
+   PICTURE: tarjeta de bienvenida con la mascota (una libreta con ojos) y el objetivo del día
+   COLOUR/TYPE: menta #1fbf86 dominante, sol #ffc23d para puntos, fuego #ff8a3d para la racha; Nunito 900/700
+   LAYOUT: barra fija con racha y cuenta, tarjeta de hoy, cifras, asignaturas en rejilla */
+:root{color-scheme:light dark;--mint:#1fbf86;--mint-d:#149a6a;--mint-t:light-dark(#e3f8ef,#123a2d);--sun:#ffc23d;--sun-d:#e0a21c;--fire:#ff8a3d;--sky:#2e8bff;--sky-d:#1c6ed6;--berry:#ff5a8a;--berry-d:#d93d6c;
+--bg:light-dark(#f6f8fa,#10191d);--card:light-dark(#ffffff,#18262c);--ice:light-dark(#eef3f6,#1f3038);--ink:light-dark(#1d2b33,#eef5f8);--soft:light-dark(#64757f,#9db2bc);--line:light-dark(#e2e8ec,#2b3d45);--bad:light-dark(#e5484d,#ff7b80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance}
-.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.btn{border-radius:12px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0 18px;font-weight:600;background:var(--pink);color:#fff;font-size:15px;cursor:pointer}
-.btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--line)}
-.btn.ghost:hover{border-color:var(--pen);color:var(--pen)}
-
-.hero{background:var(--night);color:#e6f4f9;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 10%,#1f5fe033,transparent 70%),radial-gradient(500px 260px at 10% 110%,#ff2e7e22,transparent 70%)}
-.hero .wrap{position:relative;padding-top:clamp(22px,4vw,40px);padding-bottom:clamp(28px,5vw,52px)}
-.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;margin-bottom:clamp(24px,4vw,44px)}
-.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.02}
-.hero p{color:#9cbcc9;font-size:17px;margin:12px 0 0;max-width:56ch}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#ffffff14;border-top:1px solid #ffffff14;position:relative}
-.kpi{background:var(--night);padding:16px max(2vw,14px)}
-.kpi b{display:block;font:700 clamp(22px,3.4vw,30px)/1.1 "Space Grotesk",sans-serif;color:#fff}
-.kpi span{color:#9cbcc9;font-size:14px}
-
-.band{padding:clamp(28px,4vw,52px) 0}
-.subj{margin-bottom:34px}
-.shead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.sico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff;font:700 16px "JetBrains Mono",monospace;flex:none}
-.shead h2{font-size:clamp(22px,3vw,28px)}
-.shead small{display:block;color:var(--soft);font-size:14px;font-family:Inter,sans-serif;font-weight:500;margin-top:3px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
-.tema{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:14px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
-a.tema:hover{transform:translateY(-2px);border-color:var(--pen)}
-.ttop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.tema h3{font-size:22px}
-.tema p{margin:4px 0 0;color:var(--soft);font-size:14px}
-.ring{width:58px;height:58px;position:relative;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 14px "Space Grotesk",sans-serif}
-.stats{display:flex;gap:6px;flex-wrap:wrap}
-.pill{display:inline-flex;gap:5px;align-items:center;padding:5px 11px;border-radius:20px;background:var(--ice);font-size:13px;font-weight:600;white-space:nowrap}
-.go{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:12px;margin-top:auto;font-weight:600}
-.go span{color:var(--pink)}
-.soon{border-style:dashed;box-shadow:none;background:transparent;color:var(--soft);justify-content:center;align-items:center;text-align:center;min-height:150px}
-.install{display:none;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--ice);border-radius:18px;padding:16px 20px;margin-bottom:30px}
-.install.on{display:flex}
-.install b{font-family:"Space Grotesk",sans-serif;font-size:17px}
-.install p{margin:2px 0 0;color:var(--soft);font-size:14px}
-footer{color:var(--soft);font-size:13px;text-align:center;padding:10px 0 calc(28px + env(safe-area-inset-bottom))}
-@media(max-width:560px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi span{font-size:12px}}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wrap:balance}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:16px;border:0;border-bottom:4px solid var(--mint-d);background:var(--mint);color:#fff;font:900 14px Nunito,sans-serif;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .08s,border-width .08s}
+.btn:active{transform:translateY(2px);border-bottom-width:2px}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px}
+.btn.sky{background:var(--sky);border-bottom-color:var(--sky-d)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <div class="brand">
-      <img src="icons/icon-192.png" width="34" height="34" alt="" style="border-radius:9px">
-      Estudiar · 2º SMR
-    </div>
-    <h1>Mis asignaturas</h1>
-    <p>Elige un tema para repasar los apuntes o hacer tests. Tu progreso se guarda en este dispositivo.</p>
-  </div>
-  <div class="kpis wrap" style="padding:0;max-width:1120px">
-    <div class="kpi"><b id="kTemas">0</b><span>temas</span></div>
-    <div class="kpi"><b id="kTests">0</b><span>tests hechos</span></div>
-    <div class="kpi"><b id="kDom">0%</b><span>dominio medio</span></div>
-  </div>
-</header>
 
-<main class="band"><div class="wrap">
-  <div class="install" id="install">
-    <div><b>Instálala en el móvil</b><p id="instTxt">Añádela a la pantalla de inicio y úsala como una app, también sin Internet.</p></div>
-    <button class="btn" id="instBtn" hidden>Instalar</button>
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:900 23px Nunito,sans-serif;color:var(--mint);letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.logo img{width:36px;height:36px;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;font:900 16px Nunito,sans-serif;white-space:nowrap}
+.chip svg{flex:none}
+.chip.fire{color:var(--fire)}.chip.xp{color:var(--sun-d)}
+.acc{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 6px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.acc .av{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--sky);color:#fff;font-weight:900;font-size:14px}
+.acc.out .av{background:var(--ice);color:var(--soft)}
+@media(max-width:520px){.logo span{display:none}.acc b{display:none}.acc{padding:0 6px}.chip{padding:0 6px}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><img src="icons/icon-192.png" alt=""><span>apuntia</span></a>
+  <span class="chip fire" title="Racha de días seguidos estudiando"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="currentColor"/><path d="M10 12c2 1.5 3 3 3 4.5a3 3 0 0 1-6 0c0-1.5 1-3 3-4.5Z" fill="#ffd27a"/></svg><span id="cStreak">0</span></span>
+  <span class="chip xp" title="Puntos de experiencia"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg><span id="cXp">0</span></span>
+  <button class="acc out" id="accBtn" type="button"><span class="av" id="accAv"></span><b id="accTxt">Entrar</b></button>
+</div></header>
+
+<style>
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;padding:clamp(20px,3.5vw,32px);margin-top:clamp(18px,3vw,30px);border-bottom-width:5px}
+.mascot{width:clamp(110px,18vw,170px);height:auto}
+.mascot .eye{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.today h1{font-size:clamp(28px,4.6vw,42px)}
+.today p{color:var(--soft);margin:6px 0 0;font-size:17px}
+.goal{margin:16px 0 18px;max-width:460px}
+.goal .lab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-bottom:6px}
+.goal .lab span{color:var(--soft)}
+.bar{height:16px;border-radius:12px;background:var(--ice);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:12px;background:linear-gradient(var(--sun),var(--sun-d));box-shadow:inset 0 3px 0 #ffffff55;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.today .acts{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.today{grid-template-columns:1fr;text-align:center;justify-items:center}.goal{margin-inline:auto;width:100%}.today .acts{justify-content:center}}
+</style>
+<main class="wrap">
+  <section class="card today">
+    <svg class="mascot" viewBox="0 0 160 170" aria-label="Api, la libreta de Apuntia">
+      <ellipse cx="80" cy="160" rx="52" ry="8" fill="#00000018"/>
+      <rect x="22" y="16" width="116" height="136" rx="22" fill="#149a6a"/>
+      <rect x="22" y="10" width="116" height="136" rx="22" fill="#1fbf86"/>
+      <rect x="36" y="24" width="88" height="108" rx="12" fill="#fff"/>
+      <g fill="#149a6a"><circle cx="30" cy="40" r="4"/><circle cx="30" cy="66" r="4"/><circle cx="30" cy="92" r="4"/><circle cx="30" cy="118" r="4"/></g>
+      <path d="M48 104h64M48 116h40" stroke="#e2e8ec" stroke-width="5" stroke-linecap="round"/>
+      <g class="eye"><ellipse cx="64" cy="62" rx="9" ry="12" fill="#1d2b33"/><circle cx="67" cy="57" r="3.5" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="96" cy="62" rx="9" ry="12" fill="#1d2b33"/><circle cx="99" cy="57" r="3.5" fill="#fff"/></g>
+      <path d="M68 84q12 10 24 0" stroke="#1d2b33" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="52" cy="80" rx="7" ry="4" fill="#ff5a8a55"/><ellipse cx="108" cy="80" rx="7" ry="4" fill="#ff5a8a55"/>
+      <path d="M118 4l6 14 15 1-12 9 4 15-13-8-13 8 4-15-12-9 15-1Z" fill="#ffc23d" stroke="#e0a21c" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1 id="hello">¡Hola! ¿Repasamos un poco?</h1>
+      <p id="helloSub">Haz un test al día para mantener la racha.</p>
+      <div class="goal">
+        <div class="lab">Objetivo de hoy <span id="goalTxt">0 / 1 test</span></div>
+        <div class="bar"><i id="goalBar" style="width:0%"></i></div>
+      </div>
+      <div class="acts"><a class="btn" id="mainCta" href="twec/css.html#tests">Seguir estudiando</a></div>
+    </div>
+  </section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{padding:14px 16px;display:flex;gap:12px;align-items:center}
+.stat .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.stat b{display:block;font:900 24px/1.1 Nunito,sans-serif}
+.stat span{color:var(--soft);font-size:13px;font-weight:700}
+.lvl{display:block;height:6px;border-radius:6px;background:var(--ice);margin-top:6px;overflow:hidden}.lvl i{display:block;height:100%;background:var(--sky)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <section class="stats">
+    <div class="card stat"><div class="ic" style="background:#fff1e6"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="#ff8a3d"/></svg></div><div><b id="sStreak">0</b><span>días de racha</span></div></div>
+    <div class="card stat"><div class="ic" style="background:#fff6dc"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="#e0a21c"/></svg></div><div><b id="sXp">0</b><span>puntos XP</span></div></div>
+    <div class="card stat"><div class="ic" style="background:#e3efff"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2l2.6 5.5 6 .8-4.4 4.1 1.1 6L11 15.5 5.7 18.4l1.1-6L2.4 8.3l6-.8Z" fill="#2e8bff"/></svg></div><div style="flex:1"><b id="sLvl">Nivel 1</b><span id="sLvlTxt">0 / 300 XP</span><span class="lvl"><i id="sLvlBar" style="width:0%"></i></span></div></div>
+    <div class="card stat"><div class="ic" style="background:#e3f8ef"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 11.5l4.5 4.5L18 6.5" stroke="#1fbf86" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b id="sTests">0</b><span>tests hechos</span></div></div>
+  </section>
+
+<style>
+.install{display:none;align-items:center;gap:14px;padding:14px 18px;margin-top:16px;background:var(--mint-t);border-color:color-mix(in srgb,var(--mint) 35%,transparent)}
+.install.on{display:flex}
+.install div{flex:1}.install b{display:block;font-weight:900}.install p{margin:0;color:var(--soft);font-size:14px}
+.subj{margin-top:clamp(30px,5vw,46px)}
+.shead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.shead h2{font-size:clamp(22px,3.2vw,28px)}
+.shead small{display:block;font:700 14px Nunito,sans-serif;color:var(--soft);letter-spacing:0}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tema{display:flex;flex-direction:column;gap:14px;padding:18px;border-bottom-width:5px;color:inherit;text-decoration:none;transition:transform .12s}
+a.tema:hover{transform:translateY(-3px)}
+.thd{display:flex;gap:14px;align-items:center}
+.tic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff;font:900 20px/1 Nunito,sans-serif;flex:none;box-shadow:inset 0 -5px 0 #0000002a}
+.tema h3{font-size:22px}.tema p{margin:2px 0 0;color:var(--soft);font-size:14px;font-weight:700}
+.tprog .lab{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--soft);margin-bottom:5px}
+.tprog .bar{height:12px}
+.tprog .bar i{background:var(--c)}
+.tfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto}
+.badge{font-size:13px;font-weight:800;padding:5px 10px;border-radius:10px;background:var(--ice);white-space:nowrap}
+.badge.hot{background:var(--fire);color:#fff}
+.tema .btn{min-height:42px;padding:0 16px;font-size:13px;background:var(--c);border-bottom-color:var(--cd)}
+.soon{display:grid;place-items:center;text-align:center;min-height:150px;border-style:dashed;color:var(--soft);font-weight:800;padding:18px}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:40px 0 calc(28px + env(safe-area-inset-bottom))}
+</style>
+  <div class="card install" id="install">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="9" y="2" width="16" height="30" rx="4" fill="none" stroke="#149a6a" stroke-width="2.6"/><path d="M17 10v10m0 0-4-4m4 4 4-4" stroke="#149a6a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>Instala Apuntia en el móvil</b><p id="instTxt">Tenla en la pantalla de inicio como una app, también sin Internet.</p></div>
+    <button class="btn" id="instBtn" type="button" hidden>Instalar</button>
   </div>
+
   <div id="subjects"></div>
-</div></main>
-<footer>Apuntes y tests hechos a partir del material de clase del IES Salmedina.</footer>
+</main>
+<footer>Apuntia · apuntes y tests hechos a partir del material de clase</footer>
+
+<style>
+.modal{position:fixed;inset:0;z-index:50;background:#10191dcc;display:none;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.mbox{width:100%;max-width:420px;padding:26px;border-bottom-width:5px;position:relative;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.mbox h2{font-size:26px;margin-bottom:4px}.mbox>p{color:var(--soft);margin:0 0 18px}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito;cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--ice);border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button{min-height:40px;border:0;border-radius:11px;background:transparent;font:800 15px Nunito;color:var(--soft);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-weight:800;font-size:14px}
+.f input{min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--ice);color:var(--ink);font:700 16px Nunito,sans-serif;padding:0 14px}
+.f input:focus{outline:0;border-color:var(--sky);background:var(--card)}
+.msg{font-size:14px;font-weight:700;margin:4px 0 12px;min-height:1px}.msg.err{color:var(--bad)}.msg.ok{color:var(--mint-d)}
+.mbox .btn{width:100%}
+.link{background:none;border:0;color:var(--sky);font:800 14px Nunito;cursor:pointer;padding:10px 0 0;display:block;margin:0 auto}
+.me{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.me .av{width:56px;height:56px;border-radius:16px;background:var(--sky);color:#fff;display:grid;place-items:center;font:900 24px Nunito}
+.me b{display:block;font-size:20px}.me span{color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.info{background:var(--ice);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft);margin-bottom:16px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="card mbox" id="mbox"></div></div>
 
 <script>
+{
 // ---------- ASIGNATURAS ----------
-// Para añadir un tema nuevo: crea su página dentro de la carpeta de la asignatura y añádelo aquí.
+// Para añadir un tema: crea su página en la carpeta de la asignatura, añádelo aquí, en assets/config.js (keys) y en sw.js.
 const ASIG = [
-  { name: "Servicios en Red", short: "Redes", icon: "⇅", color: "#1f5fe0",
-    temas: [
-      { name: "FTP", desc: "Tema 5 · Funcionamiento del servicio FTP", href: "redes/ftp.html", key: "ftpEstudio.v1", total: 75 }
-    ] },
-  { name: "Tecnologías Web en Entorno Cliente", short: "TWEC", icon: "{ }", color: "#ff2e7e",
-    temas: [
-      { name: "CSS", desc: "UD2 · Hojas de estilo: selectores, colores, cajas, display, position…", href: "twec/css.html", key: "cssEstudio.v1", total: 75 }
-    ] }
+  { name: "Servicios en Red", short: "Redes", c: "#2e8bff", cd: "#1c6ed6",
+    temas: [{ name: "FTP", icon: "FTP", desc: "Tema 5 · Funcionamiento del servicio FTP", href: "redes/ftp.html", key: "ftpEstudio.v1", total: 75 }] },
+  { name: "Tecnologías Web en Entorno Cliente", short: "TWEC", c: "#ff5a8a", cd: "#d93d6c",
+    temas: [{ name: "CSS", icon: "{ }", desc: "UD2 · Selectores, colores, cajas, display, position…", href: "twec/css.html", key: "cssEstudio.v1", total: 75 }] }
 ];
+const GOAL = 1, XP_LVL = 300;
 
+const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const load = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+const day = t => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 const nota = (s, t) => Math.round(s / t * 100) / 10;
 
-let nTemas = 0, nTests = 0, sumDom = 0;
-document.getElementById("subjects").innerHTML = ASIG.map(a => `
+function render() {
+  const all = [], days = new Set(); let xp = 0, tests = 0, weakest = null;
+  ASIG.forEach(a => a.temas.forEach(t => {
+    const S = load(t.key); t.S = S;
+    const hist = S.history || [];
+    hist.forEach(h => days.add(day(h.date)));
+    xp += (S.correct || 0) * 10 + hist.length * 20; tests += hist.length;
+    t.dom = Math.min(100, Math.round(Object.values(S.qs || {}).filter(x => x && x.l === 1).length / t.total * 100));
+    t.best = hist.reduce((m, h) => Math.max(m, nota(h.score, h.total)), -1);
+    t.today = hist.filter(h => day(h.date) === day(Date.now())).length;
+    if (S.current) weakest = weakest && weakest.cur ? weakest : Object.assign(t, { cur: 1 });
+    else if (!weakest || (!weakest.cur && t.dom < weakest.dom)) weakest = t;
+  }));
+  // racha: días seguidos hasta hoy (o hasta ayer si hoy aún no has estudiado)
+  let streak = 0, d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+  while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
+  const lvl = Math.floor(xp / XP_LVL) + 1, inLvl = xp % XP_LVL;
+  const doneToday = ASIG.flatMap(a => a.temas).reduce((s, t) => s + t.today, 0);
+  $("cStreak").textContent = $("sStreak").textContent = streak;
+  $("cXp").textContent = $("sXp").textContent = xp;
+  $("sLvl").textContent = "Nivel " + lvl; $("sLvlTxt").textContent = inLvl + " / " + XP_LVL + " XP"; $("sLvlBar").style.width = inLvl / XP_LVL * 100 + "%";
+  $("sTests").textContent = tests;
+  $("goalTxt").textContent = Math.min(doneToday, GOAL) + " / " + GOAL + " test";
+  requestAnimationFrame(() => $("goalBar").style.width = Math.min(100, doneToday / GOAL * 100) + "%");
+  const name = window.APUNTIA && APUNTIA.user ? APUNTIA.name() : "";
+  $("hello").textContent = doneToday >= GOAL ? `¡Objetivo cumplido${name ? ", " + name : ""}!` : `¡Hola${name ? ", " + name : ""}! ¿Repasamos un poco?`;
+  $("helloSub").textContent = doneToday >= GOAL ? "Hoy ya has sumado a tu racha. Si quieres, sigue un poco más." : streak ? `Llevas ${streak} día${streak === 1 ? "" : "s"} seguidos. Haz un test hoy para no perder la racha.` : "Haz un test al día para empezar tu racha.";
+  if (weakest) { $("mainCta").href = weakest.href + "#tests"; $("mainCta").textContent = weakest.cur ? "Continuar test de " + weakest.name : "Repasar " + weakest.name; }
+
+  $("subjects").innerHTML = ASIG.map(a => `
   <section class="subj">
-    <div class="shead"><div class="sico" style="background:${a.color}">${esc(a.icon)}</div>
-      <h2>${esc(a.short)}<small>${esc(a.name)}</small></h2></div>
-    <div class="grid">
-      ${a.temas.map(t => {
-        const S = load(t.key) || {};
-        const qs = S.qs || {}, hist = S.history || [];
-        const dom = Math.min(100, Math.round(Object.values(qs).filter(x => x && x.l === 1).length / t.total * 100));
-        const best = hist.reduce((m, h) => Math.max(m, nota(h.score, h.total)), -1);
-        nTemas++; nTests += hist.length; sumDom += dom;
-        const C = 2 * Math.PI * 24;
-        return `<a class="tema" href="${t.href}">
-          <div class="ttop"><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div>
-            <div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="var(--ice)" stroke-width="6"/><circle cx="29" cy="29" r="24" fill="none" stroke="${a.color}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - dom / 100)}"/></svg><b>${dom}%</b></div></div>
-          <div class="stats"><span class="pill">${hist.length} test${hist.length === 1 ? "" : "s"}</span><span class="pill">Mejor nota ${best < 0 ? "–" : String(best).replace(".", ",")}</span>${S.current ? `<span class="pill" style="background:var(--pink);color:#fff">Test a medias</span>` : ""}</div>
-          <div class="go">Apuntes y tests <span>Abrir →</span></div>
-        </a>`;
-      }).join("")}
-      <div class="tema soon">Más temas de ${esc(a.short)} próximamente</div>
+    <div class="shead"><h2>${esc(a.short)}<small>${esc(a.name)}</small></h2></div>
+    <div class="tg">
+      ${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${a.c};--cd:${a.cd}">
+        <div class="thd"><div class="tic" style="background:${a.c}">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
+        <div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>
+        <div class="tfoot"><span class="badge ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best < 0 ? "Sin empezar" : "Mejor nota " + String(t.best).replace(".", ",")}</span><span class="btn">${t.S.current ? "Continuar" : t.best < 0 ? "Empezar" : "Practicar"}</span></div>
+      </a>`).join("")}
+      <div class="card soon">Más temas de ${esc(a.short)} muy pronto</div>
     </div>
   </section>`).join("");
-document.getElementById("kTemas").textContent = nTemas;
-document.getElementById("kTests").textContent = nTests;
-document.getElementById("kDom").textContent = (nTemas ? Math.round(sumDom / nTemas) : 0) + "%";
+}
+render();
+
+// ---------- CUENTA ----------
+const modal = $("modal"), box = $("mbox");
+const close = () => modal.classList.remove("on");
+modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".x")) close(); });
+addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+function accBtn() {
+  const u = window.APUNTIA && APUNTIA.user;
+  $("accBtn").classList.toggle("out", !u);
+  if (u) $("accAv").textContent = APUNTIA.name().charAt(0).toUpperCase(); else $("accAv").innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="currentColor"/><path d="M1.8 15c.6-3.4 3.2-5 6.2-5s5.6 1.6 6.2 5Z" fill="currentColor"/></svg>';
+  $("accTxt").textContent = u ? APUNTIA.name() : "Entrar";
+}
+function openAuth(mode = "in", note = "") {
+  if (!APUNTIA.configured) {
+    box.innerHTML = `<button class="x" aria-label="Cerrar">×</button><h2 id="mT">Cuentas</h2><p>Muy pronto podrás crear tu cuenta y tener tu progreso en el móvil y en el ordenador.</p><div class="info">De momento tu progreso se guarda en este dispositivo.</div><button class="btn" type="button" onclick="document.getElementById('modal').classList.remove('on')">Vale</button>`;
+    modal.classList.add("on"); return;
+  }
+  const up = mode === "up";
+  box.innerHTML = `<button class="x" aria-label="Cerrar">×</button>
+    <h2 id="mT">${up ? "Crea tu cuenta" : "Entra en Apuntia"}</h2>
+    <p>${up ? "Gratis. Tu progreso se guardará en la nube." : "Recupera tu racha y tu progreso en cualquier dispositivo."}</p>
+    <div class="seg"><button type="button" data-m="in" class="${up ? "" : "on"}">Entrar</button><button type="button" data-m="up" class="${up ? "on" : ""}">Registrarme</button></div>
+    <form id="af" novalidate>
+      ${up ? `<div class="f"><label for="aN">Nombre</label><input id="aN" autocomplete="nickname" maxlength="30" required></div>` : ""}
+      <div class="f"><label for="aE">Email</label><input id="aE" type="email" autocomplete="email" required></div>
+      <div class="f"><label for="aP">Contraseña</label><input id="aP" type="password" autocomplete="${up ? "new-password" : "current-password"}" minlength="6" required></div>
+      <div class="msg ${note ? "ok" : ""}" id="aMsg">${esc(note)}</div>
+      <button class="btn" type="submit">${up ? "Crear cuenta" : "Entrar"}</button>
+    </form>
+    ${up ? "" : `<button class="link" type="button" id="aReset">He olvidado la contraseña</button>`}`;
+  modal.classList.add("on");
+  box.querySelector(".seg").onclick = e => { const b = e.target.closest("[data-m]"); if (b) openAuth(b.dataset.m); };
+  const msg = (t, ok) => { const m = $("aMsg"); m.textContent = t; m.className = "msg " + (ok ? "ok" : "err"); };
+  $("af").onsubmit = async e => {
+    e.preventDefault();
+    const em = $("aE").value.trim(), pw = $("aP").value, nm = up ? $("aN").value.trim() : "";
+    if (up && !nm) return msg("Escribe tu nombre.");
+    if (!/^\S+@\S+\.\S+$/.test(em)) return msg("Escribe un email válido.");
+    if (pw.length < 6) return msg("La contraseña necesita al menos 6 caracteres.");
+    const btn = e.target.querySelector(".btn"); btn.disabled = true; btn.textContent = "Un momento…";
+    try {
+      if (up) {
+        const r = await APUNTIA.signUp(em, pw, nm);
+        if (r.session) close(); else openAuth("in", "¡Cuenta creada! Te hemos mandado un email: pulsa el enlace para confirmarla y luego entra.");
+      } else { await APUNTIA.signIn(em, pw); close(); }
+    } catch (err) {
+      const t = String(err.message || err);
+      msg(/Invalid login/i.test(t) ? "Email o contraseña incorrectos." : /confirm/i.test(t) ? "Confirma tu email antes de entrar (mira tu correo)." : /registered/i.test(t) ? "Ese email ya tiene cuenta. Entra con él." : "No se ha podido: " + t);
+      btn.disabled = false; btn.textContent = up ? "Crear cuenta" : "Entrar";
+    }
+  };
+  const rs = $("aReset"); if (rs) rs.onclick = async () => {
+    const em = $("aE").value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return msg("Escribe primero tu email arriba.");
+    try { await APUNTIA.reset(em); msg("Te hemos mandado un email para cambiar la contraseña.", 1); } catch (err) { msg("No se ha podido enviar: " + (err.message || err)); }
+  };
+}
+function openMe() {
+  const u = APUNTIA.user;
+  box.innerHTML = `<button class="x" aria-label="Cerrar">×</button>
+    <div class="me"><div class="av">${esc(APUNTIA.name().charAt(0).toUpperCase())}</div><div><b id="mT">${esc(APUNTIA.name())}</b><span>${esc(u.email)}</span></div></div>
+    <div class="info">Tu progreso se guarda en tu cuenta. Entra con el mismo email en el móvil o en el ordenador y lo tendrás igual.</div>
+    <button class="btn ghost" type="button" id="aOut">Cerrar sesión</button>`;
+  modal.classList.add("on");
+  $("aOut").onclick = async () => { await APUNTIA.signOut(); close(); };
+}
+$("accBtn").onclick = () => (window.APUNTIA && APUNTIA.user ? openMe() : openAuth());
+accBtn();
+if (window.APUNTIA) { APUNTIA.onChange(() => { accBtn(); render(); }); }
 
 // ---------- INSTALAR ----------
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const box = document.getElementById("install"), btn = document.getElementById("instBtn");
 if (!standalone) {
-  if (ios) { document.getElementById("instTxt").textContent = "En Safari: pulsa Compartir y luego «Añadir a pantalla de inicio»."; box.classList.add("on"); }
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); box.classList.add("on"); btn.hidden = false; btn.onclick = async () => { e.prompt(); await e.userChoice; box.classList.remove("on"); }; });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { $("instTxt").textContent = "En Safari pulsa Compartir y luego «Añadir a pantalla de inicio»."; $("install").classList.add("on"); }
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); $("install").classList.add("on"); const b = $("instBtn"); b.hidden = false; b.onclick = async () => { e.prompt(); await e.userChoice; $("install").classList.remove("on"); }; });
 }
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 // Service worker: guarda la app para usarla sin Internet.
 // Las páginas se piden primero a la red (así se ven los cambios nuevos) y, si no hay conexión, salen de la caché.
-const CACHE = "estudiar-v1";
+const CACHE = "apuntia-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "redes/ftp.html", "twec/css.html",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "assets/apuntia.css", "assets/config.js", "assets/sync.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

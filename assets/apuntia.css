@@ -1,0 +1,87 @@
+/* Apuntia · capa de diseño común para las páginas de cada tema.
+   Se carga en el <head> y gana por especificidad (html …) a los estilos propios de cada página. */
+html:root{
+  --mint:#1fbf86;--mint-d:#149a6a;--mint-t:light-dark(#e3f8ef,#123a2d);
+  --sun:#ffc23d;--sun-d:#e0a21c;--fire:#ff8a3d;--sky:#2e8bff;--sky-d:#1c6ed6;
+  --bg:light-dark(#f6f8fa,#10191d);--card:light-dark(#ffffff,#18262c);--ice:light-dark(#eef3f6,#1f3038);
+  --ink:light-dark(#1d2b33,#eef5f8);--soft:light-dark(#64757f,#9db2bc);--line:light-dark(#e2e8ec,#2b3d45);
+  --pen:var(--mint-d);--pink:var(--mint);--ok:light-dark(#1aa874,#46d79c);--okbg:light-dark(#dff7ec,#12392b);
+  --bad:light-dark(#e5484d,#ff7b80);--badbg:light-dark(#ffe9ea,#45191c);--night:light-dark(#1fbf86,#15624a);
+  --shadow:none
+}
+html body{font-family:Nunito,Inter,system-ui,sans-serif;font-weight:600;background:var(--bg)}
+html body h1,html body h2,html body h3,html body .h2{font-family:Nunito,sans-serif;font-weight:900;letter-spacing:-.015em}
+
+/* Barra superior: blanca y limpia */
+html body .bar0{background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);border-bottom:2px solid var(--line)}
+html body .brand{color:var(--ink);font:900 19px Nunito,sans-serif}
+html body .brand small{display:block;font:700 12px Nunito,sans-serif;color:var(--soft);letter-spacing:0}
+html body .back{background:var(--ice);color:var(--ink);border:2px solid var(--line);border-bottom-width:4px}
+html body .back:hover{background:var(--mint-t)}
+html body .tabs a{color:var(--soft);font-weight:800;border-radius:12px;border:2px solid transparent}
+html body .tabs a:hover{color:var(--ink);background:var(--ice)}
+html body .tabs a.on{color:var(--mint-d);background:var(--mint-t);border-color:color-mix(in srgb,var(--mint) 45%,transparent);box-shadow:none}
+
+/* Botones gorditos con relieve */
+html body .btn{background:var(--mint);color:#fff;border-radius:16px;border:0;border-bottom:4px solid var(--mint-d);font-weight:900;letter-spacing:.02em;text-transform:uppercase;font-size:14px;min-height:48px;transition:transform .08s,border-width .08s}
+html body .btn:hover{transform:none;box-shadow:none;filter:brightness(1.05)}
+html body .btn:active{transform:translateY(2px);border-bottom-width:2px}
+html body .btn.ghost{background:var(--card);color:var(--ink)!important;border:2px solid var(--line);border-bottom-width:4px}
+html body .btn.ghost:hover{background:var(--ice)}
+html body .btn.ink{background:var(--sky);border-bottom-color:var(--sky-d);color:#fff}
+html body .mini,html body .mk,html body .ctrl button{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;font-weight:800;background:var(--card)}
+html body .mini:active,html body .mk:active,html body .ctrl button:active{transform:translateY(2px);border-bottom-width:2px}
+
+/* Tarjetas planas con borde */
+html body .card{border:2px solid var(--line);border-radius:22px;box-shadow:none}
+html body .imp{color:#7a5200;background:var(--sun);border:0;border-radius:10px;transform:none;font:900 11px/1 Nunito,sans-serif;padding:5px 8px;letter-spacing:.03em}
+html body .th.isimp,html body .qcard.isimp,html body .tcard.hl{border:2px solid var(--sun);border-bottom-width:5px;border-radius:22px}
+html body .pen{color:var(--mint-d);box-shadow:inset 0 -.45em 0 color-mix(in srgb,var(--sun) 45%,transparent)}
+html body .toc a.on{border-left-color:var(--mint);background:var(--mint-t)}
+html body .toc a.i::after{color:var(--sun-d)}
+html body .switch input:checked{background:var(--mint)}
+html body .comp{border-radius:16px}
+html body .tcard .num{background:var(--mint-t);color:var(--mint-d);border-radius:14px}
+html body .tcard.hl .num{background:var(--sun);color:#7a5200}
+html body .meter{height:12px;background:var(--ice)}
+html body .meter i{background:var(--mint)}
+
+/* Cabecera del tema: banda verde */
+html body .hero{background:linear-gradient(160deg,#25cc92,#14a271);color:#fff}
+html body .hero::before{background:radial-gradient(500px 260px at 90% 0%,#ffffff26,transparent 70%),radial-gradient(400px 220px at 0% 110%,#ffc23d33,transparent 70%)}
+html body .hero p.sub,html body .ring small,html body .ringbox p,html body .kpi span{color:#e6fff5}
+html body .hero .btn{background:#fff;color:var(--mint-d);border-bottom-color:#cfe9de}
+html body .hero .btn.ghost{background:transparent;color:#fff!important;border-color:#ffffff80}
+html body #ringArc{stroke:var(--sun)}
+html body .kpis-wrap,html body .kpis{background:#ffffff26;border-top-color:#ffffff26}
+html body .kpi{background:#14a271}
+@media (prefers-color-scheme:dark){html body .hero{background:linear-gradient(160deg,#17805d,#0f5a42)}html body .kpi{background:#0f5a42}}
+:root[data-theme=dark] body .hero{background:linear-gradient(160deg,#17805d,#0f5a42)}
+:root[data-theme=dark] body .kpi{background:#0f5a42}
+:root[data-theme=light] body .hero{background:linear-gradient(160deg,#25cc92,#14a271)}
+:root[data-theme=light] body .kpi{background:#14a271}
+
+/* Test */
+html body .opt{border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;font-weight:700}
+html body .opt:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+html body .opt kbd{border-radius:10px;border:2px solid var(--line);font-family:Nunito,sans-serif;font-weight:900}
+html body .opt.ok{border-color:var(--ok)}html body .opt.bad{border-color:var(--bad)}
+html body .fb{border-radius:18px;border:2px solid transparent}
+html body .fb.ok{border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+html body .fb.bad{border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+html body .fb strong{font-family:Nunito,sans-serif;font-weight:900}
+html body .qtext{font-family:Nunito,sans-serif;font-weight:800}
+html body .pill{border-radius:12px;font-weight:800}
+html body .pill.hot{background:var(--fire);color:#fff}
+html body .dots i{height:10px}
+html body .dots i.cur{background:var(--sun)}
+html body .resume{background:var(--mint-t);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--mint)}
+html body .resume small{color:var(--soft)}
+
+/* Tarjetas de repaso */
+html body .face.front{background:linear-gradient(160deg,#2e8bff,#1c6ed6);color:#fff}
+html body .face.front small{color:#dbeaff}
+html body .face.back{border:2px solid var(--line);border-bottom-width:5px}
+html body .th pre{border-radius:14px}
+html body .modal .card{border-radius:24px}
+html body .brand span{line-height:1.05}
