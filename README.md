@@ -13,6 +13,6 @@ Crea su página en la carpeta de la asignatura y añádelo a `ASIG` en `index.ht
 
 ## Cuentas (Supabase)
 
-1. Ejecuta `supabase.sql` en Supabase → SQL Editor.
+1. Ejecuta `supabase.sql` y después `supabase-social.sql` (amigos, chat y ranking) en Supabase → SQL Editor.
 2. Copia la Project URL y la anon key (publishable) en `assets/config.js`.
 3. En Authentication → URL Configuration, pon la dirección de GitHub Pages como Site URL.
