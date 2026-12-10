@@ -19,11 +19,11 @@ grant select on public.moodle_eventos to anon, authenticated;
 select cron.unschedule('apuntia-moodle') where exists (select 1 from cron.job where jobname = 'apuntia-moodle');
 select cron.schedule('apuntia-moodle', '0 7 * * *', $$
   select net.http_post(
-    url := 'https://tyrljaxldmhjsickrqdw.supabase.co/functions/v1/moodle-calendario',
+    url := 'https://tyrljaxldmhjsickrqdw.supabase.co/functions/v1/clever-service',
     headers := '{"Content-Type": "application/json", "x-cron-secret": "TU_SECRETO"}'::jsonb,
     body := '{}'::jsonb
   );
 $$);
 
 -- Para cargarlo ahora mismo sin esperar a mañana, ejecuta también esta línea (con tu secreto):
-select net.http_post(url := 'https://tyrljaxldmhjsickrqdw.supabase.co/functions/v1/moodle-calendario', headers := '{"Content-Type": "application/json", "x-cron-secret": "TU_SECRETO"}'::jsonb, body := '{}'::jsonb);
+select net.http_post(url := 'https://tyrljaxldmhjsickrqdw.supabase.co/functions/v1/clever-service', headers := '{"Content-Type": "application/json", "x-cron-secret": "TU_SECRETO"}'::jsonb, body := '{}'::jsonb);

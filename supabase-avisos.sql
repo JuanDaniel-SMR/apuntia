@@ -21,7 +21,7 @@ create extension if not exists pg_net;
 select cron.unschedule('apuntia-recordatorio') where exists (select 1 from cron.job where jobname = 'apuntia-recordatorio');
 select cron.schedule('apuntia-recordatorio', '0 17 * * *', $$
   select net.http_post(
-    url := 'https://tyrljaxldmhjsickrqdw.supabase.co/functions/v1/recordatorio',
+    url := 'https://tyrljaxldmhjsickrqdw.supabase.co/functions/v1/hyper-worker',
     headers := '{"Content-Type": "application/json", "x-cron-secret": "TU_SECRETO"}'::jsonb,
     body := '{}'::jsonb
   );
