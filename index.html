@@ -909,7 +909,8 @@ async function onAuth() {
     try { offMsg = A().onMessage(onIncoming); } catch (e) {}
     pollT = setInterval(async () => { if (document.hidden) return; const n = FR.incoming.length; await loadFriends(); if (view === "amigos") drawFriends(); if (FR.incoming.length > n) toast("Tienes una solicitud de amistad"); renderTop(); }, 30000);
   } else { FR = { friends: [], incoming: [], outgoing: [] }; dots(); }
-  if (A().user && !A().profile && view === "aprender") { location.hash = "perfil"; toast("Elige tu nombre de usuario para terminar"); }
+  let justOAuth = false; try { justOAuth = sessionStorage.getItem("apuntia.oauth") === "1"; sessionStorage.removeItem("apuntia.oauth"); } catch (e) {}
+  if (justOAuth && A().user && !A().profile) { location.hash = "perfil"; toast("Elige tu nombre de usuario para terminar"); }
   renderTop(); renderSoon(); if (view === "agenda") renderAgenda();
   if (view !== "aprender") route();
 }

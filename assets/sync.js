@@ -161,6 +161,7 @@
     if (error) throw error; return data;
   };
   api.google = async () => {
+    try { sessionStorage.setItem("apuntia.oauth", "1"); } catch (e) {}
     const { error } = await api.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } }); if (error) throw error;
   };
 
