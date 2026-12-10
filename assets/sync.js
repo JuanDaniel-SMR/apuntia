@@ -77,7 +77,8 @@
         api.user = data.session ? data.session.user : null;
         api.sb.auth.onAuthStateChange((ev, session) => {
           const was = api.user && api.user.id; api.user = session ? session.user : null;
-          if (api.user && api.user.id !== was) { api.profileReady = false; loadProfile().then(() => { pull(); emit(); }); return; }
+          // fuera del callback de auth (si no, supabase-js puede quedarse bloqueado)
+          if (api.user && api.user.id !== was) { api.profileReady = false; setTimeout(() => loadProfile().then(() => { pull(); emit(); }), 0); return; }
           if (!api.user) { api.profile = null; api.profileReady = true; }
           emit();
         });
@@ -92,7 +93,9 @@
   async function loadProfile() {
     api.profileReady = false;
     try {
-      const { data } = await api.sb.from("profiles").select("*").eq("id", api.user.id).maybeSingle();
+      const q = api.sb.from("profiles").select("*").eq("id", api.user.id).maybeSingle();
+      const { data, error } = await Promise.race([q, new Promise((_, ko) => setTimeout(() => ko(new Error("timeout")), 8000))]);
+      if (error) throw error;
       api.profile = data || null;
       if (!data) { // primera vez: crea el perfil con el usuario elegido al registrarse
         const m = api.user.user_metadata || {};

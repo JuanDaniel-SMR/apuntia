@@ -670,7 +670,12 @@ function renderPerfil(mode = "in", note = "") {
   const t = $("perfil"), api = A();
   if (!api.configured) { t.innerHTML = `<div class="card gate"><h2>Muy pronto</h2><p>Las cuentas aún no están activadas. Tu progreso se guarda en este dispositivo.</p></div>`; return; }
   if (api.user) {
-    if (!api.profile && !api.profileReady) { t.innerHTML = `<div class="card gate"><h2>Cargando tu cuenta…</h2><p>Un segundo.</p></div>`; return; }
+    if (!api.profile && api.profileReady === false && !renderPerfil.waited) {
+      t.innerHTML = `<div class="card gate"><h2>Cargando tu cuenta…</h2><p>Un segundo.</p></div>`;
+      clearTimeout(renderPerfil.tm); renderPerfil.tm = setTimeout(() => { renderPerfil.waited = true; if (view === "perfil") renderPerfil(); }, 6000);
+      return;
+    }
+    if (!api.profile && api.profileReady === false) { t.innerHTML = `<div class="card gate"><h2>No se ha podido cargar tu cuenta</h2><p>Revisa tu conexión y vuelve a intentarlo.</p><button class="btn" type="button" onclick="location.reload()">Reintentar</button></div>`; return; }
     if (!api.profile) { usernameForm(t); return; }
     const p = api.profile, st = api.stats();
     t.innerHTML = `<div class="card me"><label class="mepic" title="Cambiar foto">${avatar(p)}<span class="cam" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" id="picIn" hidden></label><div><h2>${esc(p.name)}</h2><span>@${esc(p.username)} · ${esc(api.user.email)}</span></div></div>
