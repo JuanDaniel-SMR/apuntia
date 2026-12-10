@@ -138,6 +138,8 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
 .install.on{display:flex}.install div{flex:1}.install b{display:block;font-weight:900}.install p{margin:0;color:var(--soft);font-size:14px}
 .subj{margin-top:34px}
 #subjects{scroll-margin-top:84px}
+.lateN{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:7px;background:#e5484d;color:#fff;font-size:12px;margin-left:4px}
+.evl.late .ev{opacity:.85}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
 .sblock{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;min-height:190px;padding:18px;border-radius:24px;background:linear-gradient(150deg,var(--c),var(--cd));color:#fff;text-decoration:none;box-shadow:0 5px 0 color-mix(in srgb,var(--cd) 75%,#000);transition:transform .12s}
 .sblock:hover{transform:translateY(-2px)}.sblock:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--cd) 75%,#000)}
@@ -752,7 +754,7 @@ const allEv = () => getAg().events.concat(MEV);
 async function loadMoodle() {
   try {
     const api = A(); if (!api.configured) return; await api.ready; if (!api.sb) return;
-    const desde = new Date(Date.now() - 14 * 864e5).toISOString();
+    const desde = new Date(Date.now() - 30 * 864e5).toISOString();
     const { data, error } = await api.sb.from("moodle_eventos").select("uid,titulo,curso,fecha,url").gte("fecha", desde).order("fecha").limit(200);
     if (error || !data) return;
     MEV = data.map(e => { const d = new Date(e.fecha); return { id: "m" + e.uid, moodle: true, type: "Moodle", title: e.titulo, subject: e.curso, url: e.url, date: iso(d), time: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }; });
@@ -774,7 +776,11 @@ function evRow(ev, withDate = true) {
     <div><h3><span class="ttag">${esc(ev.type)}</span>${esc(ev.title)}</h3><p>${[ev.subject, withDate && ev.time ? ev.time : "", ev.note].filter(Boolean).map(esc).join(" · ")}</p></div>
     ${ev.moodle ? `<a class="x2" href="${esc(ev.url)}" target="_blank" rel="noopener" aria-label="Abrir en Moodle" title="Abrir en Moodle" style="text-decoration:none;display:grid;place-items:center">↗</a>` : `<button class="x2" type="button" data-evdel="${ev.id}" aria-label="Borrar">✕</button>`}</div>`;
 }
-function upcoming(n) { const t = iso(new Date()); return allEv().filter(e => e.date >= t).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))).slice(0, n); }
+const evDT = e => e.date + "T" + (e.time || "23:59");
+const nowDT = () => { const d = new Date(); return iso(d) + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+function upcoming(n) { const t = nowDT(); return allEv().filter(e => evDT(e) >= t).sort((a, b) => evDT(a).localeCompare(evDT(b))).slice(0, n); }
+function overdue(n) { const t = nowDT(), lim = iso(new Date(Date.now() - 30 * 864e5)); return allEv().filter(e => evDT(e) < t && e.date >= lim).sort((a, b) => evDT(b).localeCompare(evDT(a))).slice(0, n); }
+let agList = "next";
 function renderSoon() {
   const U = upcoming(3), el = $("soon"); if (!el) return;
   el.innerHTML = U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">Nada apuntado. Añade tus exámenes y entregas en la Agenda.</p>`;
@@ -791,16 +797,17 @@ function renderAgenda() {
     cells += `<button type="button" class="dc ${d.getMonth() !== m ? "out" : ""} ${k === today ? "today" : ""} ${k === selDay ? "sel" : ""}" data-day="${k}">${d.getDate()}<span class="ds">${ev.slice(0, 3).map(e => `<i style="background:${TYPES[e.type] || "#64757f"}"></i>`).join("")}</span></button>`;
   }
   const dayEv = (byDay[selDay] || []).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
-  const U = upcoming(12), sd = parseIso(selDay);
+  const U = agList === "late" ? overdue(30) : upcoming(12), sd = parseIso(selDay), nLate = overdue(99).length;
   t.innerHTML = `<div class="ag2">
     <div class="card cal"><div class="calh"><button class="ib" type="button" data-mv="-1" aria-label="Mes anterior">‹</button><h2>${MES[m]} ${y}</h2><button class="ib" type="button" data-mv="1" aria-label="Mes siguiente">›</button></div>
       <div class="grid7">${["L", "M", "X", "J", "V", "S", "D"].map(d => `<span class="dn">${d}</span>`).join("")}${cells}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 10px"><h2 style="font-size:18px">${sd.getDate()} de ${MES[sd.getMonth()]}</h2><button class="btn sm" type="button" data-addev="${selDay}">+ Añadir</button></div>
       <div class="evl">${dayEv.length ? dayEv.map(e => evRow(e, false)).join("") : `<p class="empty">Nada este día.</p>`}</div></div>
-    <div class="card panel"><div class="ptitle"><h2>Próximos</h2></div><p class="sub">Lo tuyo y las entregas de Moodle (se actualizan solas cada mañana)</p><div class="evl">${U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">No tienes nada apuntado todavía.</p>`}</div>
+    <div class="card panel"><div class="seg" id="agList" style="margin-bottom:10px"><button type="button" data-l="next" class="${agList === "next" ? "on" : ""}">Próximas</button><button type="button" data-l="late" class="${agList === "late" ? "on" : ""}">Atrasadas${nLate ? ` <b class="lateN">${nLate}</b>` : ""}</button></div><p class="sub">${agList === "late" ? "Fechas de entrega que ya han pasado (últimos 30 días). Comprueba en Moodle si las entregaste." : "Lo tuyo y las entregas de Moodle (se actualizan solas cada mañana)"}</p><div class="evl ${agList === "late" ? "late" : ""}">${U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">${agList === "late" ? "No hay nada atrasado. ¡Bien!" : "No tienes nada apuntado todavía."}</p>`}</div>
       <button class="btn" type="button" data-addev="${selDay}" style="width:100%;margin-top:14px">Añadir examen o entrega</button></div></div>`;
 }
 $("agenda").addEventListener("click", e => {
+  const lb = e.target.closest("#agList [data-l]"); if (lb) { agList = lb.dataset.l; renderAgenda(); return; }
   const mv = e.target.closest("[data-mv]"), dd = e.target.closest("[data-day]"), add = e.target.closest("[data-addev]"), del = e.target.closest("[data-evdel]"), hc = e.target.closest("[data-hc]"), hl = e.target.closest("[data-hload]"), hd = e.target.closest("[data-hd]"), ha = e.target.closest("[data-hadd]");
   if (mv) { calM.setMonth(calM.getMonth() + +mv.dataset.mv); renderAgenda(); }
   else if (dd) { selDay = dd.dataset.day; const d = parseIso(selDay); if (d.getMonth() !== calM.getMonth()) { calM = new Date(d.getFullYear(), d.getMonth(), 1); } renderAgenda(); }
