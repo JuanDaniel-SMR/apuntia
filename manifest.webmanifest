@@ -3,6 +3,7 @@
   "short_name": "Apuntia",
   "description": "Apuntes y tests tipo examen por asignatura. Estudia cada día, sube de nivel y aprueba.",
   "lang": "es",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
