@@ -140,9 +140,9 @@
         : tries >= 2 ? `<details class="ej-sol"><summary style="cursor:pointer;font-weight:800">Ver la solución</summary><pre>${esc(it.sol)}</pre></details>` : ""}`;
     if (all) {
       const D = load(); D[E.id] = D[E.id] || {}; const first = !D[E.id][cur]; D[E.id][cur] = Date.now(); save(D);
-      if (window.APX && first) { try { APX.answer(true, 1); APX.result(1, 1); } catch (e) {} }
+      if (window.APX) { try { APX.play(first ? "win" : "ok"); if (first) APX.confetti(false); } catch (e) {} }
       if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
-    } else if (window.APX) { try { APX.answer(false, 0); } catch (e) {} }
+    } else if (window.APX) { try { APX.play("bad"); } catch (e) {} }
   }
 
   box.addEventListener("click", e => {

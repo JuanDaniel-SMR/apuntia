@@ -138,6 +138,7 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
 .install.on{display:flex}.install div{flex:1}.install b{display:block;font-weight:900}.install p{margin:0;color:var(--soft);font-size:14px}
 .subj{margin-top:34px}
 #subjects{scroll-margin-top:84px}
+.sndc{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;cursor:pointer}.sndc b{display:block;font:800 16px Nunito,sans-serif}.sndc small{color:var(--soft);font-weight:700}.sndc input{width:46px;height:26px;accent-color:var(--mint);flex:none}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
 .sblock{position:relative;display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;min-height:190px;padding:18px;border-radius:24px;background:linear-gradient(150deg,var(--c),var(--cd));color:#fff;text-decoration:none;box-shadow:0 5px 0 color-mix(in srgb,var(--cd) 75%,#000);transition:transform .12s}
 .sblock:hover{transform:translateY(-2px)}.sblock:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--cd) 75%,#000)}
@@ -465,7 +466,7 @@ function route() {
   if (view === "amigos") renderAmigos(); else stopChat();
   if (view === "ranking") renderRanking();
   if (view === "agenda") renderAgenda();
-  if (view === "perfil") renderPerfil();
+  if (view === "perfil") { renderPerfil(); addSnd(); }
   scrollTo(0, 0);
   if (openSubj || backFromSubj) { $("subjects").scrollIntoView({ block: "start" }); }
   backFromSubj = false;
@@ -941,6 +942,13 @@ function installAsk(force) {
 
 // ---------- arranque ----------
 render(); route(); accBtn(); renderTop(); renderSoon(); loadMoodle();
+function addSnd() {
+  const t = $("perfil"); if (!t || $("sndT")) return;
+  let on = true; try { on = localStorage.getItem("apuntia.sound") !== "0"; } catch (e) {}
+  t.insertAdjacentHTML("beforeend", `<label class="card panel sndc"><span><b>Sonidos</b><small>Al acertar, fallar y terminar un test o un ejercicio</small></span><input type="checkbox" id="sndT" ${on ? "checked" : ""}></label>`);
+  $("sndT").onchange = e => { try { localStorage.setItem("apuntia.sound", e.target.checked ? "1" : "0"); } catch (err) {} toast(e.target.checked ? "Sonidos activados" : "Sonidos desactivados"); };
+}
+{ const _rp = renderPerfil; renderPerfil = function (...a) { _rp(...a); addSnd(); }; }
 async function onAuth() {
   accBtn(); render();
   if (offMsg) { offMsg(); offMsg = null; } clearInterval(pollT);

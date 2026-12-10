@@ -51,26 +51,53 @@
     })();
   }
 
+  // --- Sonidos (Web Audio, sin archivos). Se apagan en Perfil › Sonidos. ---
+  let ac = null;
+  const soundOn = () => { try { return localStorage.getItem("apuntia.sound") !== "0"; } catch (e) { return true; } };
+  function tone(f, t0, dur, type, vol, f2) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function play(name) {
+    if (!soundOn()) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime + 0.01;
+      if (name === "ok") { tone(880, t, 0.11, "triangle", 0.2); tone(1318.5, t + 0.08, 0.18, "triangle", 0.2); }
+      else if (name === "bad") { tone(220, t, 0.22, "square", 0.07, 140); tone(165, t + 0.09, 0.24, "square", 0.06, 110); }
+      else if (name === "streak") [659.3, 784, 987.8, 1318.5].forEach((f, i) => tone(f, t + i * 0.07, 0.16, "triangle", 0.18));
+      else if (name === "win") { [523.3, 659.3, 784].forEach((f, i) => tone(f, t + i * 0.09, 0.2, "triangle", 0.18)); [523.3, 659.3, 784, 1046.5].forEach(f => tone(f, t + 0.3, 0.55, "sine", 0.09)); }
+      else if (name === "meh") [523.3, 466.2, 392].forEach((f, i) => tone(f, t + i * 0.12, 0.2, "triangle", 0.14));
+      else if (name === "tap") tone(1200, t, 0.04, "sine", 0.05);
+    } catch (e) {}
+  }
+
   window.APX = {
     answer(ok, streak) {
       const card = document.getElementById("qCard");
       if (ok) {
         float(document.querySelector(".opt.ok"), "+10 XP"); anim(card, "apx-pop");
+        play([3, 5, 10, 15].includes(streak) ? "streak" : "ok");
         if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
         if ([3, 5, 10, 15].includes(streak)) toast(flame + (streak === 15 ? "¡Pleno de aciertos!" : `¡Racha de ${streak} seguidas!`));
       } else {
-        anim(card, "apx-shake");
+        anim(card, "apx-shake"); play("bad");
         if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {}
       }
     },
     result(score, total) {
       const pct = score / total, xp = score * 10 + 20;
+      setTimeout(() => play(pct >= .5 ? "win" : "meh"), 200);
       setTimeout(() => {
         const h = document.querySelector("#resBox .res h2");
         if (h && !h.parentNode.querySelector(".apx-earn")) h.insertAdjacentHTML("afterend", `<span class="apx-earn">${bolt}+${xp} XP</span>`);
         if (pct >= .5) confetti(pct === 1);
       }, 250);
     },
-    toast
+    toast, play, confetti
   };
 })();
