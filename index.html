@@ -59,7 +59,7 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
 .nav a:hover{background:var(--ice);color:var(--ink)}
 .nav a.on{background:var(--mint-t);color:var(--mint-d);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
 .nav svg{flex:none}
-.dot{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;border-radius:11px;background:var(--fire);color:#fff;font:900 12px/22px Nunito;text-align:center;padding:0 6px}
+.dot{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-width:22px;height:22px;border-radius:11px;background:var(--fire);color:#fff;font:900 12px/22px Nunito,sans-serif;text-align:center;padding:0 6px}
 .dot:empty{display:none}
 .main{padding:22px 0 60px}
 .rail{padding:22px 0 60px;display:flex;flex-direction:column;gap:16px}
@@ -90,6 +90,17 @@ h1,h2,h3{margin:0;font-weight:900;line-height:1.1;letter-spacing:-.015em;text-wr
 </style>
 </head>
 <body class="v-aprender">
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;align-content:center;gap:18px;background:linear-gradient(160deg,#25cc92,#14a271);color:#fff;transition:opacity .35s,visibility .35s}
+#splash.out{opacity:0;visibility:hidden}
+#splash img{width:104px;height:104px;border-radius:28px;box-shadow:0 10px 0 #0e7f57,0 18px 30px #0003;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#splash b{font:900 34px Nunito,sans-serif;letter-spacing:-.02em}
+#splash i{width:34px;height:34px;border-radius:50%;border:4px solid #ffffff55;border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div id="splash" aria-hidden="true"><img src="icons/icon-512.png" alt=""><b>apuntia</b><i></i></div>
+<script>try{if(sessionStorage.getItem("apuntia.splash"))document.getElementById("splash").remove();else sessionStorage.setItem("apuntia.splash","1")}catch(e){}</script>
 
 <header class="mtop">
   <a class="logo" href="#aprender"><img src="icons/icon-192.png" alt=""><span>apuntia</span></a>
@@ -178,6 +189,51 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
 </section>
 
 <style>
+.cal{padding:16px}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calh h2{flex:1;font-size:21px;text-transform:capitalize}
+.ib{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);font:900 20px Nunito,sans-serif;cursor:pointer}
+.ib:active{transform:translateY(2px);border-bottom-width:2px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid7 .dn{text-align:center;font-size:12px;font-weight:900;color:var(--soft);padding:4px 0}
+.dc{aspect-ratio:1;min-height:42px;border-radius:12px;border:2px solid transparent;background:var(--ice);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.dc.out{background:transparent;color:var(--soft);opacity:.5}
+.dc.today{border-color:var(--mint)}
+.dc.sel{background:var(--mint);color:#fff}
+.dc .ds{display:flex;gap:2px;height:7px}.dc .ds i{width:7px;height:7px;border-radius:50%}
+.evl{display:grid;gap:8px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-left:6px solid var(--c);border-radius:16px;background:var(--card)}
+.ev .when{text-align:center;min-width:46px}.ev .when b{display:block;font:900 22px/1 Nunito,sans-serif}.ev .when small{font-weight:800;color:var(--soft);font-size:12px;text-transform:uppercase}
+.ev h3{font-size:16px}.ev p{margin:2px 0 0;color:var(--soft);font-size:13px;font-weight:700}
+.ev .x2{border:0;background:transparent;color:var(--soft);font:900 18px Nunito,sans-serif;cursor:pointer;width:36px;height:36px;border-radius:10px}.ev .x2:hover{background:var(--ice)}
+.ttag{display:inline-block;font-size:11px;font-weight:900;padding:2px 7px;border-radius:7px;color:#fff;background:var(--c);margin-right:6px;vertical-align:1px}
+.ag2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.hor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.hday h3{font-size:15px;text-align:center;margin-bottom:8px;color:var(--soft)}
+.hday.now h3{color:var(--mint-d)}
+.cls{padding:10px 12px;border-radius:14px;margin-bottom:8px;color:#fff;background:var(--c);box-shadow:inset 0 -4px 0 #0002;cursor:pointer;border:0;width:100%;text-align:left;font:inherit;display:block}
+.cls b{display:block;font:900 14px/1.2 Nunito,sans-serif}.cls small{display:block;font-weight:800;font-size:12px;opacity:.9}
+.cls.rec{background:var(--ice);color:var(--soft);box-shadow:none;text-align:center;padding:6px}
+.cls.live{outline:3px solid var(--ink);outline-offset:2px}
+.hdays{display:none}
+.hempty{text-align:center;padding:30px 20px;color:var(--soft)}
+.fm select,.fm textarea{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--ice);color:var(--ink);font:700 16px Nunito,sans-serif;padding:10px 14px}
+.fm textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbox.fm{text-align:left;max-width:440px}
+.mbox.fm h2{margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer}
+.chips button.on{border-color:var(--c);background:var(--c);color:#fff}
+.swatch{display:flex;gap:6px;flex-wrap:wrap}.swatch button{width:34px;height:34px;border-radius:10px;border:3px solid transparent;cursor:pointer}.swatch button.on{border-color:var(--ink)}
+@media(max-width:900px){.ag2{grid-template-columns:1fr}.hor{grid-template-columns:1fr}.hday{display:none}.hday.show{display:block}.hdays{display:flex;gap:6px;margin-bottom:12px}.hdays button{flex:1;min-height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:900 14px Nunito,sans-serif;color:var(--soft);cursor:pointer}.hdays button.on{background:var(--mint);border-color:var(--mint);color:#fff}.hday h3{display:none}}
+</style>
+<section class="view" id="v-agenda">
+  <div class="vh"><div><h1>Agenda</h1><p>Tus exámenes, entregas y el horario de clase.</p></div><div class="seg" id="agSeg"><button type="button" data-k="cal" class="on">Calendario</button><button type="button" data-k="hor">Horario</button></div></div>
+  <div id="agenda"></div>
+</section>
+
+<style>
 .vh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .vh h1{font-size:clamp(28px,4vw,36px)}.vh p{margin:4px 0 0;color:var(--soft)}
 .gate{text-align:center;padding:34px 22px;display:grid;justify-items:center;gap:10px}
@@ -190,7 +246,7 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
 .urow .who{flex:1}.urow b{display:block;font-weight:900}.urow small{color:var(--soft);font-weight:700}
 .urow .btns{display:flex;gap:6px}
 .urow.click{cursor:pointer;border-radius:14px;padding:10px}.urow.click:hover,.urow.click.on{background:var(--ice)}
-.badge{min-width:22px;height:22px;border-radius:11px;background:var(--fire);color:#fff;font:900 12px/22px Nunito;text-align:center;padding:0 6px}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--fire);color:#fff;font:900 12px/22px Nunito,sans-serif;text-align:center;padding:0 6px}
 .ftitle{font-size:15px;font-weight:900;color:var(--soft);margin:16px 0 4px}
 .ftitle:first-child{margin-top:0}
 .empty{color:var(--soft);font-size:15px;padding:10px 4px}
@@ -198,7 +254,7 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
 .chd{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:2px solid var(--line)}
 .chd .av{width:40px;height:40px;font-size:17px}
 .chd b{display:block;font-weight:900}.chd small{color:var(--soft);font-weight:700}
-.chback{display:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito;cursor:pointer}
+.chback{display:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito,sans-serif;cursor:pointer}
 .msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
 .bub{max-width:78%;padding:9px 13px;border-radius:18px;font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
 .bub.me{align-self:flex-end;background:var(--mint);color:#fff;border-bottom-right-radius:6px}
@@ -216,21 +272,21 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
 
 <style>
 .seg{display:inline-grid;grid-auto-flow:column;gap:4px;background:var(--ice);border-radius:14px;padding:4px}
-.seg button{min-height:40px;padding:0 16px;border:0;border-radius:11px;background:transparent;font:800 15px Nunito;color:var(--soft);cursor:pointer}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:11px;background:transparent;font:800 15px Nunito,sans-serif;color:var(--soft);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line)}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin:6px 0 18px}
 .pod{display:grid;justify-items:center;gap:6px;text-align:center}
 .pod .av{width:58px;height:58px;font-size:24px;border-radius:18px;box-shadow:inset 0 -5px 0 #0002}
 .pod b{font-weight:900;font-size:15px;overflow-wrap:anywhere}
-.pod .blk{width:100%;border-radius:16px 16px 8px 8px;display:grid;place-items:center;color:#fff;font:900 28px Nunito;box-shadow:inset 0 -6px 0 #0002}
+.pod .blk{width:100%;border-radius:16px 16px 8px 8px;display:grid;place-items:center;color:#fff;font:900 28px Nunito,sans-serif;box-shadow:inset 0 -6px 0 #0002}
 .pod.p1 .blk{height:120px;background:var(--sun)}.pod.p2 .blk{height:88px;background:#a9b7c0}.pod.p3 .blk{height:66px;background:#e3995b}
 .pod small{color:var(--soft);font-weight:800}
 .rk{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:2px solid var(--line)}
 .rk:first-child{border-top:0}
-.rk .pos{width:28px;font:900 18px Nunito;color:var(--soft);text-align:center}
+.rk .pos{width:28px;font:900 18px Nunito,sans-serif;color:var(--soft);text-align:center}
 .rk .av{width:40px;height:40px;font-size:17px}
 .rk .who{flex:1}.rk b{display:block;font-weight:900}.rk small{color:var(--soft);font-weight:700}
-.rk .val{font:900 20px Nunito}
+.rk .val{font:900 20px Nunito,sans-serif}
 .rk.me{background:var(--mint-t);border-radius:14px}
 </style>
 <section class="view" id="v-ranking">
@@ -246,7 +302,7 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
 .auth h2{font-size:26px;margin-bottom:4px}.auth>p{color:var(--soft);margin:0 0 16px}
 .auth .seg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px}
 .auth .btn{width:100%}
-.link{background:none;border:0;color:var(--sky);font:800 14px Nunito;cursor:pointer;padding:10px 0 0;display:block;margin:0 auto}
+.link{background:none;border:0;color:var(--sky);font:800 14px Nunito,sans-serif;cursor:pointer;padding:10px 0 0;display:block;margin:0 auto}
 .info{background:var(--ice);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--soft);margin:14px 0}
 </style>
 <section class="view" id="v-perfil">
@@ -279,6 +335,7 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
     <span class="chip xp" title="Puntos de experiencia"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 1 2 13h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg><span class="kXp">0</span></span>
     <a class="acc out" id="accBtn" href="#perfil"><span class="av" id="accAv"></span><b id="accTxt">Entrar</b></a>
   </div>
+  <div class="card panel"><div class="ptitle"><h2>Próximamente</h2><a href="#agenda">Agenda</a></div><p class="sub">Exámenes y entregas que vienen</p><div class="evl" id="soon"></div></div>
   <div class="card panel"><div class="ptitle"><h2>Top amigos</h2><a href="#ranking">Ver todo</a></div><p class="sub">Por tests hechos</p><div class="mini" id="topMini"></div></div>
   <div class="card panel"><h2>Tu semana</h2><p class="sub" id="weekTxt">Tests hechos cada día</p><div class="week" id="week"></div></div>
   <div class="card panel"><div class="ptitle"><h2>Logros</h2><span id="achC" style="color:var(--soft)"></span></div><p class="sub">Pulsa una medalla para ver cómo se consigue.</p><div class="ach" id="ach"></div></div>
@@ -294,8 +351,8 @@ a.tema:hover{transform:translateY(-3px);border-color:var(--c)}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
 .mbox h2{font-size:24px;margin:10px 0 4px}.mbox p{color:var(--soft);margin:0 0 16px}
 .mbox .btn{width:100%}
-.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1d2b33;color:#fff;font:800 15px Nunito;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px #0003;animation:pop .2s;max-width:calc(100vw - 32px)}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:12px;border:0;background:var(--ice);color:var(--ink);font:900 20px Nunito,sans-serif;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#1d2b33;color:#fff;font:800 15px Nunito,sans-serif;padding:12px 18px;border-radius:14px;box-shadow:0 8px 24px #0003;animation:pop .2s;max-width:calc(100vw - 32px)}
 @media(min-width:901px){.toast{bottom:28px}}
 </style>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="card mbox" id="mbox"></div></div>
@@ -316,6 +373,7 @@ const ASIG = [
 const GOAL = 1, XP_LVL = 300;
 const NAV = [
   ["aprender", "Aprender", '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'],
+  ["agenda", "Agenda", '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/>'],
   ["amigos", "Amigos", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/>'],
   ["ranking", "Ranking", '<path d="M8 21V11H3v10h18V7h-5v14"/><path d="M8 21h8V3H8v8"/>'],
   ["perfil", "Perfil", '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.3 4-6.5 8-6.5s7.2 2.2 8 6.5"/>']
@@ -333,7 +391,7 @@ const avatar = p => `<span class="av" style="background:${colorOf(p.username || 
 const A = () => window.APUNTIA || { configured: false };
 const toast = t => { $$(".toast", e => e.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
 const modal = $("modal"), box = $("mbox");
-const close = () => modal.classList.remove("on");
+const close = () => { modal.classList.remove("on"); box.className = "card mbox"; };
 modal.addEventListener("click", e => { if (e.target === modal || e.target.closest(".x,[data-close]")) close(); });
 addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 const pop = html => { box.innerHTML = `<button class="x" aria-label="Cerrar">×</button>` + html; modal.classList.add("on"); };
@@ -349,6 +407,7 @@ function route() {
   document.body.className = "v-" + view;
   if (view === "amigos") renderAmigos(); else stopChat();
   if (view === "ranking") renderRanking();
+  if (view === "agenda") renderAgenda();
   if (view === "perfil") renderPerfil();
   scrollTo(0, 0);
 }
@@ -539,13 +598,17 @@ function renderPerfil(mode = "in", note = "") {
     const p = api.profile, st = api.stats();
     t.innerHTML = `<div class="card me"><span class="av" style="background:${colorOf(p.username)}">${esc(p.name.charAt(0).toUpperCase())}</span><div><h2>${esc(p.name)}</h2><span>@${esc(p.username)} · ${esc(api.user.email)}</span></div></div>
       <div class="stats"><div class="card stat"><div><b>${st.tests}</b><span>tests</span></div></div><div class="card stat"><div><b>${st.xp}</b><span>XP</span></div></div><div class="card stat"><div><b>${st.streak}</b><span>días de racha</span></div></div><div class="card stat"><div><b>${FR.friends.length}</b><span>amigos</span></div></div></div>
-      <div class="info">Tu progreso se guarda en tu cuenta. Entra con el mismo email en el móvil o en el ordenador y lo tendrás igual.</div>
+      <div class="info">Tu progreso, tu agenda y tu horario se guardan en tu cuenta. Entra con la misma cuenta en el móvil o en el ordenador y lo tendrás igual.</div>
+      <div class="card panel" id="pushCard" style="margin-bottom:14px"></div>
       <button class="btn ghost" type="button" id="out">Cerrar sesión</button>`;
+    pushCard();
     $("out").onclick = async () => { await api.signOut(); FR = { friends: [], incoming: [], outgoing: [] }; dots(); renderPerfil(); };
     return;
   }
   const up = mode === "up";
   t.innerHTML = `<div class="card auth"><h2>${up ? "Crea tu cuenta" : "Entra en Apuntia"}</h2><p>${up ? "Gratis. Guarda tu progreso en la nube y añade amigos." : "Recupera tu racha y tus amigos en cualquier dispositivo."}</p>
+    <button class="btn ghost" type="button" id="gBtn" style="width:100%;text-transform:none;letter-spacing:0;font-size:16px;margin-bottom:14px"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+    <p style="text-align:center;color:var(--soft);font-weight:800;font-size:13px;margin:0 0 14px">o con tu email</p>
     <div class="seg"><button type="button" data-m="in" class="${up ? "" : "on"}">Entrar</button><button type="button" data-m="up" class="${up ? "on" : ""}">Registrarme</button></div>
     <form id="af" novalidate>
       ${up ? `<div class="f"><label for="aN">Nombre</label><input id="aN" autocomplete="nickname" maxlength="30"></div><div class="f"><label for="aU">Usuario</label><input id="aU" maxlength="20" autocapitalize="none" placeholder="ej. juan_smr"><small>Así te encontrarán tus amigos: de 3 a 20 minúsculas, números o _</small></div>` : ""}
@@ -555,6 +618,7 @@ function renderPerfil(mode = "in", note = "") {
       <button class="btn" type="submit">${up ? "Crear cuenta" : "Entrar"}</button>
     </form>${up ? "" : `<button class="link" type="button" id="aReset">He olvidado la contraseña</button>`}</div>`;
   t.querySelector(".seg").onclick = e => { const b = e.target.closest("[data-m]"); if (b) renderPerfil(b.dataset.m); };
+  $("gBtn").onclick = async () => { try { await api.google(); } catch (err) { msg(/provider is not enabled|Unsupported provider/i.test(err.message) ? "Entrar con Google aún no está activado. Usa tu email de momento." : "No se ha podido: " + err.message); } };
   const msg = (x, ok) => { const m = $("aMsg"); m.textContent = x; m.className = "msg " + (ok ? "ok" : "err"); };
   $("af").onsubmit = async e => {
     e.preventDefault();
@@ -586,8 +650,172 @@ function accBtn() {
   $("accTxt").textContent = u ? A().name() : "Entrar";
 }
 
+// ---------- AGENDA: calendario ----------
+const TYPES = { Examen: "#e5484d", Entrega: "#ff8a3d", Recordatorio: "#2e8bff" };
+const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const parseIso = s => { const [y, m, d] = s.split("-"); return new Date(+y, m - 1, +d); };
+const getAg = () => { const a = load("apuntia.agenda"); a.events = a.events || []; return a; };
+const saveAg = a => { try { localStorage.setItem("apuntia.agenda", JSON.stringify(a)); } catch (e) {} renderSoon(); };
+let agTab = "cal", calM = new Date(), selDay = iso(new Date());
+calM.setDate(1);
+$("agSeg").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; agTab = b.dataset.k; $$("#agSeg button", x => x.classList.toggle("on", x === b)); renderAgenda(); });
+function evRow(ev, withDate = true) {
+  const d = parseIso(ev.date), c = TYPES[ev.type] || "#64757f";
+  return `<div class="ev" style="--c:${c}">${withDate ? `<div class="when"><b>${d.getDate()}</b><small>${MES[d.getMonth()].slice(0, 3)}</small></div>` : `<div class="when"><b style="font-size:16px">${esc(ev.time || "—")}</b></div>`}
+    <div><h3><span class="ttag">${esc(ev.type)}</span>${esc(ev.title)}</h3><p>${[ev.subject, withDate && ev.time ? ev.time : "", ev.note].filter(Boolean).map(esc).join(" · ")}</p></div>
+    <button class="x2" type="button" data-evdel="${ev.id}" aria-label="Borrar">✕</button></div>`;
+}
+function upcoming(n) { const t = iso(new Date()); return getAg().events.filter(e => e.date >= t).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""))).slice(0, n); }
+function renderSoon() {
+  const U = upcoming(3), el = $("soon"); if (!el) return;
+  el.innerHTML = U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">Nada apuntado. Añade tus exámenes y entregas en la Agenda.</p>`;
+}
+function renderAgenda() {
+  const t = $("agenda");
+  if (agTab === "hor") return renderHorario(t);
+  const A = getAg(), y = calM.getFullYear(), m = calM.getMonth(), today = iso(new Date());
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  const byDay = {}; A.events.forEach(e => (byDay[e.date] = byDay[e.date] || []).push(e));
+  let cells = ""; for (let i = 0; i < 42; i++) {
+    const d = new Date(y, m, i - first + 1), k = iso(d), ev = byDay[k] || [];
+    if (i >= 35 && d.getMonth() !== m) break;
+    cells += `<button type="button" class="dc ${d.getMonth() !== m ? "out" : ""} ${k === today ? "today" : ""} ${k === selDay ? "sel" : ""}" data-day="${k}">${d.getDate()}<span class="ds">${ev.slice(0, 3).map(e => `<i style="background:${TYPES[e.type] || "#64757f"}"></i>`).join("")}</span></button>`;
+  }
+  const dayEv = (byDay[selDay] || []).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  const U = upcoming(12), sd = parseIso(selDay);
+  t.innerHTML = `<div class="ag2">
+    <div class="card cal"><div class="calh"><button class="ib" type="button" data-mv="-1" aria-label="Mes anterior">‹</button><h2>${MES[m]} ${y}</h2><button class="ib" type="button" data-mv="1" aria-label="Mes siguiente">›</button></div>
+      <div class="grid7">${["L", "M", "X", "J", "V", "S", "D"].map(d => `<span class="dn">${d}</span>`).join("")}${cells}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 10px"><h2 style="font-size:18px">${sd.getDate()} de ${MES[sd.getMonth()]}</h2><button class="btn sm" type="button" data-addev="${selDay}">+ Añadir</button></div>
+      <div class="evl">${dayEv.length ? dayEv.map(e => evRow(e, false)).join("") : `<p class="empty">Nada este día.</p>`}</div></div>
+    <div class="card panel"><div class="ptitle"><h2>Próximos</h2></div><p class="sub">Lo que tienes por delante</p><div class="evl">${U.length ? U.map(e => evRow(e)).join("") : `<p class="empty" style="padding:0">No tienes nada apuntado todavía.</p>`}</div>
+      <button class="btn" type="button" data-addev="${selDay}" style="width:100%;margin-top:14px">Añadir examen o entrega</button></div></div>`;
+}
+$("agenda").addEventListener("click", e => {
+  const mv = e.target.closest("[data-mv]"), dd = e.target.closest("[data-day]"), add = e.target.closest("[data-addev]"), del = e.target.closest("[data-evdel]"), hc = e.target.closest("[data-hc]"), hd = e.target.closest("[data-hd]"), ha = e.target.closest("[data-hadd]");
+  if (mv) { calM.setMonth(calM.getMonth() + +mv.dataset.mv); renderAgenda(); }
+  else if (dd) { selDay = dd.dataset.day; const d = parseIso(selDay); if (d.getMonth() !== calM.getMonth()) { calM = new Date(d.getFullYear(), d.getMonth(), 1); } renderAgenda(); }
+  else if (add) eventForm(add.dataset.addev);
+  else if (del) { if (del.dataset.sure) { const A = getAg(); A.events = A.events.filter(x => x.id !== del.dataset.evdel); saveAg(A); renderAgenda(); toast("Borrado"); } else { del.dataset.sure = 1; del.textContent = "¿?"; del.title = "Pulsa otra vez para borrar"; } }
+  else if (hd) { horDay = +hd.dataset.hd; renderAgenda(); }
+  else if (hc) classForm(+hc.dataset.hc);
+  else if (ha) classForm(-1, +ha.dataset.hadd);
+});
+$("soon").addEventListener("click", e => { const del = e.target.closest("[data-evdel]"); if (del) { location.hash = "agenda"; } });
+function subjOptions(cur) {
+  const names = [...new Set([...getHor().slots.map(s => s.subject), ...ASIG.map(a => a.short), "Otra"])].filter(Boolean);
+  return names.map(n => `<option ${n === cur ? "selected" : ""}>${esc(n)}</option>`).join("");
+}
+function eventForm(date) {
+  box.className = "card mbox fm";
+  pop(`<h2 id="mT">Añadir a la agenda</h2><form id="evf" novalidate>
+    <div class="f"><label>Tipo</label><div class="chips" id="evT">${Object.entries(TYPES).map(([k, c], i) => `<button type="button" data-t="${k}" style="--c:${c}" class="${i === 0 ? "on" : ""}">${k}</button>`).join("")}</div></div>
+    <div class="f"><label for="evN">Qué es</label><input id="evN" maxlength="80" placeholder="Ej. Examen de DNS"></div>
+    <div class="f"><label for="evS">Asignatura</label><select id="evS">${subjOptions()}</select></div>
+    <div class="row2"><div class="f"><label for="evD">Día</label><input id="evD" type="date" value="${date}"></div><div class="f"><label for="evH">Hora (opcional)</label><input id="evH" type="time"></div></div>
+    <div class="f"><label for="evO">Nota (opcional)</label><textarea id="evO" maxlength="200" placeholder="Temas que entran, aula…"></textarea></div>
+    <div class="msg" id="evM"></div><button class="btn" type="submit">Guardar</button></form>`);
+  $("evT").onclick = e => { const b = e.target.closest("[data-t]"); if (b) $$("#evT button", x => x.classList.toggle("on", x === b)); };
+  $("evf").onsubmit = e => {
+    e.preventDefault(); const title = $("evN").value.trim(), date = $("evD").value;
+    if (!title) { $("evM").className = "msg err"; $("evM").textContent = "Escribe qué es."; return; }
+    if (!date) { $("evM").className = "msg err"; $("evM").textContent = "Elige el día."; return; }
+    const A = getAg(); A.events.push({ id: Date.now().toString(36), type: document.querySelector("#evT .on").dataset.t, title, subject: $("evS").value, date, time: $("evH").value, note: $("evO").value.trim() });
+    saveAg(A); selDay = date; const d = parseIso(date); calM = new Date(d.getFullYear(), d.getMonth(), 1);
+    close(); box.className = "card mbox"; if (view === "agenda") renderAgenda(); toast("Guardado en la agenda");
+  };
+}
+
+// ---------- AGENDA: horario ----------
+const HCOL = ["#2e8bff", "#ef4579", "#ff8a3d", "#8a63d2", "#1fbf86", "#e0a21c", "#00a3b4", "#64757f"];
+const DEFAULT_HOR = window.APUNTIA_HORARIO || [];
+const getHor = () => { const h = load("apuntia.horario"); if (!h.slots) h.slots = DEFAULT_HOR.map(x => Object.assign({}, x)); return h; };
+const saveHor = h => { try { localStorage.setItem("apuntia.horario", JSON.stringify(h)); } catch (e) {} };
+let horDay = Math.min(4, Math.max(0, (new Date().getDay() + 6) % 7));
+function renderHorario(t) {
+  const H = getHor(), now = new Date(), wd = (now.getDay() + 6) % 7, hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  if (!H.slots.length) { t.innerHTML = `<div class="card hempty"><h2 style="color:var(--ink);margin-bottom:6px">Aún no hay horario</h2><p>Añade tus clases una a una y se verán aquí cada día.</p><button class="btn" type="button" data-hadd="${horDay}">Añadir una clase</button></div>`; return; }
+  t.innerHTML = `<div class="hdays">${DIAS.map((d, i) => `<button type="button" data-hd="${i}" class="${i === horDay ? "on" : ""}">${d.slice(0, 3)}</button>`).join("")}</div>
+    <div class="hor">${DIAS.map((d, i) => {
+      const S = H.slots.map((s, k) => Object.assign({ k }, s)).filter(s => s.d === i).sort((a, b) => a.start.localeCompare(b.start));
+      return `<div class="hday ${i === horDay ? "show" : ""} ${i === wd ? "now" : ""}"><h3>${d}</h3>${S.map(s => s.rec ? `<div class="cls rec"><small>${esc(s.start)}–${esc(s.end)} · ${esc(s.subject)}</small></div>` : `<button type="button" class="cls ${i === wd && hm >= s.start && hm < s.end ? "live" : ""}" style="--c:${s.color || colorOf(s.subject)}" data-hc="${s.k}"><b>${esc(s.subject)}</b><small>${esc(s.start)}–${esc(s.end)}${s.room ? " · " + esc(s.room) : ""}</small></button>`).join("")}<button class="btn sm ghost" type="button" data-hadd="${i}" style="width:100%">+ Clase</button></div>`;
+    }).join("")}</div>
+    <p class="empty" style="text-align:center">Pulsa una clase para cambiarla. El borde marca la clase que tienes ahora.</p>`;
+}
+function classForm(k, day) {
+  const H = getHor(), s = k >= 0 ? H.slots[k] : { d: day, start: "08:15", end: "09:15", subject: "", room: "", color: HCOL[0] };
+  box.className = "card mbox fm";
+  pop(`<h2 id="mT">${k >= 0 ? "Cambiar clase" : "Añadir clase"}</h2><form id="hf" novalidate>
+    <div class="f"><label for="hS">Asignatura</label><input id="hS" maxlength="40" value="${esc(s.subject)}" placeholder="Ej. Servicios en Red"></div>
+    <div class="row2"><div class="f"><label for="hD">Día</label><select id="hD">${DIAS.map((d, i) => `<option value="${i}" ${i === s.d ? "selected" : ""}>${d}</option>`).join("")}</select></div><div class="f"><label for="hR">Aula (opcional)</label><input id="hR" maxlength="20" value="${esc(s.room || "")}"></div></div>
+    <div class="row2"><div class="f"><label for="hI">Empieza</label><input id="hI" type="time" value="${esc(s.start)}"></div><div class="f"><label for="hE">Acaba</label><input id="hE" type="time" value="${esc(s.end)}"></div></div>
+    <div class="f"><label>Color</label><div class="swatch" id="hC">${HCOL.map(c => `<button type="button" data-c="${c}" style="background:${c}" class="${c === s.color ? "on" : ""}" aria-label="Color"></button>`).join("")}</div></div>
+    <div class="msg" id="hM"></div><button class="btn" type="submit">Guardar</button>${k >= 0 ? `<button class="link" type="button" id="hDel" style="color:var(--bad)">Borrar esta clase</button>` : ""}</form>`);
+  $("hC").onclick = e => { const b = e.target.closest("[data-c]"); if (b) $$("#hC button", x => x.classList.toggle("on", x === b)); };
+  $("hf").onsubmit = e => {
+    e.preventDefault(); const subj = $("hS").value.trim(), st = $("hI").value, en = $("hE").value;
+    if (!subj || !st || !en || en <= st) { $("hM").className = "msg err"; $("hM").textContent = !subj ? "Escribe la asignatura." : "Revisa las horas."; return; }
+    const on = document.querySelector("#hC .on"), row = { d: +$("hD").value, start: st, end: en, subject: subj, room: $("hR").value.trim(), color: on ? on.dataset.c : colorOf(subj) };
+    if (k >= 0) H.slots[k] = row; else H.slots.push(row);
+    saveHor(H); horDay = row.d; close(); box.className = "card mbox"; renderAgenda();
+  };
+  const d = $("hDel"); if (d) d.onclick = () => { H.slots.splice(k, 1); saveHor(H); close(); box.className = "card mbox"; renderAgenda(); };
+}
+
+// ---------- AVISOS (push) ----------
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+async function pushCard() {
+  const el = $("pushCard"); if (!el) return;
+  const api = A(); let st = "unsupported"; try { st = await api.pushState(); } catch (e) {}
+  if (isIOS && !isStandalone()) { el.innerHTML = `<b>Avisos diarios</b><p>En iPhone, primero instala la app (Compartir → Añadir a pantalla de inicio) y actívalos desde ahí.</p>`; return; }
+  const txt = { on: "Activados: te avisamos por la tarde si no has estudiado y de tus exámenes del día siguiente.", off: "Te avisamos por la tarde si no has estudiado y de los exámenes o entregas del día siguiente.", denied: "Las notificaciones están bloqueadas para Apuntia. Actívalas en los ajustes del navegador o del móvil.", unsupported: "Este navegador no permite avisos." }[st];
+  el.innerHTML = `<b>Avisos diarios</b><p>${txt}</p>${st === "on" ? `<button class="btn sm ghost" type="button" id="pOff">Desactivar</button>` : st === "off" ? `<button class="btn sm" type="button" id="pOn">Activar avisos</button>` : ""}`;
+  const on = $("pOn"), off = $("pOff");
+  if (on) on.onclick = async () => { on.disabled = true; try { await api.enablePush(); toast("¡Avisos activados!"); } catch (e) { toast(/denied/.test(e.message) ? "Has bloqueado las notificaciones." : /relation|push_subs/.test(e.message) ? "Los avisos aún no están activados en el servidor." : "No se han podido activar: " + e.message); } pushCard(); };
+  if (off) off.onclick = async () => { await api.disablePush().catch(() => {}); toast("Avisos desactivados"); pushCard(); };
+}
+
+// ---------- TUTORIAL + INSTALAR ----------
+const TOUR = [
+  ["¡Bienvenido a Apuntia!", "Tu app para estudiar 2º de SMR: apuntes, prácticas, vídeos y tests de cada tema.", '<img src="icons/icon-512.png" alt="" style="width:120px;height:120px;border-radius:32px;box-shadow:0 8px 0 #149a6a">'],
+  ["Teoría y Práctica", "Entra en un tema y elige: la teoría resumida con lo importante marcado ★, o las prácticas de Moodle con sus vídeos paso a paso.", '<div style="display:flex;gap:12px"><span class="tic" style="--c:#2e8bff;width:84px;height:84px;font-size:15px">Teoría</span><span class="tic" style="--c:#ffc23d;width:84px;height:84px;font-size:15px;color:#7a5200">Práctica</span></div>'],
+  ["Racha, XP y niveles", "Cada test suma puntos. Haz al menos uno al día para mantener tu racha y desbloquear logros.", '<svg width="110" height="110" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 0-6 1-9Z" fill="#ff8a3d"/><path d="M10 12c2 1.5 3 3 3 4.5a3 3 0 0 1-6 0c0-1.5 1-3 3-4.5Z" fill="#ffd27a"/></svg>'],
+  ["Agenda y horario", "Apunta tus exámenes y entregas y consulta tu horario de clase. Te avisaremos el día antes.", '<svg width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="#8a63d2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></svg>'],
+  ["Estudia con tus amigos", "Crea tu cuenta, añade a tus compañeros, escribidos y mirad en el ranking quién estudia más.", '<svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#2e8bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg>']
+];
+function tour(i = 0) {
+  const [t, d, pic] = TOUR[i], last = i === TOUR.length - 1;
+  box.className = "card mbox";
+  pop(`<div style="min-height:130px;display:grid;place-items:center;margin-top:8px">${pic}</div><h2 id="mT">${t}</h2><p>${d}</p>
+    <div style="display:flex;justify-content:center;gap:6px;margin:0 0 16px">${TOUR.map((_, k) => `<i style="width:${k === i ? 22 : 8}px;height:8px;border-radius:6px;background:${k === i ? "var(--mint)" : "var(--line)"};transition:width .2s"></i>`).join("")}</div>
+    <button class="btn" type="button" id="tNext">${last ? "¡Empezar!" : "Siguiente"}</button>${last ? "" : `<button class="link" type="button" id="tSkip" style="color:var(--soft)">Saltar</button>`}`);
+  box.querySelector(".x").remove();
+  const end = () => { try { localStorage.setItem("apuntia.tour", "1"); } catch (e) {} close(); setTimeout(installAsk, 400); };
+  $("tNext").onclick = () => last ? end() : tour(i + 1);
+  const sk = $("tSkip"); if (sk) sk.onclick = end;
+}
+let deferredInstall = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; $("install").classList.add("on"); const b = $("instBtn"); b.hidden = false; b.onclick = doInstall; });
+async function doInstall() { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $("install").classList.remove("on"); close(); }
+function installAsk(force) {
+  if (isStandalone()) return;
+  let last = 0; try { last = +localStorage.getItem("apuntia.instAsk") || 0; } catch (e) {}
+  if (!force && Date.now() - last < 3 * 864e5) return;
+  try { localStorage.setItem("apuntia.instAsk", Date.now()); } catch (e) {}
+  const share = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  box.className = "card mbox";
+  pop(`<img src="icons/icon-512.png" alt="" style="width:88px;height:88px;border-radius:24px;box-shadow:0 6px 0 #149a6a;margin-top:6px"><h2 id="mT">Instala Apuntia</h2>
+    ${isIOS ? `<p style="text-align:left">1. Pulsa ${share} <b>Compartir</b> abajo en Safari.<br>2. Elige <b>Añadir a pantalla de inicio</b>.<br>3. Ábrela desde el icono: irá a pantalla completa, como una app.</p><button class="btn" data-close>Entendido</button>`
+    : deferredInstall ? `<p>Tenla en tu pantalla de inicio, a pantalla completa y también sin Internet.</p><button class="btn" type="button" id="iNow">Instalar</button><button class="link" type="button" data-close style="color:var(--soft)">Ahora no</button>`
+    : `<p style="text-align:left">Abre el menú del navegador <b>⋮</b> y pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</p><button class="btn" data-close>Entendido</button>`}`);
+  const n = $("iNow"); if (n) n.onclick = doInstall;
+}
+
 // ---------- arranque ----------
-render(); route(); accBtn(); renderTop();
+render(); route(); accBtn(); renderTop(); renderSoon();
 async function onAuth() {
   accBtn(); render();
   if (offMsg) { offMsg(); offMsg = null; } clearInterval(pollT);
@@ -596,17 +824,20 @@ async function onAuth() {
     try { offMsg = A().onMessage(onIncoming); } catch (e) {}
     pollT = setInterval(async () => { if (document.hidden) return; const n = FR.incoming.length; await loadFriends(); if (view === "amigos") drawFriends(); if (FR.incoming.length > n) toast("Tienes una solicitud de amistad"); renderTop(); }, 30000);
   } else { FR = { friends: [], incoming: [], outgoing: [] }; dots(); }
-  renderTop();
+  if (A().user && !A().profile && view === "aprender") { location.hash = "perfil"; toast("Elige tu nombre de usuario para terminar"); }
+  renderTop(); renderSoon(); if (view === "agenda") renderAgenda();
   if (view !== "aprender") route();
 }
 if (window.APUNTIA) APUNTIA.onChange(onAuth);
 
-// ---------- instalar ----------
-const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-if (!standalone) {
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { $("instTxt").textContent = "En Safari pulsa Compartir y luego «Añadir a pantalla de inicio»."; $("install").classList.add("on"); }
-  addEventListener("beforeinstallprompt", e => { e.preventDefault(); $("install").classList.add("on"); const b = $("instBtn"); b.hidden = false; b.onclick = async () => { e.prompt(); await e.userChoice; $("install").classList.remove("on"); }; });
-}
+// ---------- instalar / tutorial / pantalla de carga ----------
+if (isIOS && !isStandalone()) { $("instTxt").textContent = "En Safari pulsa Compartir y luego «Añadir a pantalla de inicio»."; $("install").classList.add("on"); }
+$("install").addEventListener("click", e => { if (!e.target.closest("#instBtn")) installAsk(true); });
+addEventListener("load", () => {
+  const sp = $("splash"); setTimeout(() => { if (sp) { sp.classList.add("out"); setTimeout(() => sp.remove(), 400); } }, sp ? 700 : 0);
+  let seen = false; try { seen = !!localStorage.getItem("apuntia.tour"); } catch (e) {}
+  setTimeout(() => seen ? installAsk() : tour(0), sp ? 1100 : 300);
+});
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
 </script>

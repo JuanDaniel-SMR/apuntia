@@ -36,14 +36,17 @@
       const h = S.history || []; tests += h.length; xp += (S.correct || 0) * 10 + h.length * 20; h.forEach(x => days.add(day(x.date))); });
     let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
     while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
-    return { tests, xp, streak };
+    const last = [...days].map(x => { const [y, m, d2] = x.split("-"); return new Date(+y, m - 1, +d2); }).sort((a, b) => b - a)[0];
+    const iso = last ? last.getFullYear() + "-" + String(last.getMonth() + 1).padStart(2, "0") + "-" + String(last.getDate()).padStart(2, "0") : null;
+    return { tests, xp, streak, last_study: iso };
   };
   let statT = null;
   function pushStats() {
     if (!api.sb || !api.user || !api.profile) return;
     clearTimeout(statT); statT = setTimeout(async () => {
       const st = api.stats();
-      await api.sb.from("profiles").update({ ...st, updated_at: new Date().toISOString() }).eq("id", api.user.id);
+      const { error } = await api.sb.from("profiles").update({ ...st, updated_at: new Date().toISOString() }).eq("id", api.user.id);
+      if (error) { const { last_study, ...rest } = st; await api.sb.from("profiles").update(rest).eq("id", api.user.id); }
       Object.assign(api.profile, st);
     }, 600);
   }
@@ -99,7 +102,8 @@
   api.setProfile = async (username, name) => {
     username = String(username).trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("usuario_invalido");
-    const row = { id: api.user.id, username, name: String(name || username).trim().slice(0, 30), ...api.stats() };
+    const { last_study, ...st } = api.stats();
+    const row = { id: api.user.id, username, name: String(name || username).trim().slice(0, 30), ...st };
     const { data, error } = await api.sb.from("profiles").upsert(row).select().single();
     if (error) throw error;
     api.profile = data; emit(); return data;
@@ -156,6 +160,33 @@
     const { data, error } = await api.sb.auth.signUp({ email, password, options: { data: { name, username: String(username || "").toLowerCase() }, emailRedirectTo: back() } });
     if (error) throw error; return data;
   };
+  api.google = async () => {
+    const { error } = await api.sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back() } }); if (error) throw error;
+  };
+
+  // --- Avisos diarios (Web Push) ---
+  const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  api.pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  api.pushState = async () => {
+    if (!api.pushSupported()) return "unsupported";
+    if (Notification.permission === "denied") return "denied";
+    const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+    return sub ? "on" : "off";
+  };
+  api.enablePush = async () => {
+    if (!api.pushSupported()) throw new Error("unsupported");
+    const perm = await Notification.requestPermission(); if (perm !== "granted") throw new Error("denied");
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(cfg.vapidPublic) });
+    const j = sub.toJSON();
+    const { error } = await api.sb.from("push_subs").upsert({ endpoint: j.endpoint, user_id: api.user.id, sub: j, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    if (error) throw error;
+  };
+  api.disablePush = async () => {
+    const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { await api.sb.from("push_subs").delete().eq("endpoint", sub.endpoint); await sub.unsubscribe(); }
+  };
+
   api.signIn = async (email, password) => {
     const { error } = await api.sb.auth.signInWithPassword({ email, password }); if (error) throw error;
   };
