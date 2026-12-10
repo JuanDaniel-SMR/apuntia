@@ -29,6 +29,11 @@
 .ej-card small{color:var(--soft);font-weight:700}
 .ej-n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--mint-t);color:var(--mint-d);font:900 15px Nunito,sans-serif}
 .ej-card.ok .ej-n{background:var(--mint);color:#fff}
+.ej-card.pro{border-color:color-mix(in srgb,var(--mint) 55%,var(--line));background:linear-gradient(135deg,var(--mint-t),var(--card) 70%)}
+.ej-card.pro .ej-n{background:var(--mint);color:#fff}
+.ej-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:20px;margin:22px 0 10px}.ej-h:first-of-type{margin-top:4px}.ej-h small{font:700 13px Nunito,sans-serif;color:var(--soft)}
+.ej-tag{display:inline-block;padding:3px 10px;border-radius:8px;background:var(--mint);color:#fff;font:900 12px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.ej-work.big .ej-code{min-height:380px}.ej-work.big .ej-frame{min-height:380px}
 .ej-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:var(--ice);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;margin-bottom:14px}
 .ej-enun{border:2px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--card);margin-bottom:14px}
 .ej-enun h3{font-size:20px;margin:0 0 6px}
@@ -58,10 +63,16 @@
   let cur = -1, tries = 0;
   const items = E.items;
 
+  function card(it, i, D) {
+    const n = it.proyecto ? "P" + (items.filter(x => x.proyecto).indexOf(it) + 1) : items.filter(x => !x.proyecto).indexOf(it) + 1;
+    return `<button type="button" class="ej-card ${D[i] ? "ok" : ""} ${it.proyecto ? "pro" : ""}" data-i="${i}"><span class="ej-n">${D[i] ? "✓" : n}</span><span><b>${esc(it.t.replace(/^PROYECTO \d+ · /, ""))}</b><small>${D[i] ? "Hecho" : it.proyecto ? it.checks.length + " cosas que comprobar" : "Sin hacer"}</small></span></button>`;
+  }
   function list() {
     const D = done(), n = items.filter((_, i) => D[i]).length;
+    const P = items.map((it, i) => [it, i]).filter(([it]) => it.proyecto), N = items.map((it, i) => [it, i]).filter(([it]) => !it.proyecto);
     box.innerHTML = `<div class="ej-top"><div class="ej-bar"><i style="width:${n / items.length * 100}%"></i></div><span class="ej-count">${n} / ${items.length} hechos</span></div>
-      <div class="ej-list">${items.map((it, i) => `<button type="button" class="ej-card ${D[i] ? "ok" : ""}" data-i="${i}"><span class="ej-n">${D[i] ? "✓" : i + 1}</span><span><b>${esc(it.t)}</b><small>${D[i] ? "Hecho" : "Sin hacer"}</small></span></button>`).join("")}</div>`;
+      ${P.length ? `<h3 class="ej-h">Proyectos <small>Más grandes: 15–30 líneas de código</small></h3><div class="ej-list">${P.map(([it, i]) => card(it, i, D)).join("")}</div><h3 class="ej-h">Ejercicios</h3>` : ""}
+      <div class="ej-list">${N.map(([it, i]) => card(it, i, D)).join("")}</div>`;
   }
 
   function doc(code) {
@@ -76,8 +87,8 @@
     let start = it.start || "";
     try { const d = localStorage.getItem(draftKey(i)); if (d != null) start = d; } catch (e) {}
     box.innerHTML = `<button type="button" class="ej-back" data-back>‹ Todos los ejercicios</button>
-      <div class="ej-enun"><h3>${i + 1}. ${esc(it.t)}</h3><p>${it.enun}</p></div>
-      <div class="ej-work">
+      <div class="ej-enun ${it.proyecto ? "pro" : ""}">${it.proyecto ? `<span class="ej-tag">Proyecto</span>` : ""}<h3>${esc(it.t.replace(/^PROYECTO \d+ · /, ""))}</h3><p>${it.enun}</p></div>
+      <div class="ej-work ${it.proyecto ? "big" : ""}">
         <div class="ej-pane"><span>${E.lang === "css" ? "Tu CSS" : "Tu HTML"}<small>se guarda solo</small></span>
           <textarea class="ej-code" id="ejCode" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Escribe tu código">${esc(start)}</textarea>
           ${E.lang === "css" ? `<pre class="ej-pre" aria-label="HTML del ejercicio">${esc(it.html.trim())}</pre>` : ""}</div>
