@@ -19,3 +19,6 @@ create policy "ver mi progreso" on public.progress for select using (auth.uid() 
 create policy "crear mi progreso" on public.progress for insert with check (auth.uid() = user_id);
 create policy "cambiar mi progreso" on public.progress for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "borrar mi progreso" on public.progress for delete using (auth.uid() = user_id);
+
+-- Permiso para que los usuarios con sesión usen la tabla desde la app
+grant select, insert, update, delete on public.progress to authenticated;
