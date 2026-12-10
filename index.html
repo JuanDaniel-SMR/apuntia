@@ -756,13 +756,13 @@ function eventForm(date) {
 // ---------- AGENDA: horario ----------
 const HCOL = ["#2e8bff", "#ef4579", "#ff8a3d", "#8a63d2", "#1fbf86", "#e0a21c", "#00a3b4", "#64757f"];
 const H2SMR = (() => {
-  const C = { "Servicios en Red": "#2e8bff", "Seguridad Informática": "#8a63d2", "Sistemas Operativos en Red": "#ff8a3d", "Aplicaciones Web": "#1fbf86", "Inglés Profesional": "#e0a21c", "Itinerario para la Empleabilidad": "#00a3b4", "Optativa": "#64757f", "Proyecto Intermodular": "#ef4579" };
+  const C = { "Servicios en Red": "#2e8bff", "Seguridad Informática": "#8a63d2", "Sistemas Operativos en Red": "#ff8a3d", "Aplicaciones Web": "#1fbf86", "Inglés Profesional": "#e0a21c", "Itinerario para la Empleabilidad": "#00a3b4", "TWEC": "#ef4579", "Proyecto Intermodular": "#ae3ec9" };
   const D = [
-    ["Servicios en Red", "Servicios en Red", "Optativa", "Seguridad Informática", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
+    ["Servicios en Red", "Servicios en Red", "TWEC", "Seguridad Informática", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
     ["Seguridad Informática", "Seguridad Informática", "Aplicaciones Web", "Inglés Profesional", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
-    ["Itinerario para la Empleabilidad", "Optativa", "Proyecto Intermodular", "Aplicaciones Web", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
+    ["Itinerario para la Empleabilidad", "TWEC", "Proyecto Intermodular", "Aplicaciones Web", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
     ["Inglés Profesional", "Servicios en Red", "Servicios en Red", "Proyecto Intermodular", "Seguridad Informática", "Itinerario para la Empleabilidad"],
-    ["Servicios en Red", "Servicios en Red", "Itinerario para la Empleabilidad", "Optativa", "Aplicaciones Web", "Aplicaciones Web"]];
+    ["Servicios en Red", "Servicios en Red", "Itinerario para la Empleabilidad", "TWEC", "Aplicaciones Web", "Aplicaciones Web"]];
   const ST = ["08:15", "09:15", "10:15", "11:45", "12:45", "13:45"], EN = ["09:15", "10:15", "11:15", "12:45", "13:45", "14:45"], out = [];
   D.forEach((row, d) => {
     row.forEach((sub, i) => { const last = out[out.length - 1]; if (last && last.d === d && last.subject === sub && last.end === ST[i]) last.end = EN[i]; else out.push({ d, start: ST[i], end: EN[i], subject: sub, room: "", color: C[sub] }); });
