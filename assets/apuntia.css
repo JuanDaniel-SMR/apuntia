@@ -141,5 +141,12 @@ html[data-tema=segt1]:root{--mint:#c2255c;--mint-d:#9b1e4a;--mint-t:light-dark(#
 html[data-tema=ffs]:root{--mint:#1c7ed6;--mint-d:#1665ab;--mint-t:light-dark(#dfedf9,#13324d);--h1:light-dark(#2c8ce3,#114e85);--h2:light-dark(#1665ab,#0c355a);--night:var(--h2)}
 html[data-tema=segt2]:root{--mint:#d9480f;--mint-d:#ae3a0c;--mint-t:light-dark(#fae5dd,#482315);--h1:light-dark(#ef5215,#872d09);--h2:light-dark(#ae3a0c,#5b1e06);--night:var(--h2)}
 html[data-tema=segt3]:root{--mint:#7048e8;--mint-d:#4a1bd8;--mint-t:light-dark(#ebe5fc,#2b2352);--h1:light-dark(#8968ec,#3a15a7);--h2:light-dark(#4a1bd8,#270e71);--night:var(--h2)}
+html[data-tema=redes0]:root{--mint:#495057;--mint-d:#3a4046;--mint-t:light-dark(#e6e6e7,#20252a);--h1:light-dark(#525a61,#2d3236);--h2:light-dark(#3a4046,#1f2225);--night:var(--h2)}
+html[data-tema=ipe1]:root{--mint:#0c8599;--mint-d:#0a6a7a;--mint-t:light-dark(#ddeef1,#0f343c);--h1:light-dark(#0d95ab,#07525f);--h2:light-dark(#0a6a7a,#053840);--night:var(--h2)}
+html[data-tema=ipe2]:root{--mint:#e64980;--mint-d:#d51d5e;--mint-t:light-dark(#fce6ed,#4c2335);--h1:light-dark(#ea6996,#a51749);--h2:light-dark(#d51d5e,#700f31);--night:var(--h2)}
+html[data-tema=ipe3]:root{--mint:#f08c00;--mint-d:#c07000;--mint-t:light-dark(#fdefdb,#4f3611);--h1:light-dark(#ff9b0e,#955700);--h2:light-dark(#c07000,#653b00);--night:var(--h2)}
+html[data-tema=ipe4]:root{--mint:#37b24d;--mint-d:#2c8e3e;--mint-t:light-dark(#e3f4e6,#1b4027);--h1:light-dark(#41c458,#226e30);--h2:light-dark(#2c8e3e,#174b20);--night:var(--h2)}
+html[data-tema=ipe5]:root{--mint:#4263eb;--mint-d:#173dda;--mint-t:light-dark(#e5e9fc,#1e2a53);--h1:light-dark(#637eee,#122fa9);--h2:light-dark(#173dda,#0c2072);--night:var(--h2)}
+html[data-tema=proyecto]:root{--mint:#ae3ec9;--mint-d:#8d2ea4;--mint-t:light-dark(#f4e4f7,#3c204a);--h1:light-dark(#b857d0,#6e247f);--h2:light-dark(#8d2ea4,#4a1856);--night:var(--h2)}
 html[data-tema=html]:root{--mint:#e8590c;--mint-d:#ba470a;--mint-t:light-dark(#fce8dd,#4c2715);--h1:light-dark(#f3691e,#903707);--h2:light-dark(#ba470a,#612505);--night:var(--h2)}
 /* @fin-temas */
