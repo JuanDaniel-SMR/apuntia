@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS · Apuntia</title>
+<meta name="claude:search" content="App de estudio del tema de CSS de Tecnologías Web en Entorno Cliente (TWEC): teoría resumida con código, tests tipo examen de 15 preguntas por apartado, simulacro, aleatorios, repaso de fallos, tarjetas e historial.">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1fbf86">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Apuntia">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: app de estudio seria y limpia, como un buen producto educativo
+   IDEA: el examen tipo test con lo importante rodeado en boli azul, y el canal de control/datos como motivo
+   PICTURE: panel de progreso con anillo de dominio; simulador animado de conexiones en la teoría
+   COLOUR/TYPE: tinta #06222e + hielo, boli azul para lo importante, rosa como único acento; Space Grotesk + Inter
+   LAYOUT: barra superior fija, banda de tinta en el inicio, contenido a 1120px, una columna en móvil */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--card:light-dark(#ffffff,#0c3242);--ice:light-dark(#e3f3f9,#0a2b38);--ink:light-dark(#06222e,#e6f4f9);--soft:light-dark(#4d6873,#9cbcc9);--line:light-dark(#d3e6ed,#1c4556);--pen:light-dark(#1f5fe0,#7aa8ff);--pink:#ff2e7e;--ok:light-dark(#0a8a55,#4fd69a);--okbg:light-dark(#e2f7ec,#0f3d2c);--bad:light-dark(#d2124a,#ff7aa0);--badbg:light-dark(#ffe6ee,#4a1428);--night:light-dark(#06222e,#03161e);--shadow:light-dark(0 1px 2px #06222e10,0 6px 24px #06222e0d,0 1px 2px #0006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.imp{display:inline-flex;align-items:center;font:600 12px/1 Inter,sans-serif;color:var(--pen);border:2px solid var(--pen);border-radius:20px 14px 18px 12px;padding:4px 9px;transform:rotate(-1.5deg);white-space:nowrap}
+.btn{border-radius:12px;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0 20px;font-weight:600;background:var(--pink);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px #ff2e7e40}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}.btn.ghost:hover{box-shadow:none;background:color-mix(in srgb,currentColor 8%,transparent)}
+.btn.ink{background:var(--ink);color:var(--bg)}.btn.ink:hover{box-shadow:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.h2{font-size:clamp(24px,3vw,30px);margin:0 0 6px}.lead{color:var(--soft);margin:0 0 20px}
+.band{padding:clamp(28px,4vw,56px) 0}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="../assets/apuntia.css">
+<script src="../assets/config.js"></script>
+<script src="../assets/sync.js"></script>
+</head>
+<body>
+
+<style>
+.bar0{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:20;background:color-mix(in srgb,var(--night) 94%,transparent);backdrop-filter:blur(10px);color:#e6f4f9;border-bottom:1px solid #ffffff14}
+.bar0 .wrap{display:flex;align-items:center;gap:20px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif;white-space:nowrap;color:inherit;text-decoration:none}
+.brand svg{flex:none}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.tabs a{flex:none;padding:10px 14px;border-radius:10px;color:#9cbcc9;text-decoration:none;font-weight:600;font-size:15px}
+.tabs a:hover{color:#fff;background:#ffffff10}
+.tabs a.on{color:#fff;background:#ffffff1a;box-shadow:inset 0 -2px 0 var(--pink)}
+.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;color:#e6f4f9;text-decoration:none;font:600 22px/1 Inter,sans-serif;background:#ffffff10}.back:hover{background:#ffffff22}
+@media(max-width:700px){.brand span{display:none}.tabs{margin-left:0}.bar0 .wrap{gap:10px}}
+</style>
+<div class="bar0">
+  <div class="wrap">
+    <a class="back" href="../" aria-label="Volver a mis asignaturas" title="Mis asignaturas">‹</a>
+    <a class="brand" href="#inicio" aria-label="Inicio del tema">
+      <img src="../icons/icon-192.png" width="34" height="34" alt="" style="border-radius:10px">
+      <span>apuntia<small>TWEC · CSS</small></span>
+    </a>
+    <nav class="tabs">
+      <a href="#inicio" data-v="inicio">Inicio</a>
+      <a href="#teoria" data-v="teoria">Teoría</a>
+      <a href="#tests" data-v="tests">Tests</a>
+      <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
+      <a href="#historial" data-v="historial">Historial</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ================= INICIO ================= -->
+<style>
+.hero{background:var(--night);color:#e6f4f9;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% 10%,#1f5fe033,transparent 70%),radial-gradient(500px 260px at 10% 110%,#ff2e7e22,transparent 70%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,56px)}
+.hero h1{font-size:clamp(36px,5.5vw,56px);line-height:1.02}
+.hero p.sub{color:#9cbcc9;font-size:17px;margin:14px 0 24px;max-width:52ch}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn.ghost{color:#e6f4f9}
+.ringbox{display:grid;place-items:center;gap:6px;text-align:center}
+.ring{position:relative;width:min(240px,62vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 clamp(40px,6vw,56px)/1 "Space Grotesk",sans-serif}
+.ring small{color:#9cbcc9;font-size:14px;margin-top:4px}
+.ringbox p{margin:0;color:#9cbcc9;font-size:14px;max-width:30ch}
+.kpis{position:relative;max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff14;border-top:1px solid #ffffff14}
+.kpi{background:var(--night);padding:18px max(2vw,14px)}
+.kpi b{display:block;font:700 clamp(24px,3.4vw,32px)/1.1 "Space Grotesk",sans-serif;color:#fff}
+.kpi span{color:#9cbcc9;font-size:14px}
+.kpis-wrap{background:#ffffff14}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.ringbox{order:-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.topics{padding:8px 0}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:16px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow h3{font-size:16px}.trow small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.meter{height:10px;border-radius:10px;background:var(--ice);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:10px;background:var(--pen);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.mlab{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:5px}
+.mini{min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:14px}
+.mini:hover{border-color:var(--pen);color:var(--pen)}
+.reco{padding:22px;display:grid;gap:14px}
+.reco h3{font-size:20px}.reco p{margin:0;color:var(--soft)}
+.cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.cheat div{background:var(--ice);border-radius:12px;padding:10px 12px}
+.cheat b{display:block;font:700 22px "Space Grotesk",sans-serif}.cheat span{font-size:13px;color:var(--soft)}
+@media(max-width:860px){.dash{grid-template-columns:1fr}}
+@media(max-width:520px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .tm{grid-column:1/-1;order:3}}
+</style>
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>CSS, de los apuntes al examen</h1>
+        <p class="sub">TWEC · UD2 — Hojas de estilo CSS. Repasa la teoría con el código explicado y ponte a prueba con tests tipo examen de 15 preguntas.</p>
+        <div class="acts" id="heroActs"></div>
+      </div>
+      <div class="ringbox">
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#ff2e7e" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
+          <div class="in"><b id="ringPct">0%</b><small>dominio del tema</small></div>
+        </div>
+        <p>Sube cuando aciertas preguntas distintas de las 75 que hay.</p>
+      </div>
+    </div>
+    <div class="kpis-wrap"><div class="kpis">
+      <div class="kpi"><b id="kTests">0</b><span>tests terminados</span></div>
+      <div class="kpi"><b id="kAns">0</b><span>preguntas respondidas</span></div>
+      <div class="kpi"><b id="kPct">–</b><span>aciertos totales</span></div>
+      <div class="kpi"><b id="kBest">–</b><span>mejor nota</span></div>
+    </div></div>
+  </div>
+  <div class="band"><div class="wrap dash">
+    <div>
+      <h2 class="h2">Dominio por apartado</h2>
+      <p class="lead">Cada barra es el porcentaje de preguntas del apartado que tienes bien. Practica el que vaya más bajo.</p>
+      <div class="card topics" id="topics"></div>
+    </div>
+    <div style="display:grid;gap:20px">
+      <div class="card reco" id="reco"></div>
+      <div class="card reco">
+        <h3>Chuleta rápida</h3>
+        <div class="cheat">
+          <div><b>.</b><span>selector de clase</span></div>
+          <div><b>#</b><span>selector de ID</span></div>
+          <div><b>16px</b><span>1rem normalmente</span></div>
+          <div><b>700</b><span>font-weight bold</span></div>
+          <div><b>1vw</b><span>1% ancho ventana</span></div>
+          <div><b>↻</b><span>margin: arriba der. abajo izq.</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= TEORÍA ================= -->
+<style>
+.tlay{display:grid;grid-template-columns:230px minmax(0,1fr);gap:36px;align-items:start}
+.toc{position:sticky;top:86px;display:grid;gap:2px}
+.toc a{display:block;padding:8px 12px;border-radius:10px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:500;border-left:3px solid transparent}
+.toc a:hover{background:var(--ice);color:var(--ink)}
+.toc a.on{color:var(--ink);background:var(--ice);border-left-color:var(--pink)}
+.toc a.i::after{content:" ★";color:var(--pen)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.switch{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;user-select:none}
+.switch input{appearance:none;width:44px;height:26px;border-radius:26px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.switch input:checked{background:var(--pen)}.switch input:checked::after{transform:translateX(18px)}
+.th{padding:clamp(18px,3vw,28px);margin-bottom:16px;scroll-margin-top:84px}
+.th.isimp{border:2px solid var(--pen);border-radius:24px 16px 26px 14px}
+.th h3{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.th p{margin:10px 0}.th ul{margin:10px 0;padding-left:20px}.th li{margin:7px 0}
+.pen{color:var(--pen);font-weight:600;box-shadow:inset 0 -2px 0 var(--pen)}
+.only-imp .th:not(.isimp){display:none}
+.comps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.comp{background:var(--ice);border-radius:14px;padding:14px 16px}
+.comp h4{margin:0 0 6px;font:600 16px "Space Grotesk",sans-serif;display:flex;justify-content:space-between;gap:8px}
+.comp h4 em{font-style:normal;font-size:13px;color:var(--soft);font-family:Inter,sans-serif;font-weight:500}
+.comp p{margin:0;font-size:15px}
+.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.acc .comp b.lvl{display:flex;gap:3px;margin-top:8px}.acc .comp b.lvl i{width:22px;height:6px;border-radius:4px;background:var(--line)}.acc .comp b.lvl i.f{background:var(--pen)}
+.tb{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.tb td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb code{font:600 14px "JetBrains Mono",monospace;white-space:nowrap;background:var(--ice);padding:2px 7px;border-radius:6px}
+.note{font-size:14px;color:var(--soft)}
+.th pre{background:#04161d;color:#d6f2ea;border-radius:12px;padding:12px 14px;overflow-x:auto;font:13.5px/1.6 "JetBrains Mono",monospace;margin:12px 0}
+.th p code,.th li code,.comp code{font:600 13.5px "JetBrains Mono",monospace;background:var(--ice);padding:1px 6px;border-radius:6px}
+.comp code{background:var(--card)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:900px){.tlay{grid-template-columns:1fr}.toc{position:static;display:flex;overflow-x:auto;gap:6px}.toc a{flex:none;border:1px solid var(--line);border-radius:20px}}
+@media(max-width:640px){.comps,.acc,.vs{grid-template-columns:1fr}}
+</style>
+<style>
+.sim{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.simbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--ice)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{min-height:36px;border:0;background:transparent;color:var(--soft);padding:0 16px;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.fig{position:relative;height:320px;background:var(--card)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.simcap{padding:14px 16px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between}
+.simcap p{margin:0;flex:1 1 280px}
+.simcap .n{font:700 13px Inter;color:var(--pink);display:block;margin-bottom:2px}
+.ctrl{display:flex;gap:6px}
+.ctrl button{min-width:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:0 12px}
+.ctrl button:hover{border-color:var(--pen)}
+.ctrl button:disabled{opacity:.4;cursor:default}
+</style>
+<style>
+.term{margin-top:14px;background:#04161d;color:#d6f2ea;border-radius:14px;overflow:hidden;font:14px/1.6 "JetBrains Mono",monospace;border:1px solid #ffffff14}
+.term .tt{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#0a2630;color:#9cbcc9;font:600 13px Inter,sans-serif}
+.term .tt i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tt i:nth-child(2){background:#febc2e}.term .tt i:nth-child(3){background:#28c840}
+.term .tt span{margin-left:8px}
+.tout{height:260px;overflow-y:auto;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tout .c{color:#fff}.tout .h{color:#7aa8ff}.tout .e{color:#ff7aa0}.tout .tip{color:#ffd37a}
+.tin{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid #ffffff14}
+.tin label{color:#4fd69a;white-space:nowrap}
+.tin input{flex:1;background:transparent;border:0;color:#fff;font:16px "JetBrains Mono",monospace;outline:none;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.chips button{min-height:32px;border-radius:8px;border:1px solid #ffffff26;background:#ffffff0d;color:#d6f2ea;font:13px "JetBrains Mono",monospace;padding:0 10px}
+.chips button:hover{background:#ffffff1f}
+</style>
+<section class="view" id="v-teoria">
+  <div class="band"><div class="wrap">
+    <div class="tools">
+      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Resumen de los apuntes de Moodle y las tareas UD2T1–UD2T10. Lo más preguntado va con borde azul y ★.</p></div>
+      <label class="switch"><input type="checkbox" id="onlyImp"> Solo lo importante ★</label>
+    </div>
+    <div class="tlay">
+      <nav class="toc" id="toc" aria-label="Apartados"></nav>
+      <div id="theory">
+
+  <article class="th card isimp" id="t-intro"><h3>Qué es CSS y cómo se inserta <span class="imp">★ ENTRA</span></h3>
+    <p><b>CSS (Cascading Style Sheets)</b> define cómo se <b>ve</b> una página: colores, tamaños, márgenes, fondos y colocación. <b>HTML</b> pone la estructura y el contenido; <b>CSS</b> pone el diseño.</p>
+    <p>Una <b>regla</b> tiene un <span class="pen">selector</span> y, entre llaves, <b>declaraciones</b> <code>propiedad: valor;</code>.</p>
+<pre>p {                 /* selector */
+    color: blue;    /* propiedad: valor; */
+    font-size: 16px;
+}</pre>
+    <div class="vs" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="comp"><h4>En línea</h4><p>Atributo <code>style</code> en la etiqueta. Mezcla contenido y diseño.</p></div>
+      <div class="comp"><h4>Interno</h4><p>Dentro de <code>&lt;style&gt;</code> en el <code>&lt;head&gt;</code>. Solo para esa página.</p></div>
+      <div class="comp"><h4>Externo ★</h4><p>Archivo <code>.css</code> enlazado con <code>&lt;link&gt;</code> en el <code>&lt;head&gt;</code>. El recomendado.</p></div>
+    </div>
+<pre>&lt;p style="color: red;"&gt;En línea&lt;/p&gt;
+
+&lt;head&gt;
+    &lt;style&gt; p { color: blue; } &lt;/style&gt;               &lt;!-- interno --&gt;
+    &lt;link rel="stylesheet" href="css/estilos.css"&gt;      &lt;!-- externo --&gt;
+&lt;/head&gt;</pre>
+    <p><b>Cascada:</b> si dos reglas chocan, gana el <span class="pen">estilo en línea</span>. Entre interno y externo gana <b>la regla que va después</b> (con la misma especificidad). Por último van los estilos del navegador. La especificidad también cuenta: <code>#id</code> &gt; <code>.clase</code> &gt; <code>etiqueta</code>, y <code>!important</code> lo fuerza todo.</p>
+    <p class="note">Comentarios en CSS: <code>/* así */</code></p>
+  </article>
+
+  <article class="th card isimp" id="t-selec"><h3>Selectores <span class="imp">★ ENTRA</span></h3>
+    <table class="tb">
+      <tr><td><code>*</code></td><td>Universal: todos los elementos</td></tr>
+      <tr><td><code>p</code></td><td>Etiqueta: todos los <code>&lt;p&gt;</code></td></tr>
+      <tr><td><code>.aviso</code></td><td><span class="pen">Clase</span> (punto). Se puede repetir en varios elementos</td></tr>
+      <tr><td><code>#cabecera</code></td><td><span class="pen">ID</span> (almohadilla). Único en la página</td></tr>
+      <tr><td><code>h2, h3</code></td><td>Agrupado o múltiple: varios a la vez, con coma</td></tr>
+      <tr><td><code>.menu a</code></td><td>Descendiente o combinado: los <code>a</code> que estén dentro de <code>.menu</code></td></tr>
+      <tr><td><code>.caja &gt; p</code></td><td>Hijo directo</td></tr>
+      <tr><td><code>h3 + p</code></td><td>Hermano adyacente: el primer <code>p</code> justo después</td></tr>
+      <tr><td><code>h3 ~ p</code></td><td>Hermanos generales: todos los <code>p</code> que vienen después</td></tr>
+      <tr><td><code>input[type="text"]</code></td><td>Atributo</td></tr>
+      <tr><td><code>a:hover</code></td><td>Pseudoclase: un estado (ratón encima, foco…)</td></tr>
+      <tr><td><code>p::first-letter</code></td><td>Pseudoelemento: una parte del elemento (con <code>::</code>)</td></tr>
+    </table>
+<pre>a:hover { color: red; }               /* ratón encima */
+input:focus { border-color: blue; }   /* campo seleccionado */
+li:first-child { font-weight: bold; } /* primer hijo */
+tr:nth-child(even) { background: #eee; } /* pares (odd = impares) */
+p::before { content: "➜ "; }           /* añade contenido antes */</pre>
+  </article>
+
+  <article class="th card isimp" id="t-color"><h3>Colores <span class="imp">★</span></h3>
+    <p><code>color</code> = color del <b>texto</b> · <code>background-color</code> = color de <b>fondo</b> · <code>border-color</code> = color del <b>borde</b> (el borde tiene que existir antes).</p>
+    <table class="tb">
+      <tr><td><code>red</code></td><td>Nombre en inglés</td></tr>
+      <tr><td><code>#FF0000</code></td><td>Hexadecimal <code>#RRGGBB</code> (abreviado <code>#F00</code>)</td></tr>
+      <tr><td><code>rgb(255, 0, 0)</code></td><td>Rojo, verde, azul de 0 a 255</td></tr>
+      <tr><td><code>rgba(255, 0, 0, 0.5)</code></td><td>RGB + transparencia: 0 transparente, 1 opaco</td></tr>
+      <tr><td><code>hsl(0, 100%, 50%)</code></td><td>Tono 0–360°, saturación %, luminosidad %</td></tr>
+      <tr><td><code>hsla(…, 0.5)</code></td><td>HSL + transparencia</td></tr>
+    </table>
+    <p><span class="pen"><code>opacity</code></span> hace transparente <b>todo el elemento</b> (texto incluido); <code>rgba()</code> solo <b>ese color</b>.</p>
+<pre>button:hover { background-color: orange; color: white; }
+.caja { background: linear-gradient(to right, red, yellow); }
+.sombra { text-shadow: 2px 2px 3px gray; box-shadow: 5px 5px 10px gray; }
+:root { --principal: #245b78; }  .btn { background: var(--principal); }</pre>
+  </article>
+
+  <article class="th card isimp" id="t-fondo"><h3>Fondos <span class="imp">★</span></h3>
+    <table class="tb">
+      <tr><td><code>background-color</code></td><td>Color de fondo</td></tr>
+      <tr><td><code>background-image</code></td><td><span class="pen">Imagen de fondo</span>: <code>url("img.jpg")</code></td></tr>
+      <tr><td><code>background-repeat</code></td><td><code>repeat</code> (defecto), <code>repeat-x</code>, <code>repeat-y</code>, <span class="pen"><code>no-repeat</code></span></td></tr>
+      <tr><td><code>background-position</code></td><td><code>center</code>, <code>right bottom</code>, <code>right 20px center</code></td></tr>
+      <tr><td><code>background-size</code></td><td><code>cover</code> (cubre, puede recortar), <code>contain</code> (se ve entera)</td></tr>
+      <tr><td><code>background-attachment</code></td><td><code>scroll</code> (defecto), <code>fixed</code> (fija a la ventana)</td></tr>
+      <tr><td><code>background</code></td><td>Abreviada: <code>#333 url("a.jpg") center / cover no-repeat</code></td></tr>
+    </table>
+  </article>
+
+  <article class="th card isimp" id="t-borde"><h3>Bordes y dimensiones <span class="imp">★</span></h3>
+    <p><code>border-style</code>: <span class="pen"><code>solid</code></span> (continuo), <code>dashed</code> (discontinuo), <code>dotted</code> (puntos), <code>double</code> (doble). <code>border-width</code> = <span class="pen">grosor</span>. <code>border-radius</code> = <span class="pen">redondear esquinas</span> (<code>50%</code> = círculo).</p>
+<pre>.a { border: 3px solid green; }          /* abreviada: grosor tipo color */
+.b { border-top: 4px solid red; border-left: 6px dotted orange; }
+.c { border-radius: 15px; }
+
+.d { width: 250px; height: 150px; }
+.e { width: 50%; }          /* % del ancho del contenedor */
+.f { width: 400px; max-width: 100%; }  /* nunca más ancho que el padre */</pre>
+    <p>También: <code>min-width</code>, <code>min-height</code>, <code>max-height</code>, <code>overflow</code> (<code>hidden</code>, <code>scroll</code>, <code>auto</code>) y <code>outline</code> (contorno que no ocupa espacio).</p>
+  </article>
+
+  <article class="th card isimp" id="t-cajas"><h3>Modelo de cajas <span class="imp">★ ENTRA</span></h3>
+    <div class="comps">
+      <div class="comp"><h4>margin <em>exterior</em></h4><p>Espacio <b>fuera</b> del borde. Separa la caja de las demás.</p></div>
+      <div class="comp"><h4>padding <em>interior</em></h4><p>Espacio <b>dentro</b> del borde, entre el contenido y el borde.</p></div>
+    </div>
+<pre>margin: 20px;                  /* 4 lados */
+padding: 10px 20px;            /* arriba-abajo | izquierda-derecha */
+margin: 10px 20px 30px;        /* arriba | lados | abajo */
+padding: 10px 20px 30px 40px;  /* arriba derecha abajo izquierda (reloj) */
+.centrada { width: 300px; margin: auto; }  /* centrar: necesita width */</pre>
+    <p><code>box-sizing: content-box</code> (por defecto): el padding y el borde <b>se suman</b> al <code>width</code>. <span class="pen"><code>box-sizing: border-box</code></span>: el <code>width</code> ya los <b>incluye</b>.</p>
+    <p class="note">Ejemplo: width 200 + padding 20 + borde 5 → content-box ocupa 250px; border-box ocupa 200px.</p>
+  </article>
+
+  <article class="th card isimp" id="t-texto"><h3>Textos y fuentes <span class="imp">★</span></h3>
+    <table class="tb">
+      <tr><td><code>text-align</code></td><td>Alineación horizontal: <code>left</code>, <code>center</code>, <code>right</code>, <code>justify</code></td></tr>
+      <tr><td><code>text-decoration</code></td><td><code>underline</code>, <code>line-through</code>, <code>overline</code>, <span class="pen"><code>none</code></span> (quita el subrayado)</td></tr>
+      <tr><td><code>text-transform</code></td><td><code>uppercase</code>, <code>lowercase</code>, <code>capitalize</code></td></tr>
+      <tr><td><code>text-indent</code></td><td>Sangría de la primera línea</td></tr>
+      <tr><td><code>text-shadow</code></td><td><code>2px 2px 3px gray</code> (x, y, desenfoque, color)</td></tr>
+      <tr><td><code>letter-spacing</code> / <code>word-spacing</code></td><td>Espacio entre letras / entre palabras</td></tr>
+      <tr><td><code>line-height</code></td><td><span class="pen">Espacio entre líneas</span> (<code>1.8</code>)</td></tr>
+      <tr><td><code>font-family</code></td><td><span class="pen">Tipo de letra</span>: <code>Arial, sans-serif</code></td></tr>
+      <tr><td><code>font-size</code></td><td><span class="pen">Tamaño</span>: <code>16px</code>, <code>1.5rem</code></td></tr>
+      <tr><td><code>font-weight</code></td><td>Grosor: <code>bold</code>, 100–900 (700 = negrita)</td></tr>
+      <tr><td><code>font-style</code></td><td><code>italic</code> (cursiva), <code>normal</code></td></tr>
+      <tr><td><code>font</code></td><td>Abreviada: <code>italic bold 24px Georgia, serif</code></td></tr>
+    </table>
+  </article>
+
+  <article class="th card" id="t-tablas"><h3>Tablas</h3>
+    <p>HTML: <code>table</code>, <code>tr</code> (fila), <code>th</code> (encabezado), <code>td</code> (dato), <code>thead</code>/<code>tbody</code>/<code>tfoot</code>, <code>caption</code> (título). <code>colspan</code> une columnas y <code>rowspan</code> une filas.</p>
+<pre>table { width: 100%; border-collapse: collapse; }  /* bordes unidos */
+th, td { border: 1px solid steelblue; padding: 10px; }
+th { background-color: steelblue; color: white; }
+tr:nth-child(even) { background-color: #eaf2f8; }  /* filas pares */
+tr:hover { background-color: #ffe6b3; }            /* fila bajo el ratón */
+td { vertical-align: middle; }                     /* top | middle | bottom */</pre>
+    <p class="note"><code>border-spacing</code> separa las celdas, pero solo con <code>border-collapse: separate</code> (el valor por defecto).</p>
+  </article>
+
+  <article class="th card" id="t-enlaces"><h3>Enlaces, listas e iconos</h3>
+<pre>a:link { color: blue; }      /* sin visitar */
+a:visited { color: purple; } /* visitado */
+a:hover { color: red; }      /* ratón encima */
+a:active { color: orange; }  /* mientras se pulsa */
+
+.boton { display: inline-block; padding: 10px 20px; background: blue;
+         color: white; text-decoration: none; border-radius: 8px; }
+
+.menu { list-style-type: none; padding: 0; }   /* lista sin puntos */
+.menu li { display: inline-block; }            /* menú horizontal */</pre>
+    <p><code>list-style-type</code>: <code>square</code>, <code>circle</code>, <code>upper-roman</code>, <code>lower-alpha</code>, <code>none</code>. <code>list-style-position</code>: <code>inside</code>/<code>outside</code>. <code>list-style-image: url(…)</code>.</p>
+    <p>Iconos: <b>Font Awesome</b> (<code>&lt;i class="fa-solid fa-computer"&gt;</code>), <b>Bootstrap Icons</b> (<code>&lt;i class="bi bi-pc-display"&gt;</code>) y <b>Google Material Icons</b> (<code>&lt;span class="material-icons"&gt;computer&lt;/span&gt;</code>). Se enlazan en el <code>&lt;head&gt;</code> y se cambian con <code>color</code> y <code>font-size</code>.</p>
+  </article>
+
+  <article class="th card isimp" id="t-display"><h3>Display <span class="imp">★ ENTRA</span></h3>
+    <table class="tb">
+      <tr><td><code>block</code></td><td>Empieza en línea nueva y ocupa <b>todo el ancho</b>. Admite width/height</td></tr>
+      <tr><td><code>inline</code></td><td>Sigue en la misma línea. <span class="pen">No admite width/height</span></td></tr>
+      <tr><td><code>inline-block</code></td><td>En línea pero <span class="pen">sí admite width/height</span></td></tr>
+      <tr><td><code>none</code></td><td>Oculto y <span class="pen">no reserva espacio</span></td></tr>
+      <tr><td><code>flex</code> / <code>grid</code></td><td>Contenedor flexible (fila) / cuadrícula</td></tr>
+    </table>
+    <p class="note"><code>visibility: hidden</code> también oculta, pero <b>conserva el hueco</b>.</p>
+  </article>
+
+  <article class="th card isimp" id="t-position"><h3>Position y z-index <span class="imp">★ ENTRA</span></h3>
+    <table class="tb">
+      <tr><td><code>static</code></td><td><span class="pen">Por defecto</span>. Orden normal; top/left no le afectan</td></tr>
+      <tr><td><code>relative</code></td><td>Se mueve respecto a su posición original <b>sin salir del flujo</b> (su hueco se queda)</td></tr>
+      <tr><td><code>absolute</code></td><td>Respecto al <span class="pen">ancestro posicionado más cercano</span>. Sale del flujo</td></tr>
+      <tr><td><code>fixed</code></td><td>Respecto a la <b>ventana</b>. No se mueve al hacer scroll</td></tr>
+      <tr><td><code>sticky</code></td><td>Relativo hasta un umbral (<code>top: 0</code>) y luego se queda pegado</td></tr>
+    </table>
+    <p><code>top</code>, <code>right</code>, <code>bottom</code> y <code>left</code> dan las distancias. <span class="pen"><code>z-index</code></span> decide quién queda delante al solaparse: gana el número más alto.</p>
+<pre>.tarjeta { position: relative; }                 /* contenedor de referencia */
+.oferta  { position: absolute; top: 10px; right: 10px; }
+header   { position: sticky; top: 0; z-index: 10; }
+.aviso   { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 20; }</pre>
+  </article>
+
+  <article class="th card isimp" id="t-unidades"><h3>Unidades de medida <span class="imp">★ ENTRA</span></h3>
+    <div class="vs">
+      <div class="comp"><h4>Absolutas <em>tamaño fijo</em></h4><p><code>px</code> (píxel CSS), <code>cm</code>, <code>mm</code>, <code>in</code> (1in = 96px = 2,54cm), <code>pt</code> (1/72 in), <code>pc</code> (12pt).</p></div>
+      <div class="comp"><h4>Relativas <em>dependen de algo</em></h4><p><code>%</code>, <code>em</code>, <code>rem</code>, <code>vw</code>, <code>vh</code>, <code>vmin</code>, <code>vmax</code>.</p></div>
+    </div>
+    <table class="tb">
+      <tr><td><code>%</code></td><td>Del valor de referencia (en width, del ancho del contenedor)</td></tr>
+      <tr><td><code>em</code></td><td>Del tamaño de letra del elemento; <span class="pen">en font-size, del padre</span></td></tr>
+      <tr><td><code>rem</code></td><td>Del tamaño de letra del <span class="pen">elemento raíz <code>html</code></span> (normalmente 16px)</td></tr>
+      <tr><td><code>vw</code></td><td>1% del <b>ancho</b> de la ventana</td></tr>
+      <tr><td><code>vh</code></td><td>1% del <b>alto</b> de la ventana</td></tr>
+      <tr><td><code>vmin</code> / <code>vmax</code></td><td>1% del lado menor / mayor de la ventana</td></tr>
+    </table>
+  </article>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= TESTS ================= -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tcard{display:flex;flex-direction:column;gap:10px;text-align:left;color:var(--ink);padding:18px;border-radius:18px;transition:transform .15s,border-color .15s,box-shadow .15s}
+.tcard:hover:not(:disabled){transform:translateY(-2px);border-color:var(--pen);box-shadow:0 10px 30px #06222e18}
+.tcard:disabled{opacity:.5;cursor:default}
+.tcard .num{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--ice);font:700 16px "Space Grotesk",sans-serif;color:var(--pen)}
+.tcard.hl{border:2px solid var(--pen)}.tcard.hl .num{background:var(--pen);color:#fff}
+.tcard h3{font-size:18px}.tcard small{color:var(--soft);font-size:14px}
+.tcard .foot{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:6px}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--night);color:#e6f4f9;border-radius:18px;padding:16px 20px;margin-bottom:24px;border-left:5px solid var(--pink)}
+.resume small{display:block;color:#9cbcc9}
+</style>
+<section class="view" id="v-tests">
+  <div class="band"><div class="wrap">
+    <div id="resume"></div>
+    <h2 class="h2">Tests por apartado</h2>
+    <p class="lead">15 preguntas fijas cada uno. Las respuestas se barajan cada vez.</p>
+    <div class="grid" id="preGrid"></div>
+    <div style="height:36px"></div>
+    <h2 class="h2">Tests aleatorios</h2>
+    <p class="lead">Preguntas distintas cada vez que lo empiezas.</p>
+    <div class="grid" id="rndGrid"></div>
+  </div></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<style>
+.qwrap{max-width:820px;margin:0 auto}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.qtop h2{font-size:20px}
+.qstats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;background:var(--ice);font-weight:600;font-size:14px;white-space:nowrap}
+.pill b{font-family:"Space Grotesk",sans-serif;font-size:16px}
+.pill.hot{background:var(--pink);color:#fff}
+.dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px;margin-bottom:20px}
+.dots i{height:8px;border-radius:6px;background:var(--line);transition:background .3s}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--ink)}
+.qcard{padding:clamp(20px,4vw,34px);position:relative}
+.qcard.isimp{border:2px solid var(--pen)}
+.qnum{color:var(--soft);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:500}
+.qtext{font:600 clamp(20px,3vw,26px)/1.28 "Space Grotesk",sans-serif;margin:12px 0 22px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:12px 14px;border-radius:14px;transition:border-color .15s,background .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--pen);background:color-mix(in srgb,var(--pen) 5%,var(--card))}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt kbd{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--ice);font:600 14px Inter,sans-serif;border:1px solid var(--line)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok kbd{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad kbd{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;padding:16px 18px;border-radius:14px;font-size:15px;display:grid;gap:4px;animation:rise .3s cubic-bezier(.2,.8,.2,1)}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb strong{font:700 17px "Space Grotesk",sans-serif}.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.keys{color:var(--soft);font-size:13px}
+.keys kbd{font:600 12px Inter;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--ice)}
+@media(max-width:600px){.keys{display:none}}
+</style>
+<section class="view" id="v-quiz">
+  <div class="band"><div class="wrap qwrap">
+    <div class="qtop">
+      <h2 id="qName"></h2>
+      <div class="qstats"><span class="pill">Puntos <b id="qPts">0</b></span><span class="pill" id="qStreak">Racha <b>0</b></span><span class="pill"><b id="qTime">0:00</b></span></div>
+    </div>
+    <div class="dots" id="qDots"></div>
+    <div class="card qcard" id="qCard"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="qExit" style="color:var(--ink)">Salir y guardar</button>
+      <span class="keys">Teclas <kbd>A</kbd>–<kbd>D</kbd> para responder, <kbd>Enter</kbd> para seguir</span>
+      <button class="btn" id="qNext" hidden>Siguiente</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= RESULTADO ================= -->
+<style>
+.res{padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:center}
+.res .ring{width:170px}
+.res .ring b{font-size:42px}.res .ring small{color:var(--soft)}
+.res h2{font-size:clamp(30px,5vw,44px)}
+.res p{margin:8px 0 0;color:var(--soft)}
+.rstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.res .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:32px 0 12px}
+.rev{display:grid;gap:10px}
+.ri{padding:14px 16px;border-left:5px solid var(--ok);border-radius:12px}
+.ri.bad{border-left-color:var(--bad)}
+.ri p{margin:5px 0 0;font-size:15px;color:var(--soft)}
+.ri p b{color:var(--ink)}
+.only-bad .ri:not(.bad){display:none}
+@media(max-width:600px){.res{grid-template-columns:1fr;justify-items:center;text-align:center}.res .acts,.rstats{justify-content:center}}
+</style>
+<section class="view" id="v-result"><div class="band"><div class="wrap qwrap" id="resBox"></div></div></section>
+
+<!-- ================= TARJETAS ================= -->
+<style>
+.fcwrap{max-width:720px;margin:0 auto}
+.fctop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.flip{perspective:1400px;cursor:pointer;height:clamp(260px,42vw,330px)}
+.flip .in{position:relative;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:clamp(22px,4vw,36px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.face.front{background:var(--night);color:#e6f4f9}
+.face.back{background:var(--card);border:2px solid var(--pen);transform:rotateY(180deg)}
+.face h3{font-size:clamp(26px,4.5vw,38px)}
+.face p{margin:0;font-size:clamp(16px,2.2vw,19px);line-height:1.5}
+.face small{color:#9cbcc9;font-size:14px}.face.back small{color:var(--soft)}
+.fcnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.fcnav .mark{display:flex;gap:8px}
+.mk{border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
+.mk.ok:hover,.mk.ok.on{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.mk.rep:hover,.mk.rep.on{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.fcprog{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px}
+.fcprog button{width:22px;height:22px;min-height:22px;border-radius:6px;border:0;background:var(--line);padding:0}
+.fcprog button.k{background:var(--ok)}.fcprog button.r{background:var(--bad)}.fcprog button.cur{outline:2px solid var(--ink);outline-offset:1px}
+</style>
+<section class="view" id="v-tarjetas">
+  <div class="band"><div class="wrap fcwrap">
+    <div class="fctop">
+      <div><h2 class="h2">Tarjetas de repaso</h2><p class="lead" style="margin:0">Pulsa la tarjeta (o Espacio) para darle la vuelta. Marca si te la sabes.</p></div>
+      <div class="seg" id="fcFilter"><button class="on" data-f="all">Todas</button><button data-f="rep">Por repasar</button></div>
+    </div>
+    <div class="flip" id="flip" tabindex="0" role="button" aria-label="Dar la vuelta a la tarjeta">
+      <div class="in"><div class="face front" id="fcFront"></div><div class="face back" id="fcBack"></div></div>
+    </div>
+    <div class="fcnav">
+      <div class="ctrl"><button id="fcPrev" aria-label="Anterior">‹</button><button id="fcNext" aria-label="Siguiente">›</button></div>
+      <span class="note" id="fcCount"></span>
+      <div class="mark"><button class="mk rep" id="fcRep">Repasar</button><button class="mk ok" id="fcOk">Me la sé</button></div>
+    </div>
+    <div class="fcprog" id="fcProg"></div>
+  </div></div>
+</section>
+
+<!-- ================= HISTORIAL ================= -->
+<style>
+.hchart{padding:18px 18px 8px;margin-bottom:20px}
+.hchart .fig{height:220px;background:transparent}
+.hist{display:grid;gap:8px}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px;border-radius:14px}
+.hi small{display:block;color:var(--soft);font-size:13px}
+.hi .sc{font:700 18px "Space Grotesk",sans-serif;white-space:nowrap;text-align:right}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.empty{color:var(--soft);padding:32px;text-align:center}
+.danger{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px}
+@media(max-width:600px){.hi{grid-template-columns:minmax(0,1fr) auto}.hi .tag{grid-column:1/-1;justify-self:start}}
+</style>
+<section class="view" id="v-historial">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Historial</h2>
+    <p class="lead">Tu evolución de notas y todos los tests terminados.</p>
+    <div class="card hchart" id="hchartBox"><div class="mlab"><span>Nota de los últimos tests</span><span>sobre 10</span></div><div class="fig"><svg id="hsvg" aria-label="Gráfica de notas"></svg></div></div>
+    <div class="hist" id="hist"></div>
+    <div class="danger" id="danger"></div>
+  </div></div>
+</section>
+
+<!-- ================= DIÁLOGO ================= -->
+<style>
+.modal{position:fixed;inset:0;z-index:50;background:#06222e99;display:none;place-items:center;padding:16px;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.modal .card{max-width:440px;width:100%;padding:24px;animation:rise .25s}
+.modal h3{font-size:22px;margin-bottom:8px}.modal p{margin:0 0 18px;color:var(--soft)}
+.modal .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card"><h3 id="mT"></h3><p id="mP"></p><div class="acts" id="mA"></div></div></div>
+
+<script>
+{
+// ---------- PREGUNTAS (la correcta es siempre la primera; se barajan al mostrar). No cambiar el orden: el progreso guardado usa estos índices ----------
+const Q = [];
+const add = (t, imp, q, o, e) => Q.push({ t, imp, q, o, e });
+// 1 · Fundamentos y selectores
+add(1,1,"¿Para qué sirve CSS en una página web?",["Para definir la presentación y el diseño de los elementos HTML","Para crear la estructura y el contenido","Para ejecutar código en el servidor","Para guardar datos en una base de datos"],"HTML pone la estructura y el contenido; CSS, el aspecto visual.");
+add(1,0,"¿Qué significan las siglas CSS?",["Cascading Style Sheets","Creative Style System","Computer Style Sheets","Colorful Style Syntax"],"CSS = Cascading Style Sheets, hojas de estilo en cascada.");
+add(1,0,"En la regla p { color: blue; }, ¿qué es «color»?",["La propiedad","El selector","El valor","La declaración completa"],"p es el selector, color la propiedad y blue el valor.");
+add(1,0,"¿Cómo se escribe un comentario en CSS?",["/* comentario */","<!-- comentario -->","// comentario","# comentario"],"En CSS los comentarios van entre /* y */.");
+add(1,1,"¿Qué etiqueta HTML se usa para enlazar una hoja de estilos externa?",["<link>","<style>","<script>","<css>"],"<link rel=\"stylesheet\" href=\"estilos.css\"> enlaza un archivo .css externo.");
+add(1,1,"¿Dónde se coloca normalmente el <link> de la hoja de estilos?",["Dentro del <head>","Al final del <body>","Después de cerrar </html>","Dentro del <footer>"],"El enlace a la hoja externa va dentro del <head>.");
+add(1,0,"¿Cómo se llaman los estilos escritos con el atributo style dentro de una etiqueta?",["Estilos en línea","Estilos internos","Estilos externos","Estilos del navegador"],"style=\"...\" en la etiqueta = estilos en línea (inline).");
+add(1,1,"Si un párrafo tiene un color en línea, otro en <style> y otro en la hoja externa, ¿cuál se ve?",["El de estilo en línea","El de la hoja externa","El de <style>","El color por defecto del navegador"],"Los estilos en línea tienen prioridad sobre los internos y externos.");
+add(1,0,"Entre una regla interna y otra externa con la misma especificidad, ¿cuál gana?",["La que aparece después en el código","Siempre la externa","Siempre la interna","Ninguna, se mezclan los valores"],"A igual especificidad, gana la última regla que lee el navegador.");
+add(1,1,"¿Qué selector aplica un estilo a todos los párrafos?",["p","#p",".p","*p"],"El selector de etiqueta p selecciona todos los <p>.");
+add(1,1,"¿Qué símbolo identifica un selector de clase?",[". (punto)","# (almohadilla)",": (dos puntos)","@ (arroba)"],"Las clases se seleccionan con punto: .aviso");
+add(1,1,"¿Qué símbolo identifica un selector de ID?",["# (almohadilla)",". (punto)","& (ampersand)","* (asterisco)"],"Los ID se seleccionan con almohadilla: #cabecera");
+add(1,0,"¿Qué selecciona el selector *?",["Todos los elementos","Solo el body","Solo los elementos con clase","Solo el elemento html"],"* es el selector universal.");
+add(1,0,"¿Qué selecciona .menu a?",["Los enlaces que están dentro de .menu","Los elementos que tienen las clases menu y a","El primer enlace de la página","Todos los .menu y todos los a"],"El espacio indica descendiente: los a que hay dentro de .menu.");
+add(1,0,"¿Qué hace el selector h2, h3?",["Aplica el mismo estilo a los h2 y a los h3","Selecciona los h3 dentro de un h2","Selecciona el h3 justo después de un h2","Selecciona elementos con las dos etiquetas"],"La coma agrupa selectores: mismo estilo para varios.");
+// 2 · Colores y fondos
+add(2,1,"¿Qué propiedad cambia el color del texto?",["color","text-color","font-color","foreground"],"color cambia el color de las letras.");
+add(2,1,"¿Qué propiedad establece el color de fondo?",["background-color","bg-color","fill-color","color-background"],"background-color pone el color de fondo.");
+add(2,0,"¿Qué hace falta para que border-color se vea?",["Que el borde exista (grosor y tipo)","Nada, crea el borde solo","Que el elemento tenga padding","Que se use un color hexadecimal"],"border-color solo cambia el color de un borde que ya existe.");
+add(2,0,"¿Qué color es #FF0000?",["Rojo","Verde","Azul","Blanco"],"#RRGGBB: FF de rojo, 00 de verde y 00 de azul.");
+add(2,0,"¿Entre qué valores va cada componente de rgb()?",["0 y 255","0 y 100","0 y 1","0 y 360"],"Rojo, verde y azul van de 0 a 255.");
+add(2,1,"¿Qué indica el cuarto valor de rgba(255, 0, 0, 0.5)?",["La transparencia (alfa)","El brillo","El grosor","La saturación"],"El canal alfa va de 0 (transparente) a 1 (opaco).");
+add(2,0,"En hsl(120, 100%, 50%), ¿qué es el 120?",["El tono, en grados","La saturación","La luminosidad","La transparencia"],"HSL = tono (0–360°), saturación y luminosidad.");
+add(2,1,"¿Qué diferencia hay entre opacity y rgba()?",["opacity afecta a todo el elemento y su contenido; rgba() solo a ese color","Son exactamente iguales","rgba() afecta a todo el elemento; opacity solo al fondo","opacity solo funciona en imágenes"],"Con rgba() en el fondo, el texto sigue nítido; con opacity, se aclara todo.");
+add(2,0,"¿Qué pseudoclase cambia el estilo de un campo cuando recibe el foco?",[":focus",":hover",":active",":checked"],":focus se activa al seleccionar el campo.");
+add(2,1,"¿Qué propiedad pone una imagen como fondo?",["background-image","src","image-background","background-file"],"background-image: url(\"fondo.jpg\");");
+add(2,1,"¿Qué valor hace que la imagen de fondo no se repita?",["no-repeat","repeat-x","cover","repeat"],"background-repeat: no-repeat; la muestra una sola vez.");
+add(2,0,"¿Cuál es el valor por defecto de background-repeat?",["repeat","no-repeat","repeat-x","space"],"Por defecto la imagen se repite en horizontal y vertical.");
+add(2,0,"¿Qué hace background-size: cover?",["Cubre todo el elemento aunque recorte la imagen","Muestra la imagen entera dejando huecos","Repite la imagen","Pone la imagen a su tamaño original"],"cover cubre todo; contain la muestra entera.");
+add(2,0,"¿Qué hace background-attachment: fixed?",["Deja el fondo fijo respecto a la ventana al hacer scroll","Centra el fondo","Impide que se cargue la imagen","Repite el fondo solo en vertical"],"Con fixed el fondo no se mueve al desplazar la página.");
+add(2,0,"¿Qué crea linear-gradient(to right, red, yellow)?",["Un degradado de rojo a amarillo hacia la derecha","Un borde rojo y amarillo","Una sombra de colores","Un degradado circular"],"linear-gradient hace una transición de colores en línea recta.");
+// 3 · Bordes, dimensiones y modelo de cajas
+add(3,1,"¿Qué propiedad establece el grosor de un borde?",["border-width","border-size","border-height","outline-width"],"border-width: 3px;");
+add(3,1,"¿Qué valor de border-style muestra una línea continua?",["solid","dashed","dotted","double"],"solid es continuo; dashed discontinuo; dotted de puntos.");
+add(3,0,"¿Qué valor de border-style hace un borde de puntos?",["dotted","dashed","double","groove"],"dotted = puntos.");
+add(3,1,"¿Qué propiedad redondea las esquinas?",["border-radius","border-round","corner-radius","border-style"],"border-radius: 15px; (50% hace un círculo).");
+add(3,0,"¿Qué hace border: 3px solid red;?",["Un borde de 3px, continuo y rojo","Tres bordes rojos","Un borde rojo de 3% del ancho","Un contorno exterior rojo"],"border es la abreviada: grosor, tipo y color.");
+add(3,0,"¿De qué depende width: 50%?",["Del ancho del contenedor","Del ancho de la ventana siempre","Del tamaño de letra","Del alto del elemento"],"Un porcentaje en width se calcula con el ancho del elemento padre.");
+add(3,0,"¿Para qué sirve max-width: 100%?",["Para que el elemento nunca sea más ancho que su contenedor","Para que siempre ocupe el 100%","Para fijar el ancho mínimo","Para ocultar lo que sobra"],"max-width limita el ancho máximo.");
+add(3,1,"¿Qué propiedad controla el espacio exterior alrededor de un elemento?",["margin","padding","border-width","line-height"],"margin es el margen exterior.");
+add(3,1,"¿Qué propiedad controla el espacio interior entre el contenido y el borde?",["padding","margin","spacing","border-spacing"],"padding es el relleno interior.");
+add(3,0,"¿Qué significa margin: 10px 20px 30px 40px;?",["Arriba 10, derecha 20, abajo 30, izquierda 40","Izquierda 10, arriba 20, derecha 30, abajo 40","Arriba 10, abajo 20, izquierda 30, derecha 40","Los cuatro lados a 25px de media"],"Con 4 valores: arriba, derecha, abajo e izquierda (como las agujas del reloj).");
+add(3,0,"¿Qué significa padding: 10px 20px;?",["10px arriba y abajo, 20px a izquierda y derecha","10px a la izquierda y 20px a la derecha","10px arriba y 20px abajo","10px en todos los lados y 20px de borde"],"Con 2 valores: el primero arriba-abajo, el segundo los lados.");
+add(3,1,"¿Qué necesita una caja para centrarse con margin: auto?",["Tener un ancho (width) definido","Tener position: absolute","Tener padding","Ser un elemento inline"],"margin: auto reparte el sobrante a los lados si la caja tiene ancho definido.");
+add(3,1,"Con box-sizing: content-box, width 200px, padding 20px y borde 5px, ¿cuánto mide de ancho total?",["250px","200px","225px","240px"],"200 + 20 + 20 + 5 + 5 = 250px: padding y borde se suman.");
+add(3,1,"¿Qué hace box-sizing: border-box?",["El width incluye el padding y el borde","Suma el padding y el borde al width","Quita el borde de la caja","Hace la caja de bloque"],"Con border-box el ancho que pones es el ancho real.");
+add(3,0,"¿Cuál es el valor por defecto de box-sizing?",["content-box","border-box","padding-box","auto"],"Por defecto es content-box.");
+// 4 · Textos, fuentes, tablas, enlaces y listas
+add(4,1,"¿Qué propiedad elige el tipo de letra?",["font-family","font-type","text-family","font-style"],"font-family: Arial, sans-serif;");
+add(4,1,"¿Qué propiedad cambia el tamaño de la letra?",["font-size","text-size","font-weight","letter-spacing"],"font-size: 18px;");
+add(4,1,"¿Qué valor de font-weight suele dar negrita?",["bold","italic","normal","underline"],"bold (o 700) es negrita.");
+add(4,0,"¿Qué propiedad pone el texto en cursiva?",["font-style: italic","font-weight: italic","text-style: italic","text-decoration: italic"],"font-style: italic;");
+add(4,1,"¿Qué propiedad controla el espacio entre líneas?",["line-height","letter-spacing","word-spacing","text-indent"],"line-height: 1.8;");
+add(4,1,"¿Qué propiedad alinea el texto en horizontal?",["text-align","vertical-align","text-indent","align-text"],"text-align: center | left | right | justify.");
+add(4,1,"¿Qué valor de text-decoration quita el subrayado de un enlace?",["none","underline","overline","line-through"],"a { text-decoration: none; }");
+add(4,0,"¿Qué hace text-transform: uppercase?",["Muestra el texto en mayúsculas","Pone la primera letra en mayúscula","Agranda el texto","Subraya el texto"],"uppercase = todo en mayúsculas; capitalize = la primera de cada palabra.");
+add(4,0,"¿Qué hace text-indent: 30px?",["Sangra 30px la primera línea","Separa las letras 30px","Separa las líneas 30px","Mueve el párrafo 30px a la derecha entero"],"text-indent es la sangría de la primera línea.");
+add(4,0,"En text-shadow: 2px 2px 3px gray, ¿qué es el 3px?",["El desenfoque","El desplazamiento horizontal","El desplazamiento vertical","El grosor de la letra"],"Orden: horizontal, vertical, desenfoque y color.");
+add(4,0,"¿Qué propiedad une los bordes de las celdas de una tabla en uno solo?",["border-collapse: collapse","border-spacing: 0","border-join: single","table-border: one"],"border-collapse: collapse une los bordes.");
+add(4,0,"¿Qué selecciona tr:nth-child(even)?",["Las filas pares","Las filas impares","La primera fila","La última fila"],"even = pares; odd = impares.");
+add(4,1,"¿Qué pseudoclase define el estilo de un enlace con el ratón encima?",[":hover",":active",":visited",":focus"],"a:hover se aplica al pasar el puntero por encima.");
+add(4,0,"¿Qué selecciona a:visited?",["Los enlaces ya visitados","Los enlaces sin visitar","El enlace que se está pulsando","Los enlaces externos"],":link sin visitar, :visited visitados, :active mientras se pulsa.");
+add(4,0,"¿Cómo se quitan los puntos de una lista?",["list-style-type: none","list-style: hidden","bullet: none","text-decoration: none"],"list-style-type: none; habitual en menús.");
+// 5 · Display, position y unidades
+add(5,1,"¿Qué ocurre con display: none?",["No se muestra y no reserva espacio","Se vuelve transparente pero conserva su espacio","Se oculta solo su texto","Se coloca detrás de los demás"],"display: none lo quita del todo; visibility: hidden conserva el hueco.");
+add(5,1,"¿Qué valor de display empieza en línea nueva y ocupa todo el ancho?",["block","inline","inline-block","none"],"Los elementos de bloque ocupan toda la anchura disponible.");
+add(5,1,"¿Qué valor de display se queda en línea y NO admite ancho y alto?",["inline","inline-block","block","flex"],"inline no respeta width ni height.");
+add(5,1,"¿Qué valor de display se queda en línea y SÍ admite ancho y alto?",["inline-block","inline","block","none"],"inline-block: en línea pero como una caja.");
+add(5,1,"¿Cuál es la posición por defecto de los elementos?",["static","relative","absolute","fixed"],"position: static es el valor por defecto.");
+add(5,1,"¿Qué position desplaza un elemento respecto a su sitio sin sacarlo del flujo?",["relative","absolute","fixed","static"],"relative lo mueve pero mantiene su hueco reservado.");
+add(5,1,"Con position: absolute, ¿respecto a qué se coloca el elemento?",["Respecto a su ancestro posicionado más cercano","Siempre respecto a la ventana","Respecto al elemento anterior","Respecto al centro de la página"],"El primer ancestro con position distinto de static (si no hay, el documento).");
+add(5,1,"¿Qué position deja un elemento fijo respecto a la ventana del navegador?",["fixed","sticky","relative","static"],"fixed no se mueve al hacer scroll.");
+add(5,1,"¿Qué position se comporta como relative hasta llegar a un umbral y luego se queda pegado?",["sticky","fixed","absolute","static"],"sticky + top: 0 → cabeceras pegadas arriba.");
+add(5,1,"¿Qué propiedad decide qué elemento queda delante cuando se solapan?",["z-index","layer","depth","stack-order"],"Gana el z-index más alto (en elementos posicionados).");
+add(5,1,"¿Qué unidad representa un píxel CSS?",["px","em","rem","vh"],"px es la unidad absoluta de referencia.");
+add(5,1,"¿Cuál de estas unidades es absoluta?",["cm","rem","vw","%"],"Absolutas: px, cm, mm, in, pt, pc.");
+add(5,1,"¿A qué hace referencia 1rem?",["Al tamaño de letra del elemento raíz (html)","Al tamaño de letra del padre","A un píxel","Al ancho de la ventana"],"rem = root em, normalmente 16px.");
+add(5,1,"En font-size, ¿a qué hace referencia 1em?",["Al tamaño de letra heredado del padre","Al tamaño del elemento raíz siempre","A una medida fija en píxeles","Al ancho del elemento"],"En font-size, em se calcula con el tamaño de letra del padre.");
+add(5,1,"¿Qué representa 1vw? ¿Y 1vh?",["1vw = 1% del ancho de la ventana; 1vh = 1% del alto","1vw = 1% del alto; 1vh = 1% del ancho","Los dos son un píxel","1% del ancho y alto del elemento padre"],"vw = viewport width; vh = viewport height.");
+
+const TOPICS = ["Fundamentos y selectores", "Colores y fondos", "Bordes y modelo de cajas", "Textos, tablas y enlaces", "Display, position y unidades"];
+const TDESC = ["Qué es CSS, insertar, cascada, selectores", "color, rgb, rgba, hsl, background-*", "border, width, margin, padding, box-sizing", "font, text, tablas, enlaces, listas", "block, inline, static, absolute, px, rem, vw"];
+const PRE = TOPICS.map((n, k) => ({ id: "t" + (k + 1), name: `Test ${k + 1} · ${n}`, short: n, desc: TDESC[k], qs: Q.map((q, i) => q.t === k + 1 ? i : -1).filter(i => i >= 0) }));
+PRE.push({ id: "t6", name: "Simulacro de examen ★", short: "Simulacro", desc: "15 preguntas de todo el tema", hl: 1, qs: [0, 4, 7, 10, 15, 22, 25, 31, 38, 42, 49, 51, 63, 66, 72] });
+const IMP = Q.map((q, i) => q.imp ? i : -1).filter(i => i >= 0);
+
+const CARDS = [
+  ["CSS", "Cascading Style Sheets. Define el aspecto (colores, tamaños, márgenes, colocación) de lo que estructura el HTML."],
+  ["Regla CSS", "selector { propiedad: valor; } — p { color: blue; }"],
+  ["3 formas de insertar ★", "En línea (atributo style), interno (<style> en el head) y externo (<link rel=\"stylesheet\" href=\"…\"> en el head)."],
+  ["Cascada ★", "Gana el estilo en línea. Entre interno y externo, la regla que va después. Especificidad: #id > .clase > etiqueta."],
+  ["Clase vs ID ★", ".clase (punto) se puede repetir. #id (almohadilla) es único en la página."],
+  [".menu a", "Selector descendiente: los <a> que están dentro de .menu."],
+  ["Pseudoclases", ":hover (ratón encima), :focus (campo con foco), :active (pulsando), :visited, :nth-child(even)."],
+  ["Formatos de color", "red · #FF0000 · rgb(255,0,0) · rgba(255,0,0,0.5) · hsl(0,100%,50%)."],
+  ["opacity vs rgba ★", "opacity aclara TODO el elemento (texto incluido); rgba() solo ese color."],
+  ["Fondo con imagen ★", "background-image: url(\"a.jpg\"); background-repeat: no-repeat; background-position: center; background-size: cover;"],
+  ["background-attachment", "scroll (por defecto) o fixed (el fondo queda fijo a la ventana)."],
+  ["Bordes ★", "border: 3px solid red; — solid continuo, dashed discontinuo, dotted puntos, double doble. border-radius redondea."],
+  ["margin vs padding ★", "margin = espacio EXTERIOR (fuera del borde). padding = espacio INTERIOR (entre contenido y borde)."],
+  ["4 valores", "margin: arriba derecha abajo izquierda (sentido de las agujas del reloj)."],
+  ["Centrar una caja ★", "width definido + margin: auto;"],
+  ["box-sizing ★", "content-box (defecto): padding y borde se suman al width. border-box: el width ya los incluye."],
+  ["Fuentes", "font-family (tipo), font-size (tamaño), font-weight (grosor, bold = 700), font-style (italic)."],
+  ["Texto", "text-align, text-decoration (none quita subrayado), text-transform, text-indent, line-height (entre líneas)."],
+  ["Tablas", "border-collapse: collapse; tr:nth-child(even); tr:hover; th/td con padding."],
+  ["Display ★", "block (línea nueva, todo el ancho) · inline (sin width/height) · inline-block (en línea con width/height) · none (oculto, sin hueco)."],
+  ["Position ★", "static (defecto) · relative (se mueve sin salir del flujo) · absolute (respecto al ancestro posicionado) · fixed (ventana) · sticky (pegado al llegar)."],
+  ["z-index ★", "Decide quién queda delante al solaparse: el número más alto."],
+  ["em vs rem ★", "em: tamaño de letra del elemento (en font-size, del padre). rem: tamaño de letra del html (16px normalmente)."],
+  ["vw / vh ★", "1vw = 1% del ancho de la ventana. 1vh = 1% del alto."],
+  ["Unidades absolutas", "px, cm, mm, in (96px), pt (1/72 in), pc (12pt)."]
+];
+
+// ---------- GUARDADO ----------
+const KEY = "cssEstudio.v1";
+const blank = () => ({ history: [], answered: 0, correct: 0, best: {}, fails: {}, current: null, onlyImp: false, qs: {}, cards: {} });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+S.qs = S.qs || {}; S.cards = S.cards || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nota = (s, t) => Math.round(s / t * 100) / 10;
+const fmtN = n => String(n).replace(".", ",");
+const verdict = n => n < 5 ? "Insuficiente" : n < 6 ? "Suficiente" : n < 7 ? "Bien" : n < 9 ? "Notable" : "Sobresaliente";
+const failIds = () => Object.keys(S.fails).map(Number).filter(i => Q[i]);
+const mmss = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const known = i => S.qs[i] && S.qs[i].l === 1;
+const mastery = ids => ids.length ? Math.round(ids.filter(known).length / ids.length * 100) : 0;
+const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
+const colr = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- DIÁLOGO ----------
+function modal(title, text, buttons) {
+  $("mT").textContent = title; $("mP").textContent = text;
+  $("mA").innerHTML = buttons.map((b, k) => `<button class="btn ${b.ghost ? "ghost" : ""}" style="${b.ghost ? "color:var(--ink)" : b.danger ? "background:var(--bad)" : ""}" data-k="${k}">${esc(b.label)}</button>`).join("");
+  $("mA").onclick = e => { const k = e.target.closest("[data-k]"); if (!k) return; $("modal").classList.remove("on"); buttons[+k.dataset.k].fn && buttons[+k.dataset.k].fn(); };
+  $("modal").classList.add("on"); $("mA").querySelector("button:last-child").focus();
+}
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").classList.remove("on"); });
+
+// ---------- INICIO ----------
+function renderHome() {
+  const all = Q.map((_, i) => i), m = mastery(all);
+  $("ringPct").textContent = m + "%";
+  requestAnimationFrame(() => $("ringArc").style.strokeDashoffset = 326.7 * (1 - m / 100));
+  $("kTests").textContent = S.history.length;
+  $("kAns").textContent = S.answered;
+  $("kPct").textContent = S.answered ? Math.round(S.correct / S.answered * 100) + "%" : "–";
+  const best = S.history.reduce((x, h) => Math.max(x, nota(h.score, h.total)), -1);
+  $("kBest").textContent = best < 0 ? "–" : fmtN(best);
+  const c = S.current;
+  $("heroActs").innerHTML = (c ? `<button class="btn" data-go="resume">Continuar test (${c.i + 1}/${c.qs.length})</button>` : `<button class="btn" data-pre="t1">Empezar por el Test 1</button>`) +
+    `<button class="btn ghost" data-pre="t6">Simulacro de examen</button><a class="btn ghost" href="#teoria" style="text-decoration:none">Repasar teoría</a>`;
+  $("topics").innerHTML = PRE.slice(0, 5).map(p => {
+    const v = mastery(p.qs), b = S.best[p.id];
+    return `<div class="trow"><div><h3>${esc(p.short)}</h3><small>${b ? `Mejor nota ${b.best}/15 · ${b.attempts} ${b.attempts === 1 ? "intento" : "intentos"}` : "Aún sin hacer"}</small></div>
+      <div class="tm"><div class="mlab"><span>Dominio</span><b style="color:var(--ink)">${v}%</b></div><div class="meter"><i style="width:${v}%"></i></div></div>
+      <button class="mini" data-pre="${p.id}">Practicar</button></div>`;
+  }).join("");
+  const nf = failIds().length;
+  const weak = PRE.slice(0, 5).map(p => [p, mastery(p.qs)]).sort((a, b) => a[1] - b[1])[0];
+  $("reco").innerHTML = nf
+    ? `<h3>Repasa tus fallos</h3><p>Tienes ${nf} pregunta${nf === 1 ? "" : "s"} fallada${nf === 1 ? "" : "s"}. Cuando la aciertes, sale de la lista.</p><button class="btn" data-rnd="rFail">Repasar ${Math.min(15, nf)} fallos</button>`
+    : `<h3>Siguiente paso</h3><p>Tu apartado más flojo es <b style="color:var(--ink)">${esc(weak[0].short)}</b> (${weak[1]}%).</p><button class="btn" data-pre="${weak[0].id}">Hacer ese test</button>`;
+}
+
+// ---------- TESTS ----------
+function renderTests() {
+  const c = S.current;
+  $("resume").innerHTML = c ? `<div class="resume"><div><b>Tienes un test a medias: ${esc(c.name)}</b><small>Pregunta ${Math.min(c.i + 1, c.qs.length)} de ${c.qs.length} · ${c.answers.filter(a => a === 0).length} puntos · ${mmss(c.el || 0)}</small></div><button class="btn" data-go="resume">Continuar</button></div>` : "";
+  $("preGrid").innerHTML = PRE.map((p, k) => {
+    const b = S.best[p.id], v = mastery(p.qs);
+    return `<button class="card tcard${p.hl ? " hl" : ""}" data-pre="${p.id}"><span class="num">${p.hl ? "★" : k + 1}</span><h3>${esc(p.hl ? p.name : p.short)}</h3><small>${esc(p.desc)}</small>
+      <span class="foot"><span class="mlab"><span>${b ? `Mejor: <b style="color:var(--ink)">${b.best}/15</b> · ${b.attempts} ${b.attempts === 1 ? "intento" : "intentos"}` : "Sin hacer · 15 preguntas"}</span><span>${v}%</span></span><span class="meter"><i style="width:${v}%"></i></span></span></button>`;
+  }).join("");
+  const nf = failIds().length;
+  const R = [
+    ["rAll", "Todo el tema", `15 al azar de las ${Q.length} preguntas`, Q.length, "?"],
+    ["rImp", "Solo lo importante ★", `15 al azar de las ${IMP.length} de lo rodeado en azul`, IMP.length, "★"],
+    ["rFail", "Repasar mis fallos", nf ? `${nf} pregunta${nf === 1 ? "" : "s"} pendiente${nf === 1 ? "" : "s"} de acertar` : "Aún no tienes fallos guardados", nf, "!"]
+  ];
+  $("rndGrid").innerHTML = R.map(r => `<button class="card tcard" data-rnd="${r[0]}" ${r[3] ? "" : "disabled"}><span class="num">${r[4]}</span><h3>${esc(r[1])}</h3><small>${esc(r[2])}</small><span class="foot"><span class="mlab"><span>Preguntas nuevas cada vez</span><span>${Math.min(15, r[3])} preg.</span></span></span></button>`).join("");
+}
+
+function startTest(id, name, qs, force) {
+  if (S.current && !force) {
+    modal("Tienes un test a medias", `«${S.current.name}» va por la pregunta ${S.current.i + 1}. Si empiezas otro, ese se pierde.`, [
+      { label: "Continuar el anterior", ghost: 1, fn: () => go("quiz") },
+      { label: "Empezar el nuevo", fn: () => startTest(id, name, qs, 1) }
+    ]);
+    return;
+  }
+  S.current = { id, name, qs, orders: qs.map(() => shuffle([0, 1, 2, 3])), answers: qs.map(() => null), i: 0, el: 0, streak: 0 };
+  save(); go("quiz");
+}
+function startRandom(id, force) {
+  const pool = id === "rImp" ? IMP : id === "rFail" ? failIds() : Q.map((_, i) => i);
+  if (!pool.length) return;
+  const name = id === "rImp" ? "Aleatorio · lo importante ★" : id === "rFail" ? "Repaso de fallos" : "Aleatorio · todo el tema";
+  startTest(id, name, shuffle(pool).slice(0, 15), force);
+}
+
+// ---------- QUIZ ----------
+let tick = null, mark = 0;
+function stopClock() { if (tick) { clearInterval(tick); tick = null; if (S.current) { S.current.el = (S.current.el || 0) + (Date.now() - mark); save(); } } }
+function startClock() { stopClock(); mark = Date.now(); tick = setInterval(() => { if (S.current) $("qTime").textContent = mmss((S.current.el || 0) + Date.now() - mark); }, 500); }
+
+function renderQuiz() {
+  const c = S.current;
+  if (!c) { go("tests"); return; }
+  if (c.i >= c.qs.length) { finish(); return; }
+  const q = Q[c.qs[c.i]], ord = c.orders[c.i], ans = c.answers[c.i];
+  $("qName").textContent = c.name;
+  $("qPts").textContent = c.answers.filter(a => a === 0).length;
+  const st = $("qStreak"); st.innerHTML = `Racha <b>${c.streak || 0}</b>`; st.classList.toggle("hot", (c.streak || 0) >= 3);
+  $("qTime").textContent = mmss((c.el || 0) + (tick ? Date.now() - mark : 0));
+  $("qDots").style.gridTemplateColumns = `repeat(${c.qs.length},minmax(0,1fr))`;
+  $("qDots").innerHTML = c.answers.map((a, k) => `<i class="${a === null ? (k === c.i ? "cur" : "") : a === 0 ? "ok" : "bad"}"></i>`).join("");
+  const card = $("qCard");
+  card.className = "card qcard" + (q.imp ? " isimp" : "");
+  card.innerHTML = `<div class="qnum">Pregunta ${c.i + 1} de ${c.qs.length}${q.imp ? ' <span class="imp">★ Importante</span>' : ""}</div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div class="opts">${ord.map((o, k) => {
+      let cls = "";
+      if (ans !== null) cls = o === 0 ? " ok" : o === ans ? " bad" : " dim";
+      return `<button class="opt${cls}" data-o="${o}" ${ans !== null ? "disabled" : ""}><kbd>${"ABCD"[k]}</kbd><span>${esc(q.o[o])}</span></button>`;
+    }).join("")}</div>
+    ${ans !== null ? `<div class="fb ${ans === 0 ? "ok" : "bad"}"><strong>${ans === 0 ? "¡Correcto! +1 punto" : "Incorrecto · 0 puntos"}</strong><span>${esc(q.e)}</span></div>` : ""}`;
+  const nx = $("qNext");
+  nx.hidden = ans === null;
+  nx.textContent = c.i === c.qs.length - 1 ? "Ver resultado" : "Siguiente";
+}
+
+function answer(o) {
+  const c = S.current; if (!c || c.answers[c.i] !== null) return;
+  const qi = c.qs[c.i], ok = o === 0;
+  c.answers[c.i] = o;
+  S.answered++;
+  const st = S.qs[qi] || { ok: 0, n: 0, l: 0 }; st.n++; if (ok) st.ok++; st.l = ok ? 1 : 0; S.qs[qi] = st;
+  if (ok) { S.correct++; delete S.fails[qi]; c.streak = (c.streak || 0) + 1; c.bestStreak = Math.max(c.bestStreak || 0, c.streak); }
+  else { S.fails[qi] = 1; c.streak = 0; }
+  save(); renderQuiz(); $("qNext").focus();
+}
+
+function finish() {
+  stopClock();
+  const c = S.current;
+  const score = c.answers.filter(a => a === 0).length, total = c.qs.length;
+  S.history.unshift({ id: c.id, name: c.name, score, total, date: Date.now(), time: c.el || 0 });
+  if (/^t\d$/.test(c.id)) { const b = S.best[c.id] || { best: 0, attempts: 0 }; b.attempts++; b.best = Math.max(b.best, score); S.best[c.id] = b; }
+  S.current = null; save();
+  renderResult(c, score, total); show("result");
+}
+
+function renderResult(c, score, total) {
+  const n = nota(score, total), pct = score / total;
+  const col = n >= 5 ? "var(--ok)" : "var(--bad)";
+  const prevBest = S.history.slice(1).filter(h => h.id === c.id).reduce((m, h) => Math.max(m, h.score), -1);
+  $("resBox").innerHTML = `<div class="card res">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="resArc" cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg><div class="in"><b>${score}/${total}</b><small>puntos</small></div></div>
+    <div><h2>${verdict(n)} · ${fmtN(n)}</h2>
+      <p>${esc(c.name)} — ${score === total ? "¡Pleno! Todas bien." : `has acertado ${score} y fallado ${total - score}. Las falladas pasan a «Repasar mis fallos».`}</p>
+      <div class="rstats"><span class="pill">Tiempo <b>${mmss(c.el || 0)}</b></span><span class="pill">Mejor racha <b>${c.bestStreak || 0}</b></span>${prevBest >= 0 && score > prevBest ? `<span class="pill hot">Nuevo récord (antes ${prevBest})</span>` : ""}</div>
+      <div class="acts"><button class="btn" id="again">Repetir este test</button><button class="btn ghost" style="color:var(--ink)" id="back">Volver a los tests</button></div></div></div>
+    <div class="rhead"><h2 class="h2" style="margin:0">Corrección</h2>${score < total ? `<div class="seg" id="revF"><button class="on" data-f="0">Todas</button><button data-f="1">Solo falladas</button></div>` : ""}</div>
+    <div class="rev" id="rev">${c.qs.map((qi, k) => { const q = Q[qi], a = c.answers[k], ok = a === 0;
+      return `<div class="card ri ${ok ? "" : "bad"}"><b>${k + 1}. ${esc(q.q)}</b>${q.imp ? ' <span class="imp">★</span>' : ""}
+        ${ok ? "" : `<p>Tu respuesta: ${esc(q.o[a])}</p>`}<p>Correcta: <b>${esc(q.o[0])}</b></p><p>${esc(q.e)}</p></div>`; }).join("")}</div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const a = $("resArc"); if (a) a.style.strokeDashoffset = 326.7 * (1 - pct); }));
+  $("back").onclick = () => go("tests");
+  $("again").onclick = () => { const p = PRE.find(x => x.id === c.id); p ? startTest(p.id, p.name, p.qs) : startRandom(c.id); };
+  const rf = $("revF");
+  if (rf) rf.onclick = e => { const b = e.target.closest("button"); if (!b) return; rf.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); $("rev").classList.toggle("only-bad", b.dataset.f === "1"); };
+}
+
+// ---------- TARJETAS ----------
+let fcI = 0, fcF = "all";
+const fcList = () => CARDS.map((_, i) => i).filter(i => fcF === "all" || S.cards[i] !== "k");
+function renderCards() {
+  const L = fcList();
+  if (!L.length) { fcF = "all"; document.querySelectorAll("#fcFilter button").forEach(b => b.classList.toggle("on", b.dataset.f === "all")); return renderCards(); }
+  if (!L.includes(fcI)) fcI = L[0];
+  const pos = L.indexOf(fcI), [t, d] = CARDS[fcI], imp = t.includes("★");
+  $("flip").classList.remove("on");
+  $("fcFront").innerHTML = `<small>Concepto ${fcI + 1} de ${CARDS.length}</small><h3>${esc(t.replace(" ★", ""))}</h3>${imp ? '<span class="imp" style="color:#7aa8ff;border-color:#7aa8ff;align-self:flex-start">★ Importante</span>' : ""}<small>Pulsa para ver la respuesta</small>`;
+  $("fcBack").innerHTML = `<small>${esc(t.replace(" ★", ""))}</small><p>${esc(d)}</p>`;
+  $("fcCount").textContent = `${pos + 1} / ${L.length}`;
+  $("fcOk").classList.toggle("on", S.cards[fcI] === "k"); $("fcRep").classList.toggle("on", S.cards[fcI] === "r");
+  $("fcProg").innerHTML = CARDS.map((_, i) => `<button class="${S.cards[i] === "k" ? "k" : S.cards[i] === "r" ? "r" : ""}${i === fcI ? " cur" : ""}" data-c="${i}" aria-label="Tarjeta ${i + 1}"></button>`).join("");
+}
+const fcMove = d => { const L = fcList(); fcI = L[(L.indexOf(fcI) + d + L.length) % L.length]; renderCards(); };
+const fcMark = v => { S.cards[fcI] = v; save(); const L = fcList(); if (L.length) setTimeout(() => fcMove(fcF === "rep" && v === "k" ? 0 : 1), 150); else renderCards(); };
+$("flip").onclick = () => $("flip").classList.toggle("on");
+$("fcPrev").onclick = () => fcMove(-1); $("fcNext").onclick = () => fcMove(1);
+$("fcOk").onclick = () => fcMark("k"); $("fcRep").onclick = () => fcMark("r");
+$("fcProg").onclick = e => { const b = e.target.closest("[data-c]"); if (b) { fcI = +b.dataset.c; if (!fcList().includes(fcI)) { fcF = "all"; document.querySelectorAll("#fcFilter button").forEach(x => x.classList.toggle("on", x.dataset.f === "all")); } renderCards(); } };
+$("fcFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; fcF = b.dataset.f; $("fcFilter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderCards(); };
+
+// ---------- HISTORIAL ----------
+const hsvg = $("hsvg");
+function drawHist() {
+  const W = hsvg.clientWidth, H = hsvg.clientHeight; if (!W) return;
+  const pts = S.history.slice(0, 20).reverse().map(h => nota(h.score, h.total));
+  const css = { getPropertyValue: colr }, line = colr("--line"), soft = colr("--soft"), pen = colr("--pen");
+  const L = 30, R = 12, T0 = 10, B = 24, y = v => T0 + (H - T0 - B) * (1 - v / 10), x = i => pts.length < 2 ? L + (W - L - R) / 2 : L + (W - L - R) * i / (pts.length - 1);
+  let g = [0, 5, 10].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}" ${v === 5 ? 'stroke-dasharray="4 4"' : ""}/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" font-family="Inter" fill="${soft}">${v}</text>`).join("");
+  if (pts.length) {
+    const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
+    g += `<path d="${d} L${x(pts.length - 1)},${y(0)} L${x(0)},${y(0)}Z" fill="${pen}" opacity=".1"/><path d="${d}" fill="none" stroke="${pen}" stroke-width="2.5" stroke-linejoin="round"/>` +
+      pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${v >= 5 ? css.getPropertyValue("--ok") : css.getPropertyValue("--bad")}" stroke="${css.getPropertyValue("--card")}" stroke-width="2"><title>${fmtN(v)}</title></circle>`).join("");
+    const last = pts[pts.length - 1];
+    g += `<text x="${Math.min(x(pts.length - 1), W - R - 4)}" y="${y(last) - 10}" text-anchor="end" font-size="13" font-weight="700" font-family="Inter" fill="${css.getPropertyValue("--ink")}">${fmtN(last)}</text>`;
+  } else g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="14" font-family="Inter" fill="${soft}">Aquí verás tu evolución</text>`;
+  hsvg.innerHTML = g;
+}
+const histRO = new ResizeObserver(drawHist); histRO.observe(hsvg);
+function renderHist() {
+  drawHist();
+  $("hist").innerHTML = S.history.length ? S.history.map(h => {
+    const n = nota(h.score, h.total), d = new Date(h.date);
+    return `<div class="card hi"><div><b>${esc(h.name)}</b><small>${d.toLocaleDateString("es-ES")} · ${d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}${h.time ? " · " + mmss(h.time) : ""}</small></div>
+      <span class="tag ${n >= 5 ? "ok" : "bad"}">${verdict(n)}</span><span class="sc">${h.score}/${h.total} · ${fmtN(n)}</span></div>`;
+  }).join("") : `<div class="card empty">Todavía no has terminado ningún test. ¡Empieza por el Test 1!</div>`;
+  $("danger").innerHTML = S.history.length || S.answered ? `<button class="btn ghost" style="color:var(--bad)" id="clr">Borrar todo el progreso</button>` : "";
+  const b = $("clr");
+  if (b) b.onclick = () => modal("¿Borrar todo?", "Se borran el historial, las estadísticas, el dominio, los fallos y las tarjetas marcadas. No se puede deshacer.", [
+    { label: "Cancelar", ghost: 1 },
+    { label: "Sí, borrar", danger: 1, fn: () => { const o = S.onlyImp; S = blank(); S.onlyImp = o; save(); renderHist(); } }
+  ]);
+}
+
+// ---------- TEORÍA: índice, scrollspy y filtro ----------
+const ths = [...document.querySelectorAll(".th")];
+$("toc").innerHTML = ths.map(a => `<a href="#teoria" data-t="${a.id}" class="${a.classList.contains("isimp") ? "i" : ""}">${esc(a.querySelector("h3").firstChild.textContent.trim())}</a>`).join("");
+$("toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.dataset.t).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
+const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.classList.toggle("on", a.dataset.t === en.target.id)); }), { rootMargin: "-90px 0px -65% 0px" });
+ths.forEach(t => spy.observe(t));
+const oi = $("onlyImp");
+const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
+oi.checked = !!S.onlyImp; applyImp();
+oi.onchange = () => { S.onlyImp = oi.checked; save(); applyImp(); };
+
+// ---------- NAVEGACIÓN ----------
+const VIEWS = ["inicio", "teoria", "tests", "tarjetas", "historial", "quiz", "result"];
+function show(v) {
+  if (v !== "quiz") stopClock();
+  VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
+  const tab = v === "quiz" || v === "result" ? "tests" : v;
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === tab));
+  if (v === "inicio") renderHome();
+  if (v === "tests") renderTests();
+  if (v === "quiz") { renderQuiz(); if (S.current) startClock(); }
+  if (v === "tarjetas") renderCards();
+  if (v === "historial") renderHist();
+  window.scrollTo(0, 0);
+}
+function go(v) {
+  if (v === "quiz" || v === "result") { show(v); return; }
+  if (location.hash.slice(1) === v) show(v); else location.hash = v;
+}
+function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
+window.addEventListener("hashchange", route);
+
+document.addEventListener("click", e => {
+  const pre = e.target.closest("[data-pre]"), rnd = e.target.closest("[data-rnd]"), opt = e.target.closest(".opt"), g = e.target.closest("[data-go]");
+  if (pre) { const p = PRE.find(x => x.id === pre.dataset.pre); startTest(p.id, p.name, p.qs); }
+  else if (rnd && !rnd.disabled) startRandom(rnd.dataset.rnd);
+  else if (opt && !opt.disabled) answer(+opt.dataset.o);
+  else if (g) go("quiz");
+});
+$("qNext").onclick = () => { if (!S.current) return; S.current.i++; save(); if (S.current.i >= S.current.qs.length) finish(); else { renderQuiz(); window.scrollTo(0, 0); } };
+$("qExit").onclick = () => go("tests");
+document.addEventListener("keydown", e => {
+  if ($("modal").classList.contains("on")) { if (e.key === "Escape") $("modal").classList.remove("on"); return; }
+  if (e.target.tagName === "INPUT") return;
+  if ($("v-quiz").classList.contains("on") && S.current) {
+    const k = "abcd".indexOf(e.key.toLowerCase()), btns = [...document.querySelectorAll(".opt")];
+    if (k >= 0 && btns[k] && !btns[k].disabled) answer(+btns[k].dataset.o);
+    else if (e.key === "Enter" && !$("qNext").hidden && document.activeElement !== $("qNext")) $("qNext").click();
+  } else if ($("v-tarjetas").classList.contains("on")) {
+    if (e.key === " ") { e.preventDefault(); $("flip").classList.toggle("on"); }
+    else if (e.key === "ArrowRight") fcMove(1); else if (e.key === "ArrowLeft") fcMove(-1);
+  }
+});
+window.addEventListener("pagehide", stopClock);
+
+route();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
+</body>
+</html>
