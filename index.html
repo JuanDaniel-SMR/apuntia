@@ -664,6 +664,7 @@ function renderPerfil(mode = "in", note = "") {
   const t = $("perfil"), api = A();
   if (!api.configured) { t.innerHTML = `<div class="card gate"><h2>Muy pronto</h2><p>Las cuentas aún no están activadas. Tu progreso se guarda en este dispositivo.</p></div>`; return; }
   if (api.user) {
+    if (!api.profile && !api.profileReady) { t.innerHTML = `<div class="card gate"><h2>Cargando tu cuenta…</h2><p>Un segundo.</p></div>`; return; }
     if (!api.profile) { usernameForm(t); return; }
     const p = api.profile, st = api.stats();
     t.innerHTML = `<div class="card me"><span class="av" style="background:${colorOf(p.username)}">${esc(p.name.charAt(0).toUpperCase())}</span><div><h2>${esc(p.name)}</h2><span>@${esc(p.username)} · ${esc(api.user.email)}</span></div></div>
@@ -909,8 +910,8 @@ async function onAuth() {
     try { offMsg = A().onMessage(onIncoming); } catch (e) {}
     pollT = setInterval(async () => { if (document.hidden) return; const n = FR.incoming.length; await loadFriends(); if (view === "amigos") drawFriends(); if (FR.incoming.length > n) toast("Tienes una solicitud de amistad"); renderTop(); }, 30000);
   } else { FR = { friends: [], incoming: [], outgoing: [] }; dots(); }
-  let justOAuth = false; try { justOAuth = sessionStorage.getItem("apuntia.oauth") === "1"; sessionStorage.removeItem("apuntia.oauth"); } catch (e) {}
-  if (justOAuth && A().user && !A().profile) { location.hash = "perfil"; toast("Elige tu nombre de usuario para terminar"); }
+  let justOAuth = false; if (A().user && A().profileReady) try { justOAuth = sessionStorage.getItem("apuntia.oauth") === "1"; sessionStorage.removeItem("apuntia.oauth"); } catch (e) {}
+  if (justOAuth && !A().profile) { location.hash = "perfil"; toast("Elige tu nombre de usuario para terminar"); }
   renderTop(); renderSoon(); if (view === "agenda") renderAgenda();
   if (view !== "aprender") route();
 }

@@ -77,8 +77,8 @@
         api.user = data.session ? data.session.user : null;
         api.sb.auth.onAuthStateChange((ev, session) => {
           const was = api.user && api.user.id; api.user = session ? session.user : null;
-          if (api.user && api.user.id !== was) { loadProfile().then(() => { pull(); emit(); }); return; }
-          if (!api.user) api.profile = null;
+          if (api.user && api.user.id !== was) { api.profileReady = false; loadProfile().then(() => { pull(); emit(); }); return; }
+          if (!api.user) { api.profile = null; api.profileReady = true; }
           emit();
         });
         if (api.user) { await loadProfile(); await pull(); }
@@ -90,6 +90,7 @@
   });
 
   async function loadProfile() {
+    api.profileReady = false;
     try {
       const { data } = await api.sb.from("profiles").select("*").eq("id", api.user.id).maybeSingle();
       api.profile = data || null;
@@ -98,6 +99,7 @@
         if (m.username) await api.setProfile(m.username, m.name || m.username).catch(() => {});
       } else pushStats();
     } catch (e) { api.profile = null; }
+    api.profileReady = true;
   }
   api.setProfile = async (username, name) => {
     username = String(username).trim().toLowerCase();
