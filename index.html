@@ -368,7 +368,11 @@ const ASIG = [
     { name: "HTTP", icon: "HTTP", c: "#1fbf86", cd: "#149a6a", desc: "Tema 3 · Servidores web, HTTPS y hosts virtuales", href: "redes/http.html", visit: "http", prac: 9, vids: 7 },
     { name: "FTP", icon: "FTP", c: "#2e8bff", cd: "#1c6ed6", desc: "Tema 4 · Transferencia de archivos", href: "redes/ftp.html", key: "ftpEstudio.v1", total: 75, prac: 6, vids: 4 } ] },
   { name: "Tecnologías Web en Entorno Cliente", short: "TWEC", temas: [
-    { name: "CSS", icon: "{ }", c: "#ef4579", cd: "#c62f5f", desc: "UD2 · Selectores, colores, cajas, display…", href: "twec/css.html", key: "cssEstudio.v1", total: 75, prac: 10, vids: 0 } ] }
+    { name: "HTML", icon: "</>", c: "#e8590c", cd: "#ba470a", desc: "UD1 · Etiquetas, enlaces, tablas y formularios", href: "twec/html.html", visit: "html", prac: 0, vids: 0, ej: 12 },
+    { name: "CSS", icon: "{ }", c: "#ef4579", cd: "#c62f5f", desc: "UD2 · Selectores, colores, cajas, display…", href: "twec/css.html", key: "cssEstudio.v1", total: 75, prac: 10, vids: 0, ej: 20 } ] },
+  { name: "Aplicaciones Web", short: "AW", temas: [
+    { name: "Intro AW", icon: "AW", c: "#00a3b4", cd: "#008290", desc: "Tema 1 · Servidor, red, Nginx, SSH y Docker", href: "aw/intro.html", visit: "awintro", prac: 8, vids: 0 },
+    { name: "WordPress", icon: "WP", c: "#2271b1", cd: "#1b5a8e", desc: "Tema 2 · CMS, Docker Compose y administración", href: "aw/wordpress.html", visit: "wordpress", prac: 8, vids: 0 } ] }
 ];
 const GOAL = 1, XP_LVL = 300;
 const NAV = [
@@ -447,7 +451,7 @@ function render() {
     <div class="tg">${a.temas.map(t => `<a class="card tema" href="${t.href}" style="--c:${t.c};--cd:${t.cd}">
       <div class="thd"><div class="tic">${esc(t.icon)}</div><div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div></div>
       ${t.key ? `<div class="tprog"><div class="lab"><span>Dominio del tema</span><span>${t.dom}%</span></div><div class="bar"><i style="width:${t.dom}%"></i></div></div>` : ""}
-      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}<span class="tag">${t.prac} prácticas</span>${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}</div>
+      <div class="tags"><span class="tag">Teoría</span>${t.key ? `<span class="tag">${t.total} preguntas</span>` : ""}${t.prac ? `<span class="tag">${t.prac} prácticas</span>` : ""}${t.vids ? `<span class="tag">${t.vids} vídeos</span>` : ""}${t.ej ? `<span class="tag">${t.ej} de código</span>` : ""}</div>
       <div class="tfoot"><span class="tag ${t.S.current ? "hot" : ""}">${t.S.current ? "Test a medias" : t.best >= 0 ? "Mejor nota " + String(t.best).replace(".", ",") : t.seen ? "Ya lo has visto" : "Sin empezar"}</span><span class="btn">${t.S.current ? "Continuar" : t.seen ? "Repasar" : "Empezar"}</span></div>
     </a>`).join("")}</div>
   </section>`).join("");
@@ -694,11 +698,12 @@ function renderAgenda() {
       <button class="btn" type="button" data-addev="${selDay}" style="width:100%;margin-top:14px">Añadir examen o entrega</button></div></div>`;
 }
 $("agenda").addEventListener("click", e => {
-  const mv = e.target.closest("[data-mv]"), dd = e.target.closest("[data-day]"), add = e.target.closest("[data-addev]"), del = e.target.closest("[data-evdel]"), hc = e.target.closest("[data-hc]"), hd = e.target.closest("[data-hd]"), ha = e.target.closest("[data-hadd]");
+  const mv = e.target.closest("[data-mv]"), dd = e.target.closest("[data-day]"), add = e.target.closest("[data-addev]"), del = e.target.closest("[data-evdel]"), hc = e.target.closest("[data-hc]"), hl = e.target.closest("[data-hload]"), hd = e.target.closest("[data-hd]"), ha = e.target.closest("[data-hadd]");
   if (mv) { calM.setMonth(calM.getMonth() + +mv.dataset.mv); renderAgenda(); }
   else if (dd) { selDay = dd.dataset.day; const d = parseIso(selDay); if (d.getMonth() !== calM.getMonth()) { calM = new Date(d.getFullYear(), d.getMonth(), 1); } renderAgenda(); }
   else if (add) eventForm(add.dataset.addev);
   else if (del) { if (del.dataset.sure) { const A = getAg(); A.events = A.events.filter(x => x.id !== del.dataset.evdel); saveAg(A); renderAgenda(); toast("Borrado"); } else { del.dataset.sure = 1; del.textContent = "¿?"; del.title = "Pulsa otra vez para borrar"; } }
+  else if (hl) { saveHor({ slots: H2SMR.map(x => Object.assign({}, x)) }); renderAgenda(); toast("Horario cargado"); }
   else if (hd) { horDay = +hd.dataset.hd; renderAgenda(); }
   else if (hc) classForm(+hc.dataset.hc);
   else if (ha) classForm(-1, +ha.dataset.hadd);
@@ -730,13 +735,28 @@ function eventForm(date) {
 
 // ---------- AGENDA: horario ----------
 const HCOL = ["#2e8bff", "#ef4579", "#ff8a3d", "#8a63d2", "#1fbf86", "#e0a21c", "#00a3b4", "#64757f"];
-const DEFAULT_HOR = window.APUNTIA_HORARIO || [];
+const H2SMR = (() => {
+  const C = { "Servicios en Red": "#2e8bff", "Seguridad Informática": "#8a63d2", "Sistemas Operativos en Red": "#ff8a3d", "Aplicaciones Web": "#1fbf86", "Inglés Profesional": "#e0a21c", "Itinerario para la Empleabilidad": "#00a3b4", "Optativa": "#64757f", "Proyecto Intermodular": "#ef4579" };
+  const D = [
+    ["Servicios en Red", "Servicios en Red", "Optativa", "Seguridad Informática", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
+    ["Seguridad Informática", "Seguridad Informática", "Aplicaciones Web", "Inglés Profesional", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
+    ["Itinerario para la Empleabilidad", "Optativa", "Proyecto Intermodular", "Aplicaciones Web", "Sistemas Operativos en Red", "Sistemas Operativos en Red"],
+    ["Inglés Profesional", "Servicios en Red", "Servicios en Red", "Proyecto Intermodular", "Seguridad Informática", "Itinerario para la Empleabilidad"],
+    ["Servicios en Red", "Servicios en Red", "Itinerario para la Empleabilidad", "Optativa", "Aplicaciones Web", "Aplicaciones Web"]];
+  const ST = ["08:15", "09:15", "10:15", "11:45", "12:45", "13:45"], EN = ["09:15", "10:15", "11:15", "12:45", "13:45", "14:45"], out = [];
+  D.forEach((row, d) => {
+    row.forEach((sub, i) => { const last = out[out.length - 1]; if (last && last.d === d && last.subject === sub && last.end === ST[i]) last.end = EN[i]; else out.push({ d, start: ST[i], end: EN[i], subject: sub, room: "", color: C[sub] }); });
+    out.push({ d, start: "11:15", end: "11:45", subject: "Recreo", rec: true });
+  });
+  return out;
+})();
+const DEFAULT_HOR = [];
 const getHor = () => { const h = load("apuntia.horario"); if (!h.slots) h.slots = DEFAULT_HOR.map(x => Object.assign({}, x)); return h; };
 const saveHor = h => { try { localStorage.setItem("apuntia.horario", JSON.stringify(h)); } catch (e) {} };
 let horDay = Math.min(4, Math.max(0, (new Date().getDay() + 6) % 7));
 function renderHorario(t) {
   const H = getHor(), now = new Date(), wd = (now.getDay() + 6) % 7, hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-  if (!H.slots.length) { t.innerHTML = `<div class="card hempty"><h2 style="color:var(--ink);margin-bottom:6px">Aún no hay horario</h2><p>Añade tus clases una a una y se verán aquí cada día.</p><button class="btn" type="button" data-hadd="${horDay}">Añadir una clase</button></div>`; return; }
+  if (!H.slots.length) { t.innerHTML = `<div class="card hempty"><h2 style="color:var(--ink);margin-bottom:6px">Aún no hay horario</h2><p>¿Estás en 2º de SMR en el IES Salmedina? Carga el horario del curso con un toque, o añade tus clases una a una.</p><button class="btn" type="button" data-hload="1">Cargar horario de 2º SMR</button><button class="btn ghost" type="button" data-hadd="${horDay}" style="margin-top:10px">Añadir una clase</button></div>`; return; }
   t.innerHTML = `<div class="hdays">${DIAS.map((d, i) => `<button type="button" data-hd="${i}" class="${i === horDay ? "on" : ""}">${d.slice(0, 3)}</button>`).join("")}</div>
     <div class="hor">${DIAS.map((d, i) => {
       const S = H.slots.map((s, k) => Object.assign({ k }, s)).filter(s => s.d === i).sort((a, b) => a.start.localeCompare(b.start));

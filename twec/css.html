@@ -71,6 +71,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
+      <a href="#ejercicios" data-v="ejercicios">Código</a>
       <a href="#tests" data-v="tests">Tests</a>
       <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
       <a href="#historial" data-v="historial">Historial</a>
@@ -146,6 +147,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
   <div class="band" style="padding-bottom:0"><div class="wrap"><div class="choose">
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>Apuntes resumidos, tests y tarjetas</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>10 prácticas de Moodle</span></span></a>
+    <a href="#ejercicios"><span class="ci" style="background:#04161d"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span><span><b>Escribe código</b><span>20 ejercicios: escribe el CSS y se comprueba solo</span></span></a>
   </div></div></div>
   <div class="band"><div class="wrap dash">
     <div>
@@ -440,6 +442,13 @@ header   { position: sticky; top: 0; z-index: 10; }
   <div class="band"><div class="wrap">
     <h2 class="h2">Práctica</h2><p class="lead">Las prácticas del Moodle de la asignatura.</p>
     <div id="practica"></div>
+  </div></div>
+</section>
+
+<section class="view" id="v-ejercicios">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Escribe código</h2><p class="lead">Cada ejercicio te pide algo («ponle fondo azul», «centra la caja»…). Escribe el CSS, mira el resultado al momento y pulsa «Comprobar».</p>
+    <div id="ejercicios"></div>
   </div></div>
 </section>
 
@@ -969,7 +978,7 @@ oi.checked = !!S.onlyImp; applyImp();
 oi.onchange = () => { S.onlyImp = oi.checked; save(); applyImp(); };
 
 // ---------- NAVEGACIÓN ----------
-const VIEWS = ["inicio", "teoria", "practica", "tests", "tarjetas", "historial", "quiz", "result"];
+const VIEWS = ["inicio", "teoria", "practica", "ejercicios", "tests", "tarjetas", "historial", "quiz", "result"];
 function show(v) {
   if (v !== "quiz") stopClock();
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
@@ -986,7 +995,7 @@ function go(v) {
   if (v === "quiz" || v === "result") { show(v); return; }
   if (location.hash.slice(1) === v) show(v); else location.hash = v;
 }
-function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "practica", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
+function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "practica", "ejercicios", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
 window.addEventListener("hashchange", route);
 
 document.addEventListener("click", e => {
@@ -1017,6 +1026,8 @@ route();
 </script>
 <script>window.PRACTICA = {"course": "Tecnologías Web en Entorno Cliente", "items": [{"t": "UD2T1 · Selectores CSS", "d": "Crea estilos.css para la web de SamleOffice usando selectores de etiqueta, ID, clase, múltiples y combinados.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=477659"}, {"t": "UD2T2 · Insertar hojas de estilo", "d": "Una página con estilos en línea, internos y externos, y pruebas del orden de cascada.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=480751"}, {"t": "UD2T3 · Colores", "d": "Da color a un formulario con color, background-color y border-color, :hover y :focus, usando nombre, hex, rgb, rgba y hsl.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=487481"}, {"t": "UD2T4 · Fondos", "d": "Fondos de color, imagen fija, patrón repetido, icono posicionado y diferencia entre opacity y rgba().", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=490410"}, {"t": "UD2T5 · Bordes y dimensiones", "d": "Catálogo de tarjetas con distintos bordes, bordes por lado, border-radius y tamaños en px y %.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=499185"}, {"t": "UD2T6 · Modelo de cajas", "d": "Márgenes, rellenos, margin: auto y comparación entre content-box y border-box.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=502608"}, {"t": "UD2T7 · Textos y fuentes", "d": "Diseño tipográfico de SalmeOffice con propiedades text y font, sombra y una fuente de Google Fonts.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=508116"}, {"t": "UD2T8 · Tablas", "d": "Reproduce una tabla a partir de una imagen, con filas alternas y efecto al pasar el ratón.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=511274"}, {"t": "UD2T9 · Enlaces, listas e iconos", "d": "Menú con estados de enlace, lista de servicios, botones hechos con enlaces e iconos de una biblioteca externa.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=514376"}, {"t": "UD2T10 · Position, display y unidades", "d": "Maqueta con menú horizontal, tarjetas en dos columnas, panel lateral, cabecera sticky y aviso fijo, sin float, flex ni grid.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=517003"}], "videos": []};</script>
 <script src="../assets/practica.js" defer></script>
+<script src="ej-css.js"></script>
+<script src="../assets/ejercicios.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>
