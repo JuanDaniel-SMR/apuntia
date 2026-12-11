@@ -404,6 +404,25 @@ a:active { color: orange; }  /* mientras se pulsa */
     <p class="note"><code>visibility: hidden</code> también oculta, pero <b>conserva el hueco</b>.</p>
   </article>
 
+  <article class="th card" id="t-flex"><h3>Flexbox</h3>
+    <p>Con <code>display: flex</code> en el <b>contenedor</b> (el padre), sus <b>hijos</b> se colocan en fila, uno al lado del otro. Las demás propiedades se le ponen al contenedor para decidir cómo se reparten.</p>
+    <table class="tb">
+      <tr><td><code>display: flex</code></td><td>Convierte al padre en contenedor flexible: los hijos se ponen <span class="pen">en fila</span></td></tr>
+      <tr><td><code>flex-direction</code></td><td><code>row</code> (fila, por defecto) o <code>column</code> (columna)</td></tr>
+      <tr><td><code>gap</code></td><td><span class="pen">Hueco entre los hijos</span>: <code>gap: 20px</code></td></tr>
+      <tr><td><code>justify-content</code></td><td>Reparto en <b>horizontal</b> (en fila): <code>center</code>, <code>space-between</code>, <code>space-around</code>, <code>flex-start</code>, <code>flex-end</code></td></tr>
+      <tr><td><code>align-items</code></td><td>Colocación en <b>vertical</b> (en fila): <code>center</code>, <code>flex-start</code>, <code>flex-end</code>, <code>stretch</code></td></tr>
+      <tr><td><code>flex-wrap</code></td><td><code>wrap</code>: si no caben, bajan a otra línea</td></tr>
+      <tr><td><code>flex</code></td><td>En un <b>hijo</b>: <code>flex: 1</code> hace que todos los hijos ocupen lo mismo y llenen el hueco</td></tr>
+    </table>
+<pre>.galeria { display: flex; gap: 20px; }          /* hijos en fila con 20px entre ellos */
+.galeria .caja { flex: 1; }                     /* todas igual de anchas */
+
+.centro { display: flex; justify-content: center; align-items: center; height: 200px; }
+/* centra el hijo en horizontal y en vertical */</pre>
+    <p class="note">Truco: <b>justify</b> = el eje de la fila (horizontal) · <b>align</b> = el otro eje (vertical).</p>
+  </article>
+
   <article class="th card isimp" id="t-position"><h3>Position y z-index <span class="imp">★ ENTRA</span></h3>
     <table class="tb">
       <tr><td><code>static</code></td><td><span class="pen">Por defecto</span>. Orden normal; top/left no le afectan</td></tr>
@@ -432,6 +451,19 @@ header   { position: sticky; top: 0; z-index: 10; }
       <tr><td><code>vh</code></td><td>1% del <b>alto</b> de la ventana</td></tr>
       <tr><td><code>vmin</code> / <code>vmax</code></td><td>1% del lado menor / mayor de la ventana</td></tr>
     </table>
+  </article>
+
+  <article class="th card" id="t-extra"><h3>Otras propiedades útiles</h3>
+    <table class="tb">
+      <tr><td><code>cursor</code></td><td>La forma del ratón encima del elemento: <span class="pen"><code>pointer</code></span> (la manita de los enlaces), <code>default</code>, <code>text</code>, <code>not-allowed</code></td></tr>
+      <tr><td><code>float</code></td><td>Saca el elemento a la <code>left</code> o <code>right</code> y el texto lo rodea (típico en imágenes)</td></tr>
+      <tr><td><code>clear</code></td><td><code>both</code>: el elemento ya no se pone al lado de los flotantes, baja debajo</td></tr>
+      <tr><td><code>box-shadow</code></td><td>Sombra de la caja: <code>0 4px 10px gray</code> (x, y, desenfoque, color)</td></tr>
+      <tr><td><code>transition</code></td><td>Hace que un cambio (por ejemplo en <code>:hover</code>) sea suave: <code>transition: 0.3s</code></td></tr>
+    </table>
+<pre>button { cursor: pointer; }                   /* manita al pasar por encima */
+img.izq { float: left; margin-right: 10px; }  /* el texto rodea la imagen */
+.tarjeta { box-shadow: 0 4px 10px gray; }</pre>
   </article>
       </div>
     </div>
@@ -1052,6 +1084,7 @@ route();
 <script>window.PRACTICA = {"course": "Tecnologías Web en Entorno Cliente", "items": [{"t": "UD2T1 · Selectores CSS", "d": "Crea estilos.css para la web de SamleOffice usando selectores de etiqueta, ID, clase, múltiples y combinados.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=477659"}, {"t": "UD2T2 · Insertar hojas de estilo", "d": "Una página con estilos en línea, internos y externos, y pruebas del orden de cascada.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=480751"}, {"t": "UD2T3 · Colores", "d": "Da color a un formulario con color, background-color y border-color, :hover y :focus, usando nombre, hex, rgb, rgba y hsl.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=487481"}, {"t": "UD2T4 · Fondos", "d": "Fondos de color, imagen fija, patrón repetido, icono posicionado y diferencia entre opacity y rgba().", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=490410"}, {"t": "UD2T5 · Bordes y dimensiones", "d": "Catálogo de tarjetas con distintos bordes, bordes por lado, border-radius y tamaños en px y %.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=499185"}, {"t": "UD2T6 · Modelo de cajas", "d": "Márgenes, rellenos, margin: auto y comparación entre content-box y border-box.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=502608"}, {"t": "UD2T7 · Textos y fuentes", "d": "Diseño tipográfico de SalmeOffice con propiedades text y font, sombra y una fuente de Google Fonts.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=508116"}, {"t": "UD2T8 · Tablas", "d": "Reproduce una tabla a partir de una imagen, con filas alternas y efecto al pasar el ratón.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=511274"}, {"t": "UD2T9 · Enlaces, listas e iconos", "d": "Menú con estados de enlace, lista de servicios, botones hechos con enlaces e iconos de una biblioteca externa.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=514376"}, {"t": "UD2T10 · Position, display y unidades", "d": "Maqueta con menú horizontal, tarjetas en dos columnas, panel lateral, cabecera sticky y aviso fijo, sin float, flex ni grid.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=517003"}], "videos": []};</script>
 <script src="../assets/practica.js" defer></script>
 <script src="ej-css.js"></script>
+<script src="../assets/explica.js" defer></script>
 <script src="../assets/ejercicios.js" defer></script>
 <script src="desarrolla.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>

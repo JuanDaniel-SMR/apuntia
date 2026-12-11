@@ -12,7 +12,7 @@
   const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
   // ================= DATOS · A MEMORIA =================
-  // [pregunta, respuestas aceptadas, respuesta que se enseña, por qué]
+  // [pregunta, respuestas aceptadas, respuesta que se enseña, por qué, (apartados de teoría para «Explícamelo», opcional)]
   const MEM = [
     ["Propiedad para el color de las letras", ["color"], "color", "Sin «text-» ni «font-»: es simplemente color."],
     ["Propiedad para el color de fondo", ["background-color"], "background-color", "background-* son todas las de fondo; -color, el color."],
@@ -25,7 +25,7 @@
     ["Propiedad que vuelve transparente el elemento ENTERO", ["opacity"], "opacity", "De 0 (invisible) a 1 (normal). Afecta también al texto."],
     ["Formato de color con transparencia (nombre de la función)", ["rgba", "rgba()"], "rgba()", "rgb + a de alfa: rgba(255, 0, 0, 0.5)."],
     ["Formato de color con tono, saturación y luminosidad", ["hsl", "hsl()"], "hsl()", "hsl(tono en grados, saturación %, luminosidad %)."],
-    ["El blanco en hexadecimal", ["#ffffff", "#fff"], "#ffffff", "FF al máximo en rojo, verde y azul = blanco."],
+    ["El blanco en hexadecimal", ["#ffffff", "#fff"], "#ffffff", "FF al máximo en rojo, verde y azul = blanco.", ["t-color"]],
     ["El negro en rgb()", ["rgb(0,0,0)"], "rgb(0, 0, 0)", "Nada de rojo, verde ni azul = negro."],
     ["Propiedad que elige el tipo de letra", ["font-family"], "font-family", "Se ponen varias por si falta la primera: Arial, sans-serif."],
     ["Propiedad que cambia el tamaño de letra", ["font-size"], "font-size", "font-size: 18px;"],
@@ -45,19 +45,19 @@
     ["Espacio de DENTRO (entre contenido y borde)", ["padding"], "padding", "padding = relleno. margin es el de fuera."],
     ["Espacio de FUERA (entre la caja y las demás)", ["margin"], "margin", "margin = margen exterior."],
     ["Centra horizontalmente una caja con ancho (propiedad: valor)", ["margin:0auto", "margin:auto"], "margin: 0 auto", "auto reparte el hueco a izquierda y derecha."],
-    ["Orden de los lados con 4 valores (en inglés o en español)", ["toprightbottomleft", "arribaderechaabajoizquierda"], "arriba, derecha, abajo, izquierda", "Como las agujas del reloj. Truco: TRouBLe."],
-    ["En padding: 5px 15px, ¿cuánto hay a la derecha?", ["15px", "15"], "15px", "1.º valor arriba/abajo, 2.º izquierda/derecha."],
-    ["box-sizing en el que el width ya incluye padding y borde", ["border-box", "box-sizing:border-box"], "border-box", "El ancho que escribes es el que se ve."],
+    ["Orden de los lados con 4 valores (en inglés o en español)", ["toprightbottomleft", "arribaderechaabajoizquierda"], "arriba, derecha, abajo, izquierda", "Como las agujas del reloj. Truco: TRouBLe.", ["t-cajas"]],
+    ["En padding: 5px 15px, ¿cuánto hay a la derecha?", ["15px", "15"], "15px", "1.º valor arriba/abajo, 2.º izquierda/derecha.", ["t-cajas"]],
+    ["box-sizing en el que el width ya incluye padding y borde", ["border-box", "box-sizing:border-box"], "border-box", "El ancho que escribes es el que se ve.", ["t-cajas"]],
     ["box-sizing que viene por defecto", ["content-box", "box-sizing:content-box"], "content-box", "El width es solo el contenido: padding y borde se suman."],
-    ["content-box: width 100px + padding 10px + borde 2px. ¿Ancho total?", ["124px", "124"], "124px", "100 + 10·2 + 2·2 = 124. Hay que contar los dos lados."],
+    ["content-box: width 100px + padding 10px + borde 2px. ¿Ancho total?", ["124px", "124"], "124px", "100 + 10·2 + 2·2 = 124. Hay que contar los dos lados.", ["t-cajas"]],
     ["Propiedad que redondea las esquinas", ["border-radius"], "border-radius", "Con 50% un cuadrado se vuelve círculo."],
     ["Estilo de borde con línea continua", ["solid"], "solid", "dashed = rayas, dotted = puntos, double = doble."],
     ["Estilo de borde de puntos", ["dotted"], "dotted", "dot = punto."],
     ["Estilo de borde de rayas", ["dashed"], "dashed", "dash = guion, raya."],
     ["Propiedad para poner borde SOLO abajo", ["border-bottom"], "border-bottom", "También border-top, border-left y border-right."],
     ["Propiedad que limita el ancho máximo", ["max-width"], "max-width", "Típico: max-width: 100%; en imágenes."],
-    ["Símbolo para seleccionar una clase", ["."], ". (punto)", ".oferta selecciona class=\"oferta\"."],
-    ["Símbolo para seleccionar un id", ["#"], "# (almohadilla)", "#cabecera selecciona id=\"cabecera\"."],
+    ["Símbolo para seleccionar una clase", ["."], ". (punto)", ".oferta selecciona class=\"oferta\".", ["t-selec"]],
+    ["Símbolo para seleccionar un id", ["#"], "# (almohadilla)", "#cabecera selecciona id=\"cabecera\".", ["t-selec"]],
     ["Selector que coge TODOS los elementos", ["*"], "*", "Selector universal."],
     ["Selector de los p que están DENTRO de .pie", [".piep"], ".pie p", "El espacio significa «que está dentro de»."],
     ["Mismo estilo para h2 y h3 en una regla", ["h2,h3", "h3,h2"], "h2, h3", "La coma agrupa selectores."],
@@ -66,8 +66,8 @@
     ["Pseudoclase del campo en el que estás escribiendo", [":focus", "focus"], ":focus", "Se activa al pulsar en el campo o llegar con Tab."],
     ["Pseudoclase de los enlaces ya visitados", [":visited", "visited"], ":visited", "Orden de los enlaces: LoVe HAte (link, visited, hover, active)."],
     ["Display: línea nueva y todo el ancho", ["block", "display:block"], "block", "div, p, h1… son de bloque."],
-    ["Display en línea que NO acepta width ni height", ["inline", "display:inline"], "inline", "span, a, strong… son inline."],
-    ["Display en línea que SÍ acepta width y height", ["inline-block", "display:inline-block"], "inline-block", "Lo mejor de los dos: en línea y con medidas."],
+    ["Display en línea que NO acepta width ni height", ["inline", "display:inline"], "inline", "span, a, strong… son inline.", ["t-display"]],
+    ["Display en línea que SÍ acepta width y height", ["inline-block", "display:inline-block"], "inline-block", "Lo mejor de los dos: en línea y con medidas.", ["t-display"]],
     ["Oculta algo pero deja su hueco (propiedad: valor)", ["visibility:hidden"], "visibility: hidden", "display: none, en cambio, no deja hueco."],
     ["Oculta algo SIN dejar hueco (propiedad: valor)", ["display:none"], "display: none", "Como si no existiera."],
     ["position que viene por defecto", ["static"], "static", "Con static, top y left no hacen nada."],
@@ -81,9 +81,9 @@
     ["Unidad relativa a la letra del html (la raíz)", ["rem", "1rem"], "rem", "r de root: normalmente 1rem = 16px."],
     ["Unidad relativa a la letra del padre", ["em", "1em"], "em", "Si el padre tiene 20px, 1.5em = 30px."],
     ["Escribe una unidad ABSOLUTA", ["px", "cm", "mm", "pt", "in", "pc"], "px (o cm, mm, pt…)", "Las absolutas siempre miden lo mismo."],
-    ["width: 50% es el 50 % de…", ["padre", "elpadre", "delpadre", "contenedor", "elcontenedor", "delcontenedor"], "del padre", "Los % de width se calculan con el ancho del contenedor."],
+    ["width: 50% es el 50 % de…", ["padre", "elpadre", "delpadre", "contenedor", "elcontenedor", "delcontenedor"], "del padre", "Los % de width se calculan con el ancho del contenedor.", ["t-unidades"]],
     ["Etiqueta HTML que enlaza un archivo .css", ["link"], "<link>", "<link rel=\"stylesheet\" href=\"estilos.css\">"],
-    ["¿Qué estilos ganan siempre: en línea, internos o externos?", ["enlinea", "linea", "inline", "losenlinea"], "en línea", "El atributo style de la etiqueta gana a <style> y al .css."]
+    ["¿Qué estilos ganan siempre: en línea, internos o externos?", ["enlinea", "linea", "inline", "losenlinea"], "en línea", "El atributo style de la etiqueta gana a <style> y al .css.", ["t-intro"]]
   ];
 
   // ================= DATOS · RETOS EN DIRECTO =================
@@ -425,13 +425,13 @@
   function memAsk() {
     if (!M.queue.length) return memEnd();
     if (!document.getElementById("dvCard")) box.innerHTML = memShell();
-    const i = M.queue[0], q = MEM[i]; M.phase = "ask";
+    const i = M.queue[0], q = MEM[i]; M.phase = "ask"; M.cur = i;
     document.getElementById("dvBar").style.width = M.done.size / M.pool.length * 100 + "%";
     document.getElementById("dvCard").innerHTML = `<div class="lab">${M.done.size + 1 > M.pool.length ? M.pool.length : M.done.size + 1} de ${M.pool.length}${M.fails[i] ? " · ¡otra vez esta!" : ""}</div>
       <h3>${esc(q[0])}</h3>
       <input class="dv-in" id="dvIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe aquí…">
       <div class="dv-row"><button type="button" class="btn" data-mcheck>Comprobar</button></div>
-      <div class="dv-row"><button type="button" class="btn ghost" data-mhint>Pista</button><button type="button" class="btn ghost" data-mgive>No me la sé</button></div>
+      <div class="dv-row"><button type="button" class="btn ghost" data-mhint>Pista</button><button type="button" class="btn ghost" data-mgive>No me la sé</button>${window.EXPLICA ? `<button type="button" class="btn ghost xp-btn" data-mexp>Explícamelo</button>` : ""}</div>
       <div id="dvFb"></div>`;
     const inp = document.getElementById("dvIn"); inp.focus();
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); memCheck(); } });
@@ -442,7 +442,8 @@
     const inp = document.getElementById("dvIn"); inp.disabled = true; inp.classList.add(cls === "ok" ? "ok" : "bad");
     document.getElementById("dvFb").innerHTML = `<div class="dv-fb ${cls}">${html}</div>`;
     const acts = document.getElementById("dvCard").querySelectorAll(".dv-row");
-    acts[0].innerHTML = `<button type="button" class="btn" data-mnext>Siguiente</button>`; acts[1].innerHTML = "";
+    acts[0].innerHTML = `<button type="button" class="btn" data-mnext>Siguiente</button>`;
+    acts[1].innerHTML = window.EXPLICA ? `<button type="button" class="btn ghost xp-btn" data-mexp>Explícamelo</button>` : "";
     acts[0].querySelector("button").focus();
     document.getElementById("dvBar").style.width = M.done.size / M.pool.length * 100 + "%";
   }
@@ -565,7 +566,7 @@
           <div class="dv-pane"><span>Comprobaciones</span><div class="dv-checks">
             <div class="dv-cmeter"><div class="dv-pbar"><i id="dvCBar" style="width:0"></i></div><span id="dvCNum">0/0</span></div>
             <div class="dv-warn" id="dvWarn"></div><div id="dvCk" style="display:grid;gap:8px"></div><div id="dvWin"></div>
-            <div class="dv-acts"><button type="button" class="btn ghost" data-rhint>Pista</button><button type="button" class="btn ghost" data-rsol>Ver solución</button></div>
+            <div class="dv-acts"><button type="button" class="btn ghost" data-rhint>Pista</button>${window.EXPLICA ? `<button type="button" class="btn ghost xp-btn" data-rexp>Explícamelo</button>` : ""}<button type="button" class="btn ghost" data-rsol>Ver solución</button></div>
             <div id="dvHelp"></div>
           </div></div>
         </div>
@@ -629,6 +630,12 @@
     if (b.hasAttribute("data-mhint")) return memHint();
     if (b.hasAttribute("data-mgive")) { if (M.phase === "ask") memWrong("Tranqui, para eso estamos."); return; }
     if (b.hasAttribute("data-mredo")) return memStart("", M.redo);
+    if (b.hasAttribute("data-mexp") && window.EXPLICA) { // si aún no ha contestado, cuenta como «no me la sé»
+      const q = MEM[M.cur];
+      if (M.phase === "ask") memWrong("Tranqui, para eso estamos.");
+      return EXPLICA.open({ lang: "text", code: q[2], ask: q[0], ids: q[4], title: q[0] });
+    }
+    if (b.hasAttribute("data-rexp") && window.EXPLICA) { const r = RETOS[cur]; return EXPLICA.open({ lang: "css", code: r.sol, ids: r.teoria, title: r.t.replace(/^Tipo examen · /, "") }); }
     if (b.hasAttribute("data-rhint")) { const i = cur; document.getElementById("dvHelp").innerHTML = `<div class="dv-fb hint">💡 ${esc(RETOS[i].hint)}</div>`; return; }
     if (b.hasAttribute("data-rsol")) {
       const i = cur, h = document.getElementById("dvHelp");
@@ -637,6 +644,7 @@
     }
   });
   document.addEventListener("keydown", e => {
+    if (window.EXPLICA && EXPLICA.isOpen()) return;
     if (view === "mem" && M && M.phase === "shown" && e.key === "Enter" && !(document.activeElement && document.activeElement.matches("button"))) { e.preventDefault(); memAsk(); }
   });
   // al salir de la pestaña se para el cronómetro del reto

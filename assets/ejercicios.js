@@ -1,6 +1,7 @@
 // Apuntia · vista "Ejercicios": escribes el código y se comprueba solo.
 // Cada página define window.EJERCICIOS = { id, lang: "css" | "html", base, items: [...] } y tiene un <div id="ejercicios"></div>.
-// Cada ejercicio: { t, enun, html (solo css), start, sol, hint, checks: [...] }
+// Cada ejercicio: { t, enun, html (solo css), start, sol, hint, checks: [...], teoria?: ["t-…"] }
+// El botón «Explícamelo» (assets/explica.js) abre la teoría justa del ejercicio; teoria fuerza los apartados.
 // Comprobaciones:
 //   { s: "h1", p: "color", v: "red", m: "texto" }   estilo calculado igual a v
 //   { s: "h1", p: "background-color", any: true }    distinto del valor por defecto
@@ -94,7 +95,7 @@
           ${E.lang === "css" ? `<pre class="ej-pre" aria-label="HTML del ejercicio">${esc(it.html.trim())}</pre>` : ""}</div>
         <div class="ej-pane"><span>Resultado</span><iframe class="ej-frame" id="ejFrame" title="Resultado" sandbox="allow-same-origin"></iframe></div>
       </div>
-      <div class="ej-acts"><button type="button" class="btn" data-check>Comprobar</button><button type="button" class="btn ghost" data-hint>Pista</button></div>
+      <div class="ej-acts"><button type="button" class="btn" data-check>Comprobar</button><button type="button" class="btn ghost" data-hint>Pista</button>${window.EXPLICA ? `<button type="button" class="btn ghost xp-btn" data-explica>Explícamelo</button>` : ""}</div>
       <div id="ejOut"></div>`;
     const ta = document.getElementById("ejCode"), fr = document.getElementById("ejFrame");
     let tm;
@@ -164,6 +165,7 @@
     if (e.target.closest("[data-back]")) { cur = -1; list(); window.scrollTo(0, box.getBoundingClientRect().top + scrollY - 90); return; }
     if (e.target.closest("[data-check]")) return check();
     if (e.target.closest("[data-next]")) return open(cur + 1);
+    if (e.target.closest("[data-explica]") && window.EXPLICA) { const it = items[cur]; return EXPLICA.open({ lang: E.lang, code: it.sol, ids: it.teoria, title: it.t.replace(/^PROYECTO \d+ · /, "") }); }
     if (e.target.closest("[data-hint]")) {
       const out = document.getElementById("ejOut"); if (out.querySelector(".ej-hint")) return;
       out.insertAdjacentHTML("afterbegin", `<div class="ej-hint">💡 ${items[cur].hint}</div>`);
