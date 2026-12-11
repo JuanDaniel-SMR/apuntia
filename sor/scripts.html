@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shell Scripts · Apuntia</title>
-<meta name="claude:search" content="Apuntia: apuntes de Shell Scripts (Sistemas Operativos en Red, 2º SMR) con teoría por apartados y las prácticas de Moodle.">
+<meta name="claude:search" content="Apuntia: apuntes de Shell Scripts (Sistemas Operativos en Red, 2º SMR) con teoría por apartados, las prácticas de Moodle y ejercicios de scripts que se ejecutan y se comprueban en el navegador.">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#2f9e44">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +70,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
+      <a href="#codigo" data-v="codigo">Código</a>
     </nav>
   </div>
 </div>
@@ -125,6 +126,8 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>Variables, parámetros, if, case, for y while</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>12 prácticas de Moodle</span></span></a>
+    <a href="#codigo"><span class="ci" style="background:#04161d"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4fd69a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7l5 5-5 5"/><path d="M12 18h7"/></svg></span><span><b>Código</b><span>33 scripts para escribir y ejecutar aquí mismo</span></span></a>
+
     
   </div></div></div>
   <div style="height:40px"></div>
@@ -325,6 +328,14 @@ saludar Juan</pre>
   </div></div>
 </section>
 
+<!-- ================= CÓDIGO ================= -->
+<section class="view" id="v-codigo">
+  <div class="band"><div class="wrap">
+    <h2 class="h2">Código</h2><p class="lead">Escribe el script, pruébalo en la terminal (si usa <code>read</code>, escribes las respuestas ahí mismo) y pulsa «Comprobar». Son los tipos de ejercicio de clase y de la prueba de examen.</p>
+    <div id="scriptsEj"></div>
+  </div></div>
+</section>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -339,7 +350,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica"];
+const VIEWS = ["inicio", "teoria", "practica", "codigo"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
@@ -352,6 +363,11 @@ try { const v = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); v["s
 </script>
 <script>window.PRACTICA = {"course": "Sistemas Operativos en Red", "items": [{"t": "Apuntes · Shell Scripts", "d": "Variables, read, if, test, case y bucles.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=303695", "files": ["Shell Scripts.pdf"]}, {"t": "Ejercicios propuestos I", "d": "El documento con los ejercicios de scripts.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=303700", "files": ["ejerciciosPropuestos.odt"]}, {"t": "Entrega · Ejercicios 1-5", "d": "Primeros scripts de los ejercicios propuestos.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=447307"}, {"t": "Entrega · Ejercicios 8-11", "d": "Scripts con condiciones y parámetros.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=448481"}, {"t": "Entrega · Ejercicios WHILE", "d": "Scripts con bucles while.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=460785"}, {"t": "Entrega · script7bis.sh", "d": "Variante del ejercicio 7.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=467487"}, {"t": "Prueba de examen de scripts (04-11)", "d": "Simulacro del examen.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=470198"}, {"t": "Entrega · Scripts while", "d": "Más ejercicios de bucles.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=481946"}, {"t": "Ejercicio 13 · Calculadora", "d": "Script con menú (case) que hace operaciones.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=482043"}, {"t": "Relación de ejercicios propuestos II", "d": "Repaso de scripts.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=483249"}, {"t": "Recursos del examen: «chuleta»", "d": "Resumen de comandos y scripts para el examen.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=492012", "files": ["RecursosScripts.zip"]}, {"t": "Ejercicios de la prueba de examen", "d": "Enunciados del simulacro.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=492038"}]};</script>
 <script src="../assets/practica.js" defer></script>
+<script src="../assets/bash.js"></script>
+<script src="ej-scripts.js"></script>
+<script src="../assets/explica.js" defer></script>
+<script src="../assets/scripts-ej.js" defer></script>
+<script src="../assets/fx.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>
