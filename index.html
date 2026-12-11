@@ -516,6 +516,7 @@ function render() {
   });
   let codigo = 0; try { const E = JSON.parse(localStorage.getItem("apuntia.ej")) || {}; Object.values(E).forEach(set => Object.values(set || {}).forEach(ts => { codigo++; if (ts > 1) days.add(day(ts)); })); } catch (e) {}
   xp += codigo * 15;
+  try { const Mm = JSON.parse(localStorage.getItem("apuntia.mem")) || {}; Object.values(Mm).forEach(set => Object.values(set || {}).forEach(ts => { xp += 5; if (ts > 1) days.add(day(ts)); })); } catch (e) {}
   let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
   while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
   const lvl = Math.floor(xp / XP_LVL) + 1, inLvl = xp % XP_LVL;

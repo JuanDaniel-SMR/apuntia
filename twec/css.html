@@ -72,6 +72,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
       <a href="#ejercicios" data-v="ejercicios">Código</a>
+      <a href="#desarrolla" data-v="desarrolla">Desarrolla</a>
       <a href="#tests" data-v="tests">Tests</a>
       <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
       <a href="#historial" data-v="historial">Historial</a>
@@ -449,6 +450,12 @@ header   { position: sticky; top: 0; z-index: 10; }
   <div class="band"><div class="wrap">
     <h2 class="h2">Escribe código</h2><p class="lead">Cada ejercicio te pide algo («ponle fondo azul», «centra la caja»…). Escribe el CSS, mira el resultado al momento y pulsa «Comprobar».</p>
     <div id="ejercicios"></div>
+  </div></div>
+</section>
+
+<section class="view" id="v-desarrolla">
+  <div class="band"><div class="wrap">
+    <div id="desarrolla"></div>
   </div></div>
 </section>
 
@@ -995,7 +1002,7 @@ oi.checked = !!S.onlyImp; applyImp();
 oi.onchange = () => { S.onlyImp = oi.checked; save(); applyImp(); };
 
 // ---------- NAVEGACIÓN ----------
-const VIEWS = ["inicio", "teoria", "practica", "ejercicios", "tests", "tarjetas", "historial", "quiz", "result"];
+const VIEWS = ["inicio", "teoria", "practica", "ejercicios", "desarrolla", "tests", "tarjetas", "historial", "quiz", "result"];
 function show(v) {
   if (v !== "quiz") stopClock();
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
@@ -1012,7 +1019,7 @@ function go(v) {
   if (v === "quiz" || v === "result") { show(v); return; }
   if (location.hash.slice(1) === v) show(v); else location.hash = v;
 }
-function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "practica", "ejercicios", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
+function route() { const h = location.hash.slice(1); show(["inicio", "teoria", "practica", "ejercicios", "desarrolla", "tests", "tarjetas", "historial"].includes(h) ? h : "inicio"); }
 window.addEventListener("hashchange", route);
 
 document.addEventListener("click", e => {
@@ -1046,6 +1053,7 @@ route();
 <script src="../assets/practica.js" defer></script>
 <script src="ej-css.js"></script>
 <script src="../assets/ejercicios.js" defer></script>
+<script src="desarrolla.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>

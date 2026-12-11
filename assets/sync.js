@@ -39,7 +39,7 @@
       return Object.assign({}, b, a, { history, qs, best, fails: Object.assign({}, b.fails || {}, a.fails || {}), cards: Object.assign({}, b.cards || {}, a.cards || {}),
         answered: Math.max(a.answered || 0, b.answered || 0, sumT), correct: Math.max(a.correct || 0, b.correct || 0, sumS), current: a.current || b.current || null });
     }
-    if (k === "apuntia.ej") {
+    if (k === "apuntia.ej" || k === "apuntia.mem") {
       const out = {}; [b, a].forEach(o => Object.entries(o || {}).forEach(([id, set]) => { out[id] = out[id] || {}; Object.entries(set || {}).forEach(([i, ts]) => { if (!out[id][i] || ts < out[id][i]) out[id][i] = ts; }); }));
       return out;
     }
@@ -72,6 +72,8 @@
     // ejercicios de código: 15 XP cada uno y el día cuenta para la racha
     let codigo = 0; try { const E = JSON.parse(ls.getItem("apuntia.ej")) || {}; Object.values(E).forEach(set => Object.values(set || {}).forEach(ts => { codigo++; if (ts > 1) days.add(day(ts)); })); } catch (e) {}
     xp += codigo * 15;
+    // «Desarrolla › A memoria»: 5 XP por tarjeta dominada
+    try { const Mm = JSON.parse(ls.getItem("apuntia.mem")) || {}; Object.values(Mm).forEach(set => Object.values(set || {}).forEach(ts => { xp += 5; if (ts > 1) days.add(day(ts)); })); } catch (e) {}
     let streak = 0; const d = new Date(); if (!days.has(day(d))) d.setDate(d.getDate() - 1);
     while (days.has(day(d))) { streak++; d.setDate(d.getDate() - 1); }
     const last = [...days].map(x => { const [y, m, d2] = x.split("-"); return new Date(+y, m - 1, +d2); }).sort((a, b) => b - a)[0];

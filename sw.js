@@ -1,7 +1,7 @@
 // Service worker: guarda la app para usarla sin Internet.
 // Las páginas se piden primero a la red (así se ven los cambios nuevos) y, si no hay conexión, salen de la caché.
-const CACHE = "apuntia-v27";
-const FILES = ["./", "index.html", "manifest.webmanifest", "redes/ftp.html", "redes/dhcp.html", "redes/dns.html", "redes/http.html", "redes/redes.html", "ipe/empleo.html", "ipe/competencias.html", "ipe/emprendimiento.html", "ipe/cliente.html", "ipe/entorno.html", "proyecto/index.html", "twec/css.html", "twec/html.html", "twec/ej-css.js", "twec/ej-html.js", "aw/intro.html", "aw/wordpress.html", "sor/linux.html", "sor/scripts.html", "sor/redes-windows.html", "sor/dominio.html", "seg/conceptos.html", "seg/freefilesync.html", "seg/equipos.html", "seg/almacenamiento.html", "assets/practica.js", "assets/ejercicios.js",
+const CACHE = "apuntia-v28";
+const FILES = ["./", "index.html", "manifest.webmanifest", "redes/ftp.html", "redes/dhcp.html", "redes/dns.html", "redes/http.html", "redes/redes.html", "ipe/empleo.html", "ipe/competencias.html", "ipe/emprendimiento.html", "ipe/cliente.html", "ipe/entorno.html", "proyecto/index.html", "twec/css.html", "twec/html.html", "twec/ej-css.js", "twec/ej-html.js", "twec/desarrolla.js", "aw/intro.html", "aw/wordpress.html", "sor/linux.html", "sor/scripts.html", "sor/redes-windows.html", "sor/dominio.html", "seg/conceptos.html", "seg/freefilesync.html", "seg/equipos.html", "seg/almacenamiento.html", "assets/practica.js", "assets/ejercicios.js",
   "assets/apuntia.css", "assets/config.js", "assets/sync.js", "assets/fx.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
