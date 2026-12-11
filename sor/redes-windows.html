@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redes Windows · Apuntia</title>
-<meta name="claude:search" content="Apuntia: apuntes de Sistemas operativos en red (Sistemas Operativos en Red, 2º SMR) con teoría por apartados y las prácticas de Moodle.">
+<meta name="claude:search" content="Apuntia: apuntes de Sistemas operativos en red (Sistemas Operativos en Red, 2º SMR) con teoría por apartados, las prácticas de Moodle y tests de repaso.">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#0078d4">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +70,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
+      <a href="#tests" data-v="tests">Tests</a>
     </nav>
   </div>
 </div>
@@ -125,6 +126,8 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>S.O. en red, Windows Server, NTFS y roles</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>6 prácticas de Moodle</span></span></a>
+    <a href="#tests"><span class="ci" style="background:#1fbf86"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tests de repaso</b><span>36 preguntas · el examen no es tipo test</span></span></a>
+
     
   </div></div></div>
   <div style="height:40px"></div>
@@ -298,6 +301,11 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
   </div></div>
 </section>
 
+<!-- ================= TESTS ================= -->
+<section class="view" id="v-tests">
+  <div class="band"><div class="wrap"><div id="quizApp"></div></div></div>
+</section>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -312,7 +320,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica"];
+const VIEWS = ["inicio", "teoria", "practica", "tests"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
@@ -325,6 +333,48 @@ try { const v = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); v["r
 </script>
 <script>window.PRACTICA = {"course": "Sistemas Operativos en Red", "items": [{"t": "Apuntes · Tema 1", "d": "Introducción a los sistemas operativos en red. Redes Windows.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=303762", "files": ["Tema 1.pdf"]}, {"t": "Práctica · Configuración de red Zorin – Windows Server", "d": "Conecta las dos máquinas en red y comprueba que se ven.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=500100"}, {"t": "Entrega · Prácticas Tema 1", "d": "Instalación de Windows Server, roles y consola MMC.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=303765"}, {"t": "Entrega · Actividades Tema 1", "d": "Actividades «Comprueba tu aprendizaje».", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=303766"}, {"t": "Libro SOR (SomeBooks)", "d": "Libro de la asignatura en somebooks.es.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/url/view.php?id=303761"}, {"t": "Libro McGraw Hill", "d": "Libro de la editorial.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/url/view.php?id=303760"}]};</script>
 <script src="../assets/practica.js" defer></script>
+<script>window.QUIZ = { key: "sorT1Estudio.v1",
+topics: [["S.O. en red", "Qué es, clientes y servidores, permisos y derechos"], ["Grupo de trabajo o dominio", "Modelos de red, cómo elegir S.O. y redes mixtas"], ["Windows Server y archivos", "Versiones, requisitos, instalación, FAT y NTFS"], ["Instalación, roles y red", "Planificar, roles, características y red Zorin–Windows"]],
+q: [
+[1,1,"¿Qué es un sistema operativo en red?",["El que mantiene unidos 2 o más equipos para compartir recursos y controlar el acceso a ellos","El que solo puede usarse conectado a Internet","Un sistema operativo que se instala desde la red","El que solo funciona en un único equipo sin conexión"],"Un S.O. en red mantiene unidos 2 o más equipos para compartir recursos (archivos, impresoras, Internet) y controlar el acceso a ellos."],
+[1,0,"¿Qué características tienen los S.O. en red?",["Son multitarea, multiusuario y pueden trabajar con varios procesadores","Son monotarea y monousuario","Solo admiten un procesador","Solo funcionan sin interfaz gráfica"],"Los S.O. en red son multitarea, multiusuario y pueden trabajar con varios procesadores."],
+[1,0,"¿Qué son los equipos «clientes» en una red?",["Los equipos de los usuarios que piden recursos (Windows 10/11, Ubuntu Desktop, Zorin)","Los equipos que ofrecen los recursos y servicios","Los routers de la red","Los discos compartidos"],"Los clientes son los equipos de los usuarios que piden recursos, como Windows 10/11, Ubuntu Desktop o Zorin."],
+[1,0,"¿Cuál de estos es un S.O. de servidor?",["Windows Server","Windows 11","Zorin OS","Ubuntu Desktop"],"Los servidores ofrecen recursos y servicios: Windows Server, Ubuntu Server o Debian. Windows 11, Zorin y Ubuntu Desktop son de cliente."],
+[1,1,"¿Cuál de estas NO es una de las cosas que aporta un S.O. en red?",["Hacer que los equipos no necesiten tarjeta de red","Compartir recursos","Gestión de usuarios","Gestión de la red"],"Un S.O. en red aporta compartir recursos, gestión de usuarios (crear, borrar y modificar usuarios y grupos, dar derechos y permisos) y gestión de la red (vigilar el rendimiento y detectar problemas)."],
+[1,1,"¿Qué es un permiso?",["Una autorización sobre un objeto concreto, como leer una carpeta o imprimir en una impresora","Una autorización sobre el sistema, como apagar el servidor","Una contraseña de usuario","Un tipo de grupo de trabajo"],"El permiso es sobre un OBJETO concreto (leer una carpeta, imprimir en una impresora). Lo que va sobre el sistema es un derecho."],
+[1,1,"¿Qué es un derecho?",["Una autorización sobre el sistema, como apagar el servidor, cambiar la hora o hacer copias","Una autorización para leer una carpeta concreta","El usuario Administrador","Un recurso compartido"],"El derecho es sobre el SISTEMA: apagar el servidor, cambiar la hora, hacer copias. Truco: permiso → objeto; derecho → sistema."],
+[1,0,"Poder cambiar la hora del servidor es un ejemplo de…",["Derecho","Permiso","Rol","Característica"],"Cambiar la hora afecta al sistema, así que es un derecho, no un permiso."],
+[1,0,"¿Qué incluye la gestión de usuarios en un S.O. en red?",["El administrador crea, borra y modifica usuarios y grupos y les da derechos y permisos","Que cada usuario se crea su propia cuenta en el servidor","Vigilar el rendimiento de la red","Instalar los drivers de los clientes"],"En la gestión de usuarios el administrador crea, borra y modifica usuarios y grupos y les da derechos y permisos. Vigilar el rendimiento es gestión de la red."],
+[2,1,"¿Cómo es un grupo de trabajo?",["Una red entre iguales (peer to peer): cada equipo tiene sus propios usuarios y comparte sus recursos, sin servidor central","Una red con un controlador de dominio que guarda todos los usuarios","Una red con un único usuario para todos","Una red que solo usa Linux"],"El grupo de trabajo es una red entre iguales (peer to peer): cada equipo tiene sus propios usuarios y comparte sus recursos, sin servidor central."],
+[2,1,"¿Para qué tamaño de red es adecuado un grupo de trabajo?",["Redes pequeñas, de menos de 10–20 equipos","Redes de más de 500 equipos","Centros de datos","Cualquier tamaño, no importa"],"El grupo de trabajo es para redes pequeñas (menos de 10–20 equipos). Para redes más grandes conviene un dominio."],
+[2,1,"En un dominio (cliente-servidor), ¿quién guarda los usuarios, equipos y permisos de toda la red?",["El controlador de dominio","Cada equipo cliente","El router","El usuario de cada equipo"],"En un dominio, el controlador de dominio guarda los usuarios, equipos y permisos de toda la red; la administración es centralizada."],
+[2,1,"¿Qué ventaja tiene el dominio frente al grupo de trabajo?",["Administración centralizada y más segura, y puedes iniciar sesión con el mismo usuario en cualquier equipo","No necesita ningún servidor","Es más barato porque no hay que configurar nada","Cada equipo tiene sus propios usuarios"],"Con dominio inicias sesión con el mismo usuario en cualquier equipo y la administración es centralizada y más segura."],
+[2,0,"¿Cuál es lo PRIMERO que hay que decidir al elegir un S.O. en red?",["La arquitectura: grupo de trabajo o cliente-servidor","El color del escritorio","El presupuesto","El número de impresoras"],"Para elegir S.O. primero se decide la arquitectura (grupo de trabajo o cliente-servidor); después la interoperabilidad, los servicios, el número de usuarios y el presupuesto."],
+[2,0,"¿Qué significa interoperabilidad al elegir un S.O. en red?",["Que puedan mezclarse y trabajar juntos sistemas distintos, como Windows y Linux","Que el sistema funcione sin red","Que solo haya un tipo de sistema operativo","Que el servidor tenga varios procesadores"],"La interoperabilidad es poder mezclar sistemas distintos (por ejemplo, Windows y Linux) en la misma red y que trabajen juntos."],
+[2,1,"¿Gracias a qué puede Linux compartir recursos con Windows en una red mixta?",["Samba (protocolo SMB)","IIS","NTFS","Active Directory"],"En las redes mixtas Linux comparte con Windows gracias a Samba, que usa el protocolo SMB de Windows."],
+[3,1,"¿Qué versión de Windows Server es para pequeñas empresas (hasta 25 usuarios y 50 equipos)?",["Essentials","Standard","Datacenter","Server Core"],"Essentials es para pequeñas empresas: hasta 25 usuarios y 50 equipos."],
+[3,1,"¿Qué versión de Windows Server permite máquinas virtuales ilimitadas?",["Datacenter","Standard","Essentials","Home"],"Datacenter es para centros de datos con mucha virtualización: máquinas virtuales ilimitadas. Standard solo permite 2."],
+[3,0,"¿Cuántas máquinas virtuales permite Windows Server Standard?",["2","Ilimitadas","Ninguna","25"],"Standard es para empresas con poca virtualización: 2 máquinas virtuales."],
+[3,1,"¿Cuáles son los requisitos mínimos de procesador y disco de Windows Server 2019?",["Procesador de 64 bits a 1,4 GHz y 32 GB de disco","Procesador de 32 bits a 1 GHz y 16 GB de disco","Procesador de 64 bits a 3 GHz y 500 GB de disco","Cualquier procesador y 4 GB de disco"],"Windows Server 2019 pide como mínimo procesador de 64 bits a 1,4 GHz, 512 MB de RAM (2 GB con escritorio), 32 GB de disco y tarjeta de red."],
+[3,0,"¿Cuánta RAM mínima necesita Windows Server 2019 con Experiencia de escritorio?",["2 GB","512 MB","8 GB","256 MB"],"El mínimo es 512 MB de RAM, pero con escritorio (Experiencia de escritorio) hacen falta 2 GB."],
+[3,1,"¿Qué es la instalación Server Core?",["Una instalación sin escritorio, más ligera y segura","La instalación con Experiencia de escritorio","Una versión para pequeñas empresas","El núcleo de Linux dentro de Windows"],"Server Core es la instalación sin escritorio: más ligera y más segura. La otra opción es con Experiencia de escritorio."],
+[3,1,"¿Qué sistema de archivos usa Windows Server y permite permisos por usuario, cifrado y cuotas?",["NTFS","FAT32","ext4","FAT"],"NTFS es el de Windows Server: permisos por usuario, cifrado, cuotas de disco, compresión y registro (journaling) para recuperarse de fallos."],
+[3,0,"¿Qué inconveniente tiene FAT32?",["No tiene permisos ni cifrado y los ficheros pueden ser como máximo de 4 GB","No es compatible con ningún sistema","Solo funciona en Linux","Es el más moderno y no lo leen los equipos antiguos"],"FAT/FAT32 es antiguo y compatible con todo, pero sin permisos ni cifrado, y con ficheros de máximo 4 GB."],
+[3,0,"¿Qué sistema de archivos se usa normalmente en Linux?",["ext4","NTFS","ReFS","FAT32"],"En Linux se usa ext4. ReFS es el sistema moderno de Microsoft para grandes volúmenes."],
+[3,0,"¿Para qué sirve el journaling (registro) de NTFS?",["Para recuperarse de fallos","Para cifrar archivos","Para limitar el espacio de cada usuario","Para compartir con Linux"],"El registro (journaling) de NTFS apunta los cambios para poder recuperarse de fallos. El cifrado y las cuotas son otras funciones de NTFS."],
+[4,0,"Al planificar la instalación, ¿cómo se recomienda particionar el disco?",["Una partición para el sistema y otra para los datos","Todo en una sola partición","Una partición por usuario","No hace falta particionar"],"Se recomienda una partición para el sistema y otra para los datos."],
+[4,0,"¿Cuál de estas cosas hay que decidir antes de instalar Windows Server?",["Nombre del equipo, IP fija, contraseña del administrador y si será grupo de trabajo o dominio","El fondo de pantalla","Qué navegador usarán los clientes","El modelo de ratón"],"Antes de instalar hay que decidir nombre del equipo, IP fija, contraseña del administrador y si será grupo de trabajo o dominio, además de licencias y copias de seguridad."],
+[4,1,"¿Qué es un rol en Windows Server?",["La función principal del servidor, como AD DS, DNS, DHCP o IIS","Una función de apoyo, como las copias de seguridad","Un tipo de usuario","Una partición del disco"],"Los roles son la función principal del servidor: AD DS (dominio), DNS, DHCP, IIS (web y FTP), servicios de archivos e impresión."],
+[4,1,"Copias de seguridad de Windows Server o .NET Framework son ejemplos de…",["Características","Roles","Dominios","Permisos"],"Las características son funciones de apoyo: Copias de seguridad de Windows Server, .NET Framework, Telnet… La función principal del servidor es un rol."],
+[4,0,"¿Qué rol hace de servidor web y FTP en Windows Server?",["IIS","AD DS","DHCP","DNS"],"IIS es el rol de servidor web y FTP. AD DS es el dominio, DHCP reparte IPs y DNS resuelve nombres."],
+[4,0,"¿Desde dónde se añaden roles y características?",["Administrador del servidor › Agregar roles y características","Panel de control › Programas","El símbolo del sistema con ipconfig","El Firewall de Windows"],"Se añaden desde el Administrador del servidor › Agregar roles y características."],
+[4,0,"¿Qué se puede crear para tener a mano las herramientas que más usas?",["Consolas MMC personalizadas","Un nuevo dominio","Una partición nueva","Un grupo de trabajo"],"Después de instalar se personaliza el entorno creando consolas MMC con las herramientas que más uses."],
+[4,1,"Para que se vean dos máquinas virtuales (Zorin y Windows Server), ¿qué hace falta?",["Estar en la misma red interna (o adaptador puente) y con IP de la misma red","Tener el mismo sistema operativo","Tener la misma contraseña","Estar en un dominio"],"Las dos máquinas deben estar en la misma red interna (o adaptador puente) y con IP de la misma red. Se comprueba con ping."],
+[4,0,"Si Windows Server no responde al ping, ¿qué hay que hacer?",["Permitir ICMP en el Firewall de Windows","Reinstalar Windows Server","Cambiar a FAT32","Desinstalar el rol DNS"],"Windows bloquea el ping por defecto: hay que permitir ICMP en el Firewall de Windows."],
+[4,0,"¿Con qué comando compruebas la IP en Zorin/Ubuntu?",["ip a","ipconfig","ping","netplan"],"En Linux se comprueba con ip a; en Windows Server con ipconfig. La IP fija en Ubuntu se puede poner en /etc/netplan/*.yaml."]
+]};</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/fx.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>
