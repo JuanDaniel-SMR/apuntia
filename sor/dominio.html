@@ -40,6 +40,7 @@ button,input{font:inherit}button{cursor:pointer;border-radius:12px;min-height:44
 .band{padding:clamp(28px,4vw,56px) 0}
 .view{display:none}.view.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.def{border-left:4px solid var(--pen);background:var(--ice);border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 0}.def p{margin:4px 0}.def .dl{display:block;font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--pen)}
 </style>
 <link rel="stylesheet" href="../assets/apuntia.css">
 <script src="../assets/config.js"></script>
@@ -203,87 +204,145 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
 <section class="view" id="v-teoria">
   <div class="band"><div class="wrap">
     <div class="tools">
-      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Resumen de los apuntes de Moodle. Lo más importante va marcado con ★.</p></div>
+      <div><h2 class="h2">Teoría</h2><p class="lead" style="margin:0">Apuntes del Tema 2 de Moodle. Las definiciones van tal cual vienen en el PDF. Lo más importante va marcado con ★.</p></div>
       <label class="switch"><input type="checkbox" id="onlyImp"> Solo lo importante ★</label>
     </div>
     <div class="tlay">
       <nav class="toc" id="toc" aria-label="Apartados"></nav>
       <div id="theory">
-  <article class="th card isimp" id="t-arranque"><h3>Arranque y parada <span class="imp">★</span></h3>
-    <p>Windows Server es multitarea real y multiusuario. Formas de arrancar (pulsando <b>F8</b>): normal, <b>modo seguro</b> (solo lo básico, para arreglar problemas), modo seguro con funciones de red, la última configuración buena conocida y el <b>modo de restauración de servicios de directorio</b> (para reparar el Active Directory).</p>
-    <p>Al apagar un servidor te pide un <b>motivo</b> (planeado o no): queda registrado.</p>
-  </article>
-
-  <article class="th card isimp" id="t-directorio"><h3>Servicio de directorio y dominio <span class="imp">★ ENTRA SEGURO</span></h3>
-    <p>Un <b>directorio</b> es una base de datos jerárquica con la información de los <b>objetos</b> de la red (usuarios, equipos, impresoras…).</p>
-    <p><span class="pen">Active Directory (AD)</span> es el servicio de directorio de Windows Server: guarda los recursos de la red y permite que los usuarios accedan a ellos con <b>un único inicio de sesión</b>.</p>
-    <p>Un <span class="pen">dominio</span> es un conjunto de equipos que comparten la misma base de datos de seguridad y se administran de forma centralizada.</p>
-    <p><b>Controlador de dominio (DC)</b>: el servidor que tiene instalado el AD y valida los inicios de sesión. Puede haber varios (se replican entre ellos).</p>
-  </article>
-
-  <article class="th card isimp" id="t-ventajas"><h3>Ventajas del Active Directory <span class="imp">★</span></h3>
+  <article class="th card" id="t-intro"><h3>Introducción a Windows Server</h3>
+    <div class="def"><span class="dl">Definición</span><p><b>Windows Server</b>: es un sistema operativo con interfaz gráfica, multitarea real, multiusuario y que trabaja en tiempo compartido.</p></div>
     <ul>
-      <li>Separa la estructura <b>lógica</b> (dominios, UO) de la <b>física</b> (sitios, cables).</li>
-      <li>Administración <b>centralizada</b> de usuarios, equipos y permisos.</li>
-      <li>Un solo usuario y contraseña para toda la red.</li>
-      <li>Escala: sirve para redes pequeñas y enormes.</li>
-      <li>Se integra con <b>DNS</b>.</li>
+      <li><b>Versiones básicas</b>: capaces de gestionar dos procesadores (multiprocesamiento simétrico, <b>SMP</b>).</li>
+      <li><b>Resto de versiones</b>: capaces de gestionar hasta 16 procesadores en un solo equipo e incluso se pueden utilizar en formato <b>cluster</b> (varios equipos funcionan como uno solo).</li>
+      <li><b>Programas soportados</b>: DOS, aplicaciones Windows de 16 y 32 bits. Hay distribuciones de 64 bits, pero necesitan un hardware especial diseñado para tal fin.</li>
+      <li><b>Arquitecturas soportadas</b>: Intel, AMD, Alpha, MIPS, PowerPC, etc. Portabilidad del sistema y multiplataforma hardware a través de la <b>abstracción del hardware</b>.</li>
+      <li><b>Interfaz gráfica</b>: las mismas características que las versiones de sobremesa, basando todo su funcionamiento en el navegador Internet Explorer.</li>
+      <li><b>Interfaz texto</b>: se puede interactuar con el S.O. a través del <b>intérprete de comandos</b>, igual que en las versiones de sobremesa.</li>
     </ul>
   </article>
 
-  <article class="th card isimp" id="t-estructura"><h3>Estructura: dominio, árbol, bosque, UO <span class="imp">★ EXAMEN</span></h3>
-    <table class="tb">
-      <tr><td><b>Dominio</b></td><td>Unidad básica: agrupa objetos con la misma seguridad. Se nombra como un dominio DNS: <code>smr.local</code>, <code>mcgrawhill.es</code>.</td></tr>
-      <tr><td><b>Unidad organizativa (UO)</b></td><td>«Carpeta» dentro del dominio para organizar objetos (por departamentos) y <b>delegar</b> su administración o aplicar directivas (GPO).</td></tr>
-      <tr><td><b>Árbol</b></td><td>Uno o más dominios que comparten un <b>espacio de nombres contiguo</b>: <code>empresa.es</code> y sus hijos <code>ventas.empresa.es</code>.</td></tr>
-      <tr><td><b>Bosque</b></td><td>Grupo de árboles que <b>no</b> comparten nombre (<code>empresa.es</code> y <code>otra.com</code>) pero confían entre sí.</td></tr>
-      <tr><td><b>Relaciones de confianza</b></td><td>Permiten a los usuarios de un dominio usar recursos de otro. Entre padre e hijo son automáticas y transitivas.</td></tr>
-    </table>
-    <p>El <b>primer controlador de dominio</b> crea el <b>dominio raíz del bosque</b>. La estructura se crea de arriba hacia abajo.</p>
+  <article class="th card" id="t-arranque"><h3>Arranque y parada del sistema</h3>
+    <ul>
+      <li><b>Arranque normal</b>: arranca el S.O. y nos pide login y contraseña.</li>
+      <li><b>Otro tipo de arranque</b>: pulsando <b>F8</b> durante el arranque, antes de que aparezca la primera pantalla de carga del S.O. Aparece una lista de <b>herramientas de recuperación del sistema</b> para reparar problemas de inicio, ejecutar diagnósticos o restaurar el sistema.</li>
+      <li><b>Apagar</b>: botón de Inicio. Al apagar o reiniciar, el sistema <b>pide la causa</b> del apagado. Si el equipo no se apagó correctamente (bloqueo, corte de corriente, instalación de software, virus…), la pedirá en el próximo arranque.</li>
+    </ul>
+    <p>Un equipo con Windows Server <b>no se suele apagar ni reiniciar</b> a menos que sea estrictamente necesario.</p>
   </article>
 
-  <article class="th card isimp" id="t-dns"><h3>AD y DNS <span class="imp">★</span></h3>
-    <p>El Active Directory <b>necesita DNS</b>. Lo usa para:</p>
+  <article class="th card isimp" id="t-directorio"><h3>Servicio de directorio y dominio <span class="imp">★ ENTRA SEGURO</span></h3>
+    <p>La forma más eficiente de gestionar la información en una red es la creación de un <b>dominio</b>, en el que la información administrativa (cuentas de usuarios, impresoras, directorios, etc.) y de seguridad se encuentra <b>centralizada</b> en uno o varios servidores.</p>
+    <div class="def"><span class="dl">Definición</span><p><b>Directorio o almacén de datos</b>: es una estructura jerárquica que guarda información sobre objetos en la red, implementada como una gran base de datos.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Directorio Activo o Active Directory</b>: es el servicio de directorio de una red de Windows Server.</p>
+      <p>Es el servicio de red que guarda información de los recursos de la red y permite el acceso de los usuarios y las aplicaciones a dichos recursos. Se convierte en un modelo para organizar, controlar y administrar centralizadamente el acceso a los recursos de la red.</p></div>
+    <p>En la red nos encontraremos:</p>
+    <div class="def"><span class="dl">Definición</span><p><b>Controladores de dominio o servidores de dominio</b>: equipo o equipos donde hemos instalado el Directorio Activo.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Clientes</b>: resto de equipos de la red que reciben la información almacenada en los controladores de dominio.</p></div>
+  </article>
+
+  <article class="th card isimp" id="t-ventajas"><h3>Ventajas del Directorio Activo <span class="imp">★</span></h3>
+    <ul>
+      <li>Permite separar la <b>estructura lógica</b> de la organización (dominios) de la <b>estructura física</b> (topología de la red).</li>
+      <li>Permite a los administradores crear <b>políticas a nivel de empresa</b>, aplicar actualizaciones, desplegar programas en múltiples ordenadores, etc.</li>
+    </ul>
+  </article>
+
+  <article class="th card isimp" id="t-estructura"><h3>Estructura de un Directorio Activo <span class="imp">★ EXAMEN</span></h3>
+    <p>Se compone de: <b>dominio</b>, <b>unidad organizativa (UO)</b>, <b>grupos</b> y <b>objetos</b>.</p>
+    <div class="def"><span class="dl">Definición</span><p><b>Dominio</b>: estructura fundamental. Permite agrupar todos los objetos que se administran de forma estructurada y jerárquica.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Unidad organizativa (UO)</b>: unidad jerárquica inferior del dominio, que puede estar compuesta por una serie de objetos y/o por otras UO.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Grupos</b>: conjunto de objetos del mismo tipo que se utilizan fundamentalmente para la asignación de derechos de acceso a los recursos.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Objetos</b>: forman una representación de un recurso de red, como pueden ser usuarios, impresoras, ordenadores, unidades de almacenamiento, etc.</p></div>
+  </article>
+
+  <article class="th card isimp" id="t-caract"><h3>Características del Directorio Activo <span class="imp">★</span></h3>
+    <ul>
+      <li>Cada dominio queda identificado <b>unívocamente</b> mediante un <b>nombre DNS</b>. Por ejemplo: <code>mcgrawhill.es</code>.</li>
+      <li>Cada equipo que forme parte de un dominio tiene un nombre DNS cuyo <b>sufijo</b> es el nombre DNS de dicho dominio. Por ejemplo: <code>editorial.mcgrawhill.es</code>.</li>
+      <li>Estructura <b>jerárquica</b> de dominios.</li>
+    </ul>
+    <p>El Directorio Activo utiliza los nombres DNS para <b>3 funciones</b>:</p>
     <ol>
-      <li><b>Resolución de nombres</b>: convertir nombres de equipos en IP.</li>
-      <li><b>Definir el espacio de nombres</b>: los dominios se llaman como dominios DNS.</li>
-      <li><b>Localizar los controladores de dominio</b> con registros SRV.</li>
+      <li><b>Resolución de nombres</b>: convertir nombre de host (equipo) en direcciones IP.</li>
+      <li><b>Definición de espacio de nombres</b>: asignar nombre a los dominios.</li>
+      <li><b>Búsqueda de los componentes del DA</b>: iniciar una sesión de red y utilizar los recursos del DA.</li>
     </ol>
-    <p>Al promocionar el primer DC se instala y configura el <b>DNS automáticamente</b>.</p>
+    <p>Cuando instalamos el <b>primer controlador de dominio</b>, lo que hacemos es declarar la <b>raíz de dominio</b>, el <b>árbol</b> y el <b>bosque</b> del nuevo dominio.</p>
   </article>
 
-  <article class="th card isimp" id="t-instalar"><h3>Instalar el Active Directory <span class="imp">★ PRÁCTICA</span></h3>
-    <p><b>Antes</b>: IP <b>fija</b>, nombre del equipo definitivo, el DNS apuntando a sí mismo (o a 127.0.0.1) y una partición NTFS.</p>
+  <article class="th card isimp" id="t-terminos"><h3>Términos: espacio de nombres, árbol y bosque <span class="imp">★ EXAMEN</span></h3>
+    <p><b>A) Espacio de nombres y resolución de nombres.</b> Cada servicio de Directorio Activo es un espacio de nombres. En cada espacio de nombres se puede relacionar un objeto del directorio con el propio objeto. La resolución de nombres relaciona objetos con sus nombres.</p>
+    <div class="def"><span class="dl">Definición</span><p><b>Espacio de nombre</b>: es un área delimitada en la cual un nombre puede ser resuelto.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Resolución de nombre</b>: es el proceso de traducción de un nombre en un objeto.</p></div>
+    <p class="note">Ejemplo: <code>mcgrawhill.es</code> es un espacio de nombre.</p>
+
+    <p><b>B) Árbol.</b></p>
+    <div class="def"><span class="dl">Definición</span><p><b>Árbol</b>: es un conjunto de uno o más dominios que comparten un <span class="pen">espacio de nombres contiguo</span>. Si existe más de un dominio, estos se disponen en estructura jerárquica.</p></div>
+    <ul>
+      <li>El primer dominio creado es el <b>dominio raíz</b> del primer árbol.</li>
+      <li>Si agregamos un dominio a un árbol existente, este pasa a ser un <b>dominio secundario (o hijo)</b>.</li>
+      <li>Un dominio inmediatamente encima de otro dominio del mismo árbol es su <b>dominio padre</b>.</li>
+      <li>Los dominios secundarios representan entidades geográficas, administrativas u otras delimitaciones dentro de la organización.</li>
+    </ul>
+    <p class="note">Contiguo quiere decir que el nombre del hijo continúa el del padre: <code>editorial.mcgrawhill.es</code> y <code>compras.mcgrawhill.es</code> cuelgan de <code>mcgrawhill.es</code>.</p>
+
+    <p><b>C) Bosque.</b></p>
+    <div class="def"><span class="dl">Definición</span><p><b>Bosque</b>: es un grupo de árboles que <span class="pen">no comparten un espacio de nombres contiguo</span>, conectados a través de relaciones de confianza <b>bidireccionales y transitivas</b>.</p></div>
+  </article>
+
+  <article class="th card isimp" id="t-fisica"><h3>Estructura física de un dominio <span class="imp">★</span></h3>
+    <p>La estructura de dominios está basada en un sistema jerárquico de nombres: el <b>espacio de nombre de DNS</b>.</p>
+    <p>El Directorio Activo es el servicio de directorios de Windows Server. Además permite que los usuarios tengan un <b>único inicio de sesión</b>, a partir del cual pueden acceder a los recursos autorizados (carpetas, archivos, equipos, servicios de directorio, servicios de red, etc.).</p>
+    <p><b>Requisitos básicos para crear un dominio:</b></p>
     <ol>
-      <li>Administrador del servidor › <b>Agregar roles y características</b> › <b>Servicios de dominio de Active Directory (AD DS)</b>.</li>
-      <li>Al acabar, en la bandera de avisos: <b>Promover este servidor a controlador de dominio</b>.</li>
-      <li><b>Agregar un nuevo bosque</b> y escribir el nombre del dominio raíz (ej. <code>smr.local</code>).</li>
-      <li>Nivel funcional, marcar <b>DNS</b> y <b>Catálogo global</b>, y poner la contraseña de <b>DSRM</b> (modo de restauración).</li>
-      <li>Nombre NetBIOS (ej. <code>SMR</code>), rutas de la base de datos (<code>C:\Windows\NTDS</code>) y <b>SYSVOL</b>.</li>
-      <li>Revisar requisitos, instalar y reiniciar. Ahora entras como <code>SMR\Administrador</code>.</li>
+      <li>Tener instalado Windows Server.</li>
+      <li>Tener instalado y configurado <b>manualmente</b> un protocolo de red <b>TCP/IP</b>.</li>
+      <li>Tener instalado y configurado un servidor de nombre <b>DNS</b> (si no está instalado, el sistema puede hacerlo de forma automática).</li>
+      <li>Disponer de <b>250 MB</b> de espacio libre en disco.</li>
+      <li>Disponer de una partición <b>NTFS</b>, no necesariamente donde está instalado el S.O.</li>
     </ol>
-    <p>Unir un cliente: su DNS debe ser la IP del servidor. Sistema › Cambiar configuración › Dominio: <code>smr.local</code>, con un usuario del dominio.</p>
-    <p><b>Quitar el AD</b>: Administrador del servidor › Quitar roles (degradar el controlador). El equipo vuelve a ser servidor independiente.</p>
+    <p>Durante la instalación de Windows Server no se realiza ninguna operación sobre el Directorio Activo. <b>Tras la instalación</b> podremos convertir el equipo en controlador de dominio y ejecutar los servicios de Directorio Activo.</p>
   </article>
 
-  <article class="th card isimp" id="t-objetos"><h3>Objetos del dominio <span class="imp">★ ENTRA</span></h3>
-    <table class="tb">
-      <tr><td><b>Usuarios globales</b></td><td>Cuentas del dominio, válidas en <b>todos</b> los equipos del dominio. Se guardan en el DC. (Las cuentas <b>locales</b> solo sirven en un equipo.)</td></tr>
-      <tr><td><b>Grupos</b></td><td>Conjunto de usuarios u objetos para dar permisos de una vez. Tipos: de <b>seguridad</b> (permisos) y de <b>distribución</b> (correo). Ámbitos: local de dominio, global y universal.</td></tr>
-      <tr><td><b>Equipos</b></td><td>Cada equipo unido al dominio tiene su cuenta: nombre, identificador (SID) y contraseña propia.</td></tr>
-      <tr><td><b>Unidades organizativas</b></td><td>Contienen otros objetos; sirven para delegar y aplicar directivas.</td></tr>
-      <tr><td><b>Recursos compartidos</b> e <b>impresoras</b></td><td>Se publican en el directorio para encontrarlos fácilmente.</td></tr>
-    </table>
+  <article class="th card" id="t-especif"><h3>Especificaciones de dominio</h3>
+    <p>Antes de instalar el Directorio Activo hay que <b>planificar</b> la estructura de dominios:</p>
+    <ul>
+      <li><b>Un solo dominio</b>: un ordenador principal que controla el sistema. Puede tener o no dominios hijos.</li>
+      <li><b>Más de un dominio</b>: dos controladores principales. Puede tener o no dominios hijos.</li>
+    </ul>
+    <p>La estructura jerárquica se crea <b>«de arriba hacia abajo»</b>: primero el dominio raíz del árbol (<code>mcgrawhill.es</code>) y después los subdominios (<code>editorial.mcgrawhill.es</code>, <code>compras.mcgrawhill.es</code>).</p>
+    <p>El <b>primer controlador de dominio</b> de la organización crea el <b>dominio raíz del bosque</b>, que contiene la <b>configuración</b> y el <b>esquema</b> del bosque (compartido por todos los dominios de la organización). Después se pueden agregar subdominios de esa raíz (<b>árbol</b> de dominios) o dominios «hermanos» (<b>bosque</b> de dominios).</p>
+  </article>
+
+  <article class="th card" id="t-instalar"><h3>Instalar y eliminar el Directorio Activo <span class="imp">★ PRÁCTICA</span></h3>
+    <p><b>Consideraciones previas</b>: decidir si habrá un único servidor con el Directorio Activo o más de un controlador de dominio, e identificar el ordenador (nombre del equipo y su identificación de red).</p>
+    <p><b>Eliminar un controlador de dominio</b>: se puede desinstalar la estructura de dominio para modificarla o eliminarla. Desinstalar el Directorio Activo implica <b>perder toda la configuración</b> (cuentas de usuarios, grupos, equipos, etc.), ya que desaparecen la base de datos y el <b>catálogo global</b> que almacenan toda la información. El equipo pasa a ser un <b>servidor independiente</b>.</p>
+  </article>
+
+  <article class="th card isimp" id="t-objetos"><h3>Objetos que administra un dominio <span class="imp">★ ENTRA</span></h3>
+    <div class="def"><span class="dl">Definición</span><p>El <b>Directorio Activo (DA)</b> es una base de datos jerárquica de objetos que representan las entidades que pueden administrarse en un dominio Windows Server.</p></div>
+    <p>La gestión de un dominio está centralizada, administrando únicamente el DA. Los objetos que pueden manejarse son: <b>usuarios globales</b>, <b>grupos</b>, <b>equipos</b> y <b>unidades organizativas (UO)</b>.</p>
+    <p><b>Las cuentas de usuarios y grupos sirven para:</b></p>
+    <ul>
+      <li>Identificar y autentificar a las personas (usuarios) que podrán acceder al sistema.</li>
+      <li>Administrar y gestionar los permisos y privilegios que servirán para controlar el acceso de los usuarios a los recursos del sistema.</li>
+    </ul>
+    <div class="def"><span class="dl">Definición</span><p><b>Cuentas de usuarios globales</b>: son reconocidas en todos los equipos que forman parte de un dominio. Los datos de esta cuenta se almacenan en el Directorio Activo.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Cuentas de usuarios locales</b>: son reconocidas solo en el equipo cliente donde ha sido creada.</p></div>
+    <div class="def"><span class="dl">Definición</span><p><b>Grupo</b>: agrupación de usuarios u objetos para conceder permisos de utilización de recursos del dominio.</p></div>
+    <p>En el controlador de dominio pueden crearse <b>grupos de distribución</b> y <b>grupos de seguridad</b>.</p>
+    <p><b>Equipos</b>: el Directorio Activo almacena de cada equipo del dominio su <b>nombre</b> y un <b>identificador único y privado</b>.</p>
+    <p><b>Unidades organizativas (UO)</b>: pueden contener otros objetos. Se utilizan para <b>delegar</b> la administración de sus objetos a otros usuarios distintos del administrador y para <b>personalizar</b> el comportamiento de los usuarios y/o equipos mediante la aplicación de <b>directivas</b>.</p>
   </article>
 
   <article class="th card isimp" id="t-herramientas"><h3>Herramientas de administración <span class="imp">★</span></h3>
+    <p>Están en <b>Inicio › Herramientas administrativas</b> (o Panel de control › Herramientas administrativas).</p>
     <table class="tb">
-      <tr><td><b>Usuarios y equipos de Active Directory</b></td><td>La más usada: crear usuarios, grupos, equipos y UO (<code>dsa.msc</code>).</td></tr>
-      <tr><td><b>Dominios y confianzas de AD</b></td><td>Relaciones de confianza entre dominios.</td></tr>
-      <tr><td><b>Sitios y servicios de AD</b></td><td>Estructura física y replicación.</td></tr>
-      <tr><td><b>DNS</b></td><td>Se configura solo al crear el dominio; aquí ves las zonas.</td></tr>
-      <tr><td><b>Administración de equipos</b></td><td>Usuarios locales, discos, servicios y visor de eventos.</td></tr>
-      <tr><td><b>Administración de directivas de grupo</b></td><td>GPO: reglas que se aplican a usuarios y equipos (fondo de pantalla, contraseñas…).</td></tr>
+      <tr><td><b>Administrador de equipos</b></td><td>Administra usuarios y grupos <b>locales</b>, espacio en disco, recursos compartidos, etc. Incluye herramientas del sistema (programador de tareas, visor de eventos, carpetas compartidas, confiabilidad y rendimiento, administrador de dispositivos), almacenamiento y servicios y aplicaciones.</td></tr>
+      <tr><td><b>DNS</b></td><td>Se instala y configura automáticamente al instalar el Directorio Activo. Permite asociar equipos o hosts con direcciones IP.</td></tr>
+      <tr><td><b>Dominios y confianzas de Active Directory</b></td><td>Las <b>relaciones de confianza</b> sirven para unificar la administración de una organización cuando existe más de un dominio. Se administra desde cualquiera de los controladores de dominio y los dominios se administran como si fueran uno solo.</td></tr>
+      <tr><td><b>Usuarios y equipos de Active Directory</b></td><td>Administra los usuarios <b>globales</b>, grupos y equipos del dominio.</td></tr>
     </table>
   </article>
 
