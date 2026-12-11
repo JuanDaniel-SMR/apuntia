@@ -673,6 +673,7 @@ const blank = () => ({ history: [], answered: 0, correct: 0, best: {}, fails: {}
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 S.qs = S.qs || {}; S.cards = S.cards || {};
+const rescue = () => { const c = S.current; if (c && c.answers && c.answers.every(a => a !== null)) { record(c); S.current = null; save(); } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const $ = id => document.getElementById(id);
@@ -743,6 +744,7 @@ function renderTests() {
 }
 
 function startTest(id, name, qs, force) {
+  if (S.current && S.current.saved) { S.current = null; save(); }
   if (S.current && !force) {
     modal("Tienes un test a medias", `«${S.current.name}» va por la pregunta ${S.current.i + 1}. Si empiezas otro, ese se pierde.`, [
       { label: "Continuar el anterior", ghost: 1, fn: () => go("quiz") },
@@ -800,16 +802,25 @@ function answer(o) {
   const st = S.qs[qi] || { ok: 0, n: 0, l: 0 }; st.n++; if (ok) st.ok++; st.l = ok ? 1 : 0; S.qs[qi] = st;
   if (ok) { S.correct++; delete S.fails[qi]; c.streak = (c.streak || 0) + 1; c.bestStreak = Math.max(c.bestStreak || 0, c.streak); }
   else { S.fails[qi] = 1; c.streak = 0; }
+  if (c.answers.every(a => a !== null)) { stopClock(); record(c); }
   save(); renderQuiz(); $("qNext").focus();
   window.APX && APX.answer(ok, c.streak || 0);
 }
 
-function finish() {
-  stopClock();
-  const c = S.current;
+// Guarda el test en el historial (una sola vez). Se llama al responder la última pregunta,
+// así cuenta aunque te salgas o empieces otro sin darle a «Ver resultado».
+function record(c) {
+  if (c.saved) return;
   const score = c.answers.filter(a => a === 0).length, total = c.qs.length;
   S.history.unshift({ id: c.id, name: c.name, score, total, date: Date.now(), time: c.el || 0 });
   if (/^t\d$/.test(c.id)) { const b = S.best[c.id] || { best: 0, attempts: 0 }; b.attempts++; b.best = Math.max(b.best, score); S.best[c.id] = b; }
+  c.saved = 1;
+}
+function finish() {
+  stopClock();
+  const c = S.current;
+  record(c);
+  const score = c.answers.filter(a => a === 0).length, total = c.qs.length;
   S.current = null; save();
   renderResult(c, score, total); show("result");
 }
@@ -1035,7 +1046,7 @@ function show(v) {
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === tab));
   if (v === "inicio") renderHome();
   if (v === "tests") renderTests();
-  if (v === "quiz") { renderQuiz(); if (S.current) startClock(); }
+  if (v === "quiz") { renderQuiz(); if (S.current && !S.current.saved) startClock(); }
   if (v === "tarjetas") renderCards();
   if (v === "historial") renderHist();
   if (v === "teoria") drawSim();
@@ -1071,6 +1082,7 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("pagehide", stopClock);
 
+rescue();
 route();
 }
 </script>
