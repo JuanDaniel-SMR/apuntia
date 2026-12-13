@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redes · Apuntia</title>
-<meta name="claude:search" content="Apuntia: apuntes de Introducción a las redes (Servicios en Red, 2º SMR) con teoría por apartados y las prácticas de Moodle.">
+<meta name="claude:search" content="Apuntia: apuntes de Introducción a las redes (Servicios en Red, 2º SMR) con teoría por apartados y las prácticas de Moodle Incluye tests de repaso..">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#495057">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +70,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
+      <a href="#tests" data-v="tests">Tests</a>
     </nav>
   </div>
 </div>
@@ -125,6 +126,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>OSI y TCP/IP, IP, máscaras, puertos y comandos</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>10 prácticas de Moodle</span></span></a>
+    <a href="#tests"><span class="ci" style="background:#1fbf86"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tests de repaso</b><span>110 preguntas · el examen no es tipo test</span></span></a>
     
   </div></div></div>
   <div style="height:40px"></div>
@@ -218,6 +220,20 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     </table>
   </article>
 
+  <article class="th card" id="t-topo"><h3>Topologías y arquitecturas</h3>
+    <table class="tb">
+      <tr><td><b>Estrella</b></td><td>Cada equipo con su cable a un switch central. Si se rompe un cable, solo ese equipo se queda sin red. La más usada.</td></tr>
+      <tr><td><b>Bus</b></td><td>Todos los equipos comparten un mismo cable.</td></tr>
+      <tr><td><b>Anillo</b></td><td>Cada equipo se conecta al siguiente formando un círculo cerrado.</td></tr>
+      <tr><td><b>Malla</b></td><td>Muchos caminos entre los equipos: si falla uno, hay rutas alternativas.</td></tr>
+      <tr><td><b>Árbol</b></td><td>Varias estrellas unidas de forma jerárquica.</td></tr>
+    </table>
+    <div class="comps">
+      <div class="comp"><h4>Cliente-servidor</h4><p>El servidor ofrece servicios (web, DNS, DHCP…) y los clientes los piden.</p></div>
+      <div class="comp"><h4>Entre iguales (P2P)</h4><p>Sin servidor central: todos los equipos pueden ofrecer y pedir recursos.</p></div>
+    </div>
+  </article>
+
   <article class="th card isimp" id="t-osi"><h3>Modelos OSI y TCP/IP <span class="imp">★ ENTRA</span></h3>
     <table class="tb">
       <tr><td><b>Aplicación</b></td><td>HTTP, FTP, DNS, DHCP, SMTP, SSH. (En OSI: aplicación, presentación y sesión.)</td></tr>
@@ -226,6 +242,15 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <tr><td><b>Acceso a la red</b></td><td>Enlace y físico: Ethernet, WiFi, <b>direcciones MAC</b>, cables. Switches.</td></tr>
     </table>
     <p>OSI tiene <b>7 capas</b>: física, enlace, red, transporte, sesión, presentación y aplicación. TCP/IP tiene <b>4</b>.</p>
+  </article>
+
+  <article class="th card" id="t-tcpudp"><h3>TCP, UDP y dispositivos por capa</h3>
+    <ul>
+      <li>Usan <b>TCP</b> (tienen que llegar completos): HTTP, HTTPS, FTP, SSH, SMTP.</li>
+      <li>Usan <b>UDP</b> (mensajes cortos, prima la rapidez): las consultas DNS y DHCP.</li>
+      <li>El <b>router</b> trabaja en la capa de red (encamina por IP); el <b>switch</b>, en la de enlace (reparte por MAC).</li>
+      <li>La capa más baja de OSI es la <b>física</b>: señales, cables y conectores.</li>
+    </ul>
   </article>
 
   <article class="th card isimp" id="t-acceso"><h3>Capa de acceso a la red <span class="imp">★</span></h3>
@@ -250,6 +275,17 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <li><b>Puerta de enlace</b> (gateway): el router por donde se sale de la red.</li>
       <li><b>Públicas</b> (en Internet, únicas) y <b>privadas</b> (dentro de casa o la empresa). El router hace <b>NAT</b> para que las privadas salgan con la pública.</li>
       <li><b>IPv6</b>: 128 bits en hexadecimal, para que no se acaben las direcciones.</li>
+    </ul>
+  </article>
+
+  <article class="th card isimp" id="t-calc"><h3>Calcular con IPs <span class="imp">★</span></h3>
+    <ul>
+      <li><code>/24</code> significa que los primeros 24 bits son de red (255.255.255.0). Quedan 8 bits: 2⁸ − 2 = <b>254</b> equipos.</li>
+      <li><code>/16</code>: quedan 16 bits → 2¹⁶ − 2 = <b>65 534</b> equipos.</li>
+      <li>Se restan 2 porque la <b>dirección de red</b> y la de <b>broadcast</b> no se pueden dar a equipos.</li>
+      <li>Para saber la clase mira el primer número: 1–126 A, 128–191 B, 192–223 C.</li>
+      <li><code>192.168.1.10/24</code> y <code>192.168.2.10/24</code> están en <b>redes distintas</b> (la parte de red es 192.168.1 y 192.168.2): necesitan un router.</li>
+      <li>IPv4 tiene unos 4 300 millones de direcciones; IPv6 se escribe en hexadecimal separado por <code>:</code>, como <code>fe80::1</code>.</li>
     </ul>
   </article>
 
@@ -299,6 +335,11 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
   </div></div>
 </section>
 
+<!-- ================= TESTS ================= -->
+<section class="view" id="v-tests">
+  <div class="band"><div class="wrap"><div id="quizApp"></div></div></div>
+</section>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -313,7 +354,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica"];
+const VIEWS = ["inicio", "teoria", "practica", "tests"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
@@ -326,6 +367,8 @@ try { const v = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); v["r
 </script>
 <script>window.PRACTICA = {"course": "Servicios en Red", "items": [{"t": "Introducción a Servicios en Red", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93336"}, {"t": "1 · Redes de ordenadores", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93361"}, {"t": "2 · Capa de acceso a la red", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93362"}, {"t": "3 · Protocolo IP", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93363"}, {"t": "4 · Transporte y aplicación", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93364"}, {"t": "5 · Servicios de red e Internet", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93365"}, {"t": "6 · Sistemas operativos Windows", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93366"}, {"t": "7 · Sistemas GNU/Linux", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93367"}, {"t": "8 · Virtualización", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93368"}, {"t": "Ejercicios de redes", "d": "", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/resource/view.php?id=93369"}]};</script>
 <script src="../assets/practica.js" defer></script>
+<script src="q-redes.js"></script>
+<script src="../assets/quiz.js"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>

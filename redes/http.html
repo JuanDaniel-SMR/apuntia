@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HTTP · Apuntia</title>
-<meta name="claude:search" content="Apuntia: apuntes resumidos del Servicio HTTP (2º SMR, Servicios en Red) y sus prácticas de Moodle con vídeos paso a paso. App de estudio con teoría por apartados y enlaces a las prácticas.">
+<meta name="claude:search" content="Apuntia: apuntes resumidos del Servicio HTTP (2º SMR, Servicios en Red) y sus prácticas de Moodle con vídeos paso a paso. App de estudio con teoría por apartados y enlaces a las prácticas Incluye tests de repaso..">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#1fbf86">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +70,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
+      <a href="#tests" data-v="tests">Tests</a>
     </nav>
   </div>
 </div>
@@ -124,6 +125,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
   <div class="band" style="padding-bottom:0"><div class="wrap"><div class="choose">
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>Funcionamiento, MIME, HTTPS y hosts virtuales</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>9 prácticas de Moodle y 7 vídeos</span></span></a>
+    <a href="#tests"><span class="ci" style="background:#1fbf86"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tests de repaso</b><span>111 preguntas · el examen no es tipo test</span></span></a>
   </div></div></div>
   <div style="height:40px"></div>
 </section>
@@ -236,6 +238,17 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     </table>
   </article>
 
+  <article class="th card isimp" id="t-codigos"><h3>Códigos de respuesta <span class="imp">★</span></h3>
+    <p>HTTP va sobre <b>TCP</b>, porque las páginas tienen que llegar completas. Cada respuesta lleva un código:</p>
+    <table class="tb">
+      <tr><td><code>2xx</code></td><td>Éxito. <b>200 OK</b>: todo ha ido bien.</td></tr>
+      <tr><td><code>3xx</code></td><td>Redirección a otra dirección (301, 302).</td></tr>
+      <tr><td><code>4xx</code></td><td>Error del cliente. <b>404</b> no encontrado, <b>403</b> prohibido (sin permiso), <b>401</b> hace falta autenticarse.</td></tr>
+      <tr><td><code>5xx</code></td><td>Error del servidor. <b>500</b> error interno.</td></tr>
+    </table>
+    <p class="note">Con GET los datos viajan en la propia URL (después de <code>?</code>), por eso las contraseñas se mandan con POST. HEAD sirve, por ejemplo, para saber si una página ha cambiado sin descargarla.</p>
+  </article>
+
   <article class="th card isimp" id="t-mime"><h3>Tipos MIME y URL <span class="imp">★</span></h3>
     <p><b>MIME</b> (Multipurpose Internet Mail Extensions) indica el <b>tipo de contenido</b> que se envía, para que el navegador sepa mostrarlo. Formato <span class="pen">tipo/subtipo</span>: <code>text/html</code>, <code>image/png</code>, <code>video/mpeg</code>. Hoy también se llaman IMT (Internet Media Types).</p>
     <p><b>URL</b> (Uniform Resource Locator): protocolo + <code>://</code> + servidor (IP o FQDN) + ruta + recurso.</p>
@@ -269,6 +282,19 @@ sudo a2ensite default-ssl
 sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -keyout /etc/ssl/private/apache.key -out /etc/ssl/certs/apache.crt
 sudo systemctl restart apache2</pre>
+  </article>
+
+  <article class="th card" id="t-cert"><h3>Cifrado y certificados</h3>
+    <div class="comps">
+      <div class="comp"><h4>Simétrico</h4><p>Una <b>misma clave</b> cifra y descifra. Es mucho más rápido: se usa para los datos.</p></div>
+      <div class="comp"><h4>Asimétrico</h4><p>Un par de claves: <b>pública</b> (se comparte) y <b>privada</b> (no se comparte). Se usa en el saludo.</p></div>
+    </div>
+    <ul>
+      <li>Una <b>autoridad de certificación (CA)</b> es una entidad de confianza que firma certificados; los navegadores confían en ella.</li>
+      <li>Un certificado <b>autofirmado</b> lo crea el propio servidor (como en la práctica con <code>openssl</code>). La conexión se cifra, pero el navegador avisa porque no puede verificar quién lo emite.</li>
+      <li>En el comando de la práctica, <code>-days 365</code> es la validez del certificado y la clave privada se guarda en <code>/etc/ssl/private</code>.</li>
+      <li>SSL está obsoleto: hoy se usa <b>TLS</b>, aunque se siga diciendo «SSL».</li>
+    </ul>
   </article>
 
   <article class="th card isimp" id="t-virtual"><h3>Hosts virtuales <span class="imp">★ ENTRA</span></h3>
@@ -308,6 +334,20 @@ sudo htpasswd -c /etc/apache2/.htpasswd juan
 &lt;/Directory&gt;</pre>
   </article>
 
+  <article class="th card" id="t-apache2"><h3>Apache: comandos y detalles</h3>
+    <ul>
+      <li>Se instala con <code>sudo apt install apache2</code>. La web por defecto está en <code>/var/www/html</code> y los sitios en <code>/etc/apache2/sites-available</code>.</li>
+      <li><code>a2ensite</code> / <code>a2dissite</code> activan y desactivan <b>sitios</b>; <code>a2enmod</code> / <code>a2dismod</code>, <b>módulos</b> (como ssl).</li>
+      <li><code>sudo systemctl reload apache2</code> aplica la configuración sin cortar el servicio. <code>sudo apache2ctl configtest</code> dice «Syntax OK» si no hay errores.</li>
+      <li>Los errores se miran en <code>/var/log/apache2/error.log</code>.</li>
+      <li>En un VirtualHost: <code>ServerName</code> es el nombre del sitio, <code>DocumentRoot</code> su carpeta y <code>DirectoryIndex</code> la página que se abre por defecto. Si el nombre pedido no coincide con ninguno, Apache sirve el <b>primer VirtualHost</b>.</li>
+      <li>Para probar un host virtual por nombre sin DNS, se añade el nombre y la IP del servidor al fichero <b>hosts</b> del cliente.</li>
+      <li><code>htpasswd -c</code> <b>crea</b> el fichero (y lo sobrescribe); para añadir más usuarios se usa sin <code>-c</code>. <code>AuthName</code> es el texto de la ventana, <code>AuthUserFile</code> el fichero y <code>Require valid-user</code> deja pasar a cualquier usuario del fichero.</li>
+      <li>La autenticación <b>Basic</b> solo codifica la contraseña en Base64: sin HTTPS se puede leer.</li>
+      <li>En Windows Server el servidor web es <b>IIS</b>, que se añade como rol.</li>
+    </ul>
+  </article>
+
       </div>
     </div>
   </div></div>
@@ -321,12 +361,17 @@ sudo htpasswd -c /etc/apache2/.htpasswd juan
   </div></div>
 </section>
 
+<!-- ================= TESTS ================= -->
+<section class="view" id="v-tests">
+  <div class="band"><div class="wrap"><div id="quizApp"></div></div></div>
+</section>
+
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ths = [...document.querySelectorAll(".th")];
+const ths = [...document.querySelectorAll("#theory .th")];
 $("toc").innerHTML = ths.map(a => `<a href="#teoria" data-t="${a.id}" class="${a.classList.contains("isimp") ? "i" : ""}">${esc(a.querySelector("h3").firstChild.textContent.trim())}</a>`).join("");
 $("toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.dataset.t).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
 const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.classList.toggle("on", a.dataset.t === en.target.id)); }), { rootMargin: "-90px 0px -65% 0px" });
@@ -335,7 +380,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica"];
+const VIEWS = ["inicio", "teoria", "practica", "tests"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
@@ -349,6 +394,8 @@ try { const v = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); v["h
 </script>
 <script>window.PRACTICA = {"course": "Servicios en Red", "items": [{"t": "Práctica 1 · Servidor HTTP en Ubuntu", "d": "Instala Apache, abre la web desde el servidor y desde un cliente por nombre (con hosts) y entra en la de un compañero.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93427", "files": ["Practica 1-Servidor HTTP Ubuntu.pdf"], "video": "7bBML5oT0v4"}, {"t": "Práctica 2 · Servidor HTTP en Windows Server", "d": "Lo mismo con IIS en Windows Server: web local, desde un cliente por nombre y la de un compañero.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93428", "files": ["Practica 2- Servidor HTTP Windows Server 2008.pdf"], "video": "B_XWo5NqG8g"}, {"t": "Práctica 3 · Autenticación HTTP", "d": "Protege una carpeta de la web con usuario y contraseña (autenticación Basic).", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93429", "files": ["Practica 6- Servidor HTTP-autenticacion.pdf"], "video": "MN-CUqw5AEk"}, {"t": "Práctica 4 · Directorios virtuales", "d": "Crea directorios virtuales en Apache que apunten a carpetas fuera de /var/www.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93430", "files": ["Practica 4- Servidor HTTP Ubuntu- Directorios Virtuales.pdf"], "video": "rFvD_QyaWTA"}, {"t": "Práctica · HTTPS con SSL", "d": "Activa SSL en Apache con un certificado propio y accede por https.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93431", "files": ["Practica 12- Servidor HTTP Ubuntu- SSL.pdf"], "video": "t4EJHLlWY6s"}, {"t": "Práctica · Virtualización por puertos", "d": "Varias webs en el mismo Apache, cada una en un puerto distinto.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93432", "files": ["Practica 11- Servidor Ubuntu HTTP- Virtualizacion Puertos.pdf"], "video": "9Va_AVenlaE"}, {"t": "Práctica · Virtualización por nombres", "d": "Varias webs en la misma IP, cada una con su nombre de dominio.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93433", "files": ["Practica 10- Servidor HTTP Ubuntu Virtualizacion nombres.pdf"], "video": "9Va_AVenlaE"}, {"t": "Práctica · Virtualización por IP", "d": "www.chipiona.org y www.sanlucar.org en un mismo Apache con una IP cada una; la página de inicio es primera.html.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93437", "video": "9Va_AVenlaE"}, {"t": "Práctica de clase · Virtualización por IP y puerto", "d": "Dos webs en un mismo Apache a las que se entra por IP y puerto distintos.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93438", "video": "9Va_AVenlaE"}], "videos": [{"id": "7bBML5oT0v4", "t": "Cómo instalar un servidor web Apache en Ubuntu 22.04", "dur": "7:18"}, {"id": "B_XWo5NqG8g", "t": "Cómo montar un servidor HTTP en Windows Server con IIS", "dur": "6:50"}, {"id": "MN-CUqw5AEk", "t": "HTTP privado: autenticación Basic en Apache | Ubuntu 22.04", "dur": "9:07"}, {"id": "rFvD_QyaWTA", "t": "Cómo crear directorios virtuales en Apache2 (Ubuntu)", "dur": "10:54"}, {"id": "t4EJHLlWY6s", "t": "Cómo configurar HTTPS con SSL en Apache | Ubuntu 22.04", "dur": "9:04"}, {"id": "9Va_AVenlaE", "t": "HTTP: los 3 tipos de virtualización en Apache (IP, puerto y nombre)", "dur": "18:00"}, {"id": "bUYz9aRl1o4", "t": "Las preguntas del examen de HTTP | Cómo funciona HTTP - Teoría", "dur": "4:04"}]};</script>
 <script src="../assets/practica.js" defer></script>
+<script src="q-http.js"></script>
+<script src="../assets/quiz.js"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>

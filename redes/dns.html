@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNS · Apuntia</title>
-<meta name="claude:search" content="Apuntia: apuntes resumidos del Servicio DNS (2º SMR, Servicios en Red) y sus prácticas de Moodle con vídeos paso a paso. App de estudio con teoría por apartados y enlaces a las prácticas.">
+<meta name="claude:search" content="Apuntia: apuntes resumidos del Servicio DNS (2º SMR, Servicios en Red) y sus prácticas de Moodle con vídeos paso a paso. App de estudio con teoría por apartados y enlaces a las prácticas Incluye tests de repaso..">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#8a63d2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -70,6 +70,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#inicio" data-v="inicio">Inicio</a>
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
+      <a href="#tests" data-v="tests">Tests</a>
     </nav>
   </div>
 </div>
@@ -124,6 +125,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
   <div class="band" style="padding-bottom:0"><div class="wrap"><div class="choose">
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>Espacio de nombres, zonas, resolución y registros</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>9 prácticas de Moodle y 3 vídeos</span></span></a>
+    <a href="#tests"><span class="ci" style="background:#1fbf86"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tests de repaso</b><span>109 preguntas · el examen no es tipo test</span></span></a>
   </div></div></div>
   <div style="height:40px"></div>
 </section>
@@ -309,6 +311,17 @@ ftp   IN CNAME www
     </div>
   </article>
 
+  <article class="th card" id="t-soa"><h3>Los tiempos del SOA</h3>
+    <table class="tb">
+      <tr><td><b>Serial</b></td><td>Número de versión de la zona. <span class="pen">Hay que subirlo en cada cambio</span>; si no, el secundario no se entera.</td></tr>
+      <tr><td><b>Refresh</b></td><td>Cada cuánto el secundario comprueba si el primario tiene cambios.</td></tr>
+      <tr><td><b>Retry</b></td><td>Cuánto espera para reintentarlo si el refresco falla.</td></tr>
+      <tr><td><b>Expire</b></td><td>Si pasa este tiempo sin hablar con el primario, el secundario deja de dar la zona por válida.</td></tr>
+      <tr><td><b>Negative cache TTL</b></td><td>Cuánto se guarda en caché que un nombre no existe.</td></tr>
+    </table>
+    <p>En el fichero de zona, <code>$TTL</code> es el TTL por defecto de los registros y <code>@</code> representa el propio dominio de la zona. El SOA es siempre el primer registro.</p>
+  </article>
+
   <article class="th card" id="t-otros"><h3>DNS dinámico y Whois</h3>
     <p><b>DDNS</b>: asocia un nombre a una IP pública que cambia (la que da el proveedor), para poder montar una web o un FTP en casa.</p>
     <p><b>Whois</b>: base de datos con la información de registro de un dominio (titular, registrador, servidores de nombres).</p>
@@ -316,6 +329,20 @@ ftp   IN CNAME www
 dig ubuntu.com NS
 nslookup www.us.es
 whois iessalmedina.es</pre>
+  </article>
+
+  <article class="th card isimp" id="t-bind"><h3>BIND en la práctica <span class="imp">★</span></h3>
+    <ul>
+      <li>Se instala con <code>sudo apt install bind9</code> y se reinicia con <code>sudo systemctl restart bind9</code>.</li>
+      <li>Las zonas propias se declaran en <code>/etc/bind/named.conf.local</code>, cada una apuntando a su fichero de zona.</li>
+      <li><code>named-checkzone dominio fichero</code> revisa un fichero de zona y <code>named-checkconf</code> la configuración.</li>
+      <li>Para que el secundario pueda descargar la zona, en el primario se pone <code>allow-transfer { IP_del_secundario; };</code></li>
+      <li>Un <b>forwarder</b> (reenviador) es otro servidor DNS, por ejemplo el del proveedor, al que se pasan las consultas que no se saben resolver.</li>
+      <li>En Linux, el DNS al que pregunta el equipo está en <code>/etc/resolv.conf</code> (línea <code>nameserver</code>). Los clientes de la práctica tienen que tener como DNS la IP de tu servidor.</li>
+      <li>En Windows Server, el DNS se instala como <b>rol</b> desde el Administrador del servidor. Active Directory usa registros <b>SRV</b> para encontrar sus servicios.</li>
+    </ul>
+    <p><b>Resolución en Internet:</b> en lo más alto están los <b>servidores raíz</b>. El cliente pide a su servidor una consulta <b>recursiva</b>; los raíz responden de forma <b>iterativa</b>, con una referencia a los servidores del TLD (.es, .com…), y así se va bajando hasta el servidor con autoridad.</p>
+    <p>Si <code>nslookup</code> dice <b>«Non-authoritative answer»</b>, la respuesta viene de la caché de un servidor que no gestiona esa zona. Si cambias la IP de un servidor, algunos equipos seguirán yendo a la antigua hasta que caduque el TTL.</p>
   </article>
 
       </div>
@@ -331,12 +358,17 @@ whois iessalmedina.es</pre>
   </div></div>
 </section>
 
+<!-- ================= TESTS ================= -->
+<section class="view" id="v-tests">
+  <div class="band"><div class="wrap"><div id="quizApp"></div></div></div>
+</section>
+
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ths = [...document.querySelectorAll(".th")];
+const ths = [...document.querySelectorAll("#theory .th")];
 $("toc").innerHTML = ths.map(a => `<a href="#teoria" data-t="${a.id}" class="${a.classList.contains("isimp") ? "i" : ""}">${esc(a.querySelector("h3").firstChild.textContent.trim())}</a>`).join("");
 $("toc").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); $(a.dataset.t).scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); });
 const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) document.querySelectorAll(".toc a").forEach(a => a.classList.toggle("on", a.dataset.t === en.target.id)); }), { rootMargin: "-90px 0px -65% 0px" });
@@ -345,7 +377,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica"];
+const VIEWS = ["inicio", "teoria", "practica", "tests"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
@@ -359,6 +391,8 @@ try { const v = JSON.parse(localStorage.getItem("apuntia.visits") || "{}"); v["d
 </script>
 <script>window.PRACTICA = {"course": "Servicios en Red", "items": [{"t": "Práctica 2.1 · Comandos dig y nslookup", "d": "Consulta registros A, NS, MX y otros de dominios reales con dig y nslookup y responde las preguntas.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93457"}, {"t": "Práctica 2.2 · DNS de Google", "d": "Explica las ventajas de los DNS de Google y configúralos en Ubuntu. Entrega en PDF.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93458"}, {"t": "Práctica 2.4 · Whois", "d": "Instala whois en Linux y averigua con qué datos se han registrado varios dominios.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93459"}, {"t": "Práctica 2.5 · Nombres de dominio", "d": "Saca titular, contactos y DNS de varios dominios y compara precios de registradores.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93460"}, {"t": "Servidor DNS en Windows", "d": "Instala y configura el rol de servidor DNS en Windows Server.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93478", "files": ["Practica DNS WindowsServer2008.odt"], "video": "5vXlkgTTykE"}, {"t": "Práctica DNSMasq en Ubuntu", "d": "Monta un servidor DNS ligero con dnsmasq siguiendo la guía enlazada.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93479", "video": "5_3ZBzc3dAI"}, {"t": "Servidor DNS en Ubuntu (BIND)", "d": "Configura BIND con su zona directa e inversa a partir de los ficheros de ejemplo.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93480", "files": ["DND DB Ejemplos.odt", "Practica BIND Ubuntu.odt"]}, {"t": "DNS secundario en Ubuntu", "d": "Añade un servidor esclavo al BIND que ya tienes y comprueba la transferencia de zona.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93481", "video": "nfSdRMtiE6s"}, {"t": "Modificar el fichero hosts", "d": "En dos equipos Linux, añade el nombre y la IP del otro en hosts y haz ping y nslookup por nombre.", "url": "https://educacionadistancia.juntadeandalucia.es/centros/cadiz/mod/assign/view.php?id=93483"}], "videos": [{"id": "5vXlkgTTykE", "t": "Cómo configurar un servidor DNS en Windows Server 2022", "dur": "4:50"}, {"id": "nfSdRMtiE6s", "t": "Cómo configurar un DNS secundario con BIND9 en Ubuntu 22.04", "dur": "14:39"}, {"id": "5_3ZBzc3dAI", "t": "Servidor DNS con DNSMASQ en Ubuntu 22.04", "dur": "5:31"}]};</script>
 <script src="../assets/practica.js" defer></script>
+<script src="q-dns.js"></script>
+<script src="../assets/quiz.js"></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
 </html>
