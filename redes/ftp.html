@@ -133,7 +133,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
           <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff1a" stroke-width="10"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="#ff2e7e" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)"/></svg>
           <div class="in"><b id="ringPct">0%</b><small>dominio del tema</small></div>
         </div>
-        <p>Sube cuando aciertas preguntas distintas de las 75 que hay.</p>
+        <p>Sube cuando aciertas preguntas distintas de las 105 que hay.</p>
       </div>
     </div>
     <div class="kpis-wrap"><div class="kpis">
@@ -344,6 +344,17 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     </div>
   </article>
 
+  <article class="th card" id="t-vsftpd"><h3>FTP en la práctica: vsftpd</h3>
+    <p>En Ubuntu el servidor FTP de las prácticas es <b>vsftpd</b> (<i>Very Secure FTP Daemon</i>). Se instala con <code>sudo apt install vsftpd</code>, se configura en <code>/etc/vsftpd.conf</code> y se reinicia con <code>sudo systemctl restart vsftpd</code>.</p>
+    <table class="tb">
+      <tr><td><code>anonymous_enable</code></td><td>YES/NO: permite o prohíbe el acceso anónimo.</td></tr>
+      <tr><td><code>local_enable</code></td><td>Deja entrar a los usuarios del sistema (acceso de usuario).</td></tr>
+      <tr><td><code>write_enable</code></td><td>Permite subir, borrar y modificar archivos.</td></tr>
+      <tr><td><code>chroot_local_user</code></td><td>Encierra a los usuarios en su carpeta (entorno restringido, como el invitado). Con <code>chroot_list_file</code> se usa la lista <code>vsftpd.chroot_list</code>.</td></tr>
+    </table>
+    <p class="note">La conexión de control dura toda la sesión; las de datos se abren y se cierran por cada fichero. El pasivo funciona mejor tras un cortafuegos porque el cliente abre las dos conexiones.</p>
+  </article>
+
   <article class="th card" id="t-monit"><h3>Monitorización y registro</h3>
     <p>Imprescindible en cualquier servicio de red para <b>auditar las conexiones</b> y cada acción del cliente: prevenir problemas o intrusiones, medir la velocidad de las conexiones o ver los daños de un ataque.</p>
   </article>
@@ -391,11 +402,13 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
 .resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--night);color:#e6f4f9;border-radius:18px;padding:16px 20px;margin-bottom:24px;border-left:5px solid var(--pink)}
 .resume small{display:block;color:#9cbcc9}
 </style>
+<style>.ftp-warn{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:2px solid #e0a21c;background:light-dark(#fff6dc,#3a2c06);color:var(--ink);margin:0 0 22px}.ftp-warn svg{flex:none;margin-top:2px}.ftp-warn b{display:block;font-size:16px}.ftp-warn p{margin:2px 0 0;color:var(--soft);font-size:14px}.ftp-warn.sm{padding:8px 12px;margin:0 0 14px;border-width:1.5px;font-size:13px}</style>
 <section class="view" id="v-tests">
   <div class="band"><div class="wrap">
+    <div class="ftp-warn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e0a21c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17.5v.5"/></svg><div><b>Ojo: el examen NO será tipo test</b><p>Estos tests son solo para repasar. Lo importante es estudiar la teoría.</p></div></div>
     <div id="resume"></div>
     <h2 class="h2">Tests por apartado</h2>
-    <p class="lead">15 preguntas fijas cada uno. Las respuestas se barajan cada vez.</p>
+    <p class="lead">15 preguntas al azar de cada apartado. Las preguntas y las respuestas cambian cada vez.</p>
     <div class="grid" id="preGrid"></div>
     <div style="height:36px"></div>
     <h2 class="h2">Tests aleatorios</h2>
@@ -448,6 +461,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <h2 id="qName"></h2>
       <div class="qstats"><span class="pill">Puntos <b id="qPts">0</b></span><span class="pill" id="qStreak">Racha <b>0</b></span><span class="pill"><b id="qTime">0:00</b></span></div>
     </div>
+    <div class="ftp-warn sm"><p style="margin:0;color:var(--ink)"><b style="display:inline;font-size:13px">El examen no será tipo test.</b> Esto es solo para repasar.</p></div>
     <div class="dots" id="qDots"></div>
     <div class="card qcard" id="qCard"></div>
     <div class="qnav">
@@ -633,6 +647,36 @@ add(5,1,"¿En qué RFC está definido AUTH?",["RFC 2228","RFC 959","RFC 2616","R
 add(5,1,"¿Qué caracteriza al FTPS implícito?",["Es un estilo antiguo: se conecta a otro puerto (ej. 990) y negocia SSL antes de cualquier comando","Empieza sin cifrar en el puerto 21","Es el método preferido por el RFC","Usa SSH"],"El FTPS implícito es el estilo antiguo: el cliente se conecta a otro puerto (normalmente el 990) y se negocia SSL antes de enviar cualquier comando, así que todo va cifrado desde el primer momento. Empezar sin cifrar en el 21 es lo que hace el explícito.");
 add(5,0,"¿Qué es FXP?",["File eXchange Protocol: envía datos de un servidor FTP a otro sin pasar por el cliente","Un cliente FTP gráfico","FTP cifrado con SSH","El modo pasivo de FTP"],"FXP (File eXchange Protocol) permite que los datos vayan directamente de un servidor FTP a otro sin pasar por el cliente. El cliente solo da las órdenes; los datos circulan entre los dos servidores.");
 add(5,0,"¿Qué ventaja ofrece FXP?",["Un cliente con poco ancho de banda puede mover datos entre dos servidores con más ancho de banda","Cifra todos los datos","Permite entrar sin contraseña","Evita usar el puerto 21"],"Como los datos no pasan por el cliente, alguien con poco ancho de banda puede mover archivos grandes entre dos servidores que tienen mucho más ancho de banda. El cliente solo dirige la transferencia; FXP no cifra nada por sí mismo.");
+add(1,0,"¿Qué hace un cliente FTP?",["Usa el protocolo FTP para conectarse a un servidor y transferir archivos","Reparte IPs a los equipos","Traduce nombres de dominio","Sirve páginas web"],"El cliente FTP es la máquina (o el programa) desde la que te conectas al servidor para subir o bajar archivos.");
+add(1,0,"¿Qué puerto escucha el Servidor PI?",["El 21","El 20","El 80","El 22"],"El Servidor PI escucha en el puerto 21 los comandos que le manda el Cliente PI: es el canal de control.");
+add(1,0,"¿Entre quiénes transmite los datos el Servidor DTP?",["Entre el servidor y el DTP del cliente","Entre el cliente PI y el servidor PI","Entre dos clientes","Entre el servidor DNS y el cliente"],"El Servidor DTP se encarga de los datos y los intercambia con el DTP del cliente; los comandos van entre los PI.");
+add(1,0,"¿Qué componente del cliente controla al Cliente DTP?",["El Cliente PI","La interfaz de usuario","El Servidor DTP","El Servidor FTP"],"El Cliente PI inicia el control por el puerto 21, manda los comandos al Servidor PI y controla al Cliente DTP.");
+add(1,0,"¿Para qué se pensó FTP: velocidad o seguridad?",["Para dar la máxima velocidad, no la máxima seguridad","Para la máxima seguridad","Para cifrar archivos","Para comprimir archivos"],"FTP se diseñó para ser rápido, no seguro: por eso todo viaja en texto plano.");
+add(1,0,"¿Qué programa servidor FTP se usa en Ubuntu en las prácticas?",["vsftpd","apache2","bind9","isc-dhcp-server"],"vsftpd (Very Secure FTP Daemon) es el servidor FTP de Linux que se usa en las prácticas.");
+add(2,0,"¿Qué tipo de acceso es el más cómodo para el administrador?",["El anónimo, porque no tiene que crear una cuenta por persona","El de usuario","El de invitado","Ninguno"],"Con el anónimo el administrador no crea una cuenta para cada persona.");
+add(2,0,"Ordena los tipos de acceso de menos a más privilegios.",["Anónimo, invitado y usuario","Usuario, invitado y anónimo","Invitado, anónimo y usuario","Anónimo, usuario e invitado"],"De menos a más privilegios: anónimo, invitado (guest) y de usuario.");
+add(2,0,"¿Qué es lo normal dejarle hacer al usuario anónimo?",["Descargar de la parte pública, pero no subir archivos","Subir y borrar todo","Entrar a todas las carpetas del servidor","Cambiar las contraseñas"],"El anónimo debe estar muy limitado: lo normal es que solo descargue de la parte pública.");
+add(2,0,"En las cuotas, ¿por qué se limita la bajada en servidores de Internet?",["Para que la gente pague una cuenta","Para que vaya más rápido","Para cifrar los archivos","Para evitar el modo pasivo"],"En Internet se limita la bajada gratuita para que los usuarios paguen por una cuenta.");
+add(2,0,"En una empresa, ¿para qué sirven las cuotas de FTP?",["Para controlar el espacio que ocupa cada usuario","Para cifrar la conexión","Para elegir el modo activo","Para crear usuarios anónimos"],"En las empresas las cuotas controlan el espacio de disco de cada usuario.");
+add(2,0,"En vsftpd.conf, ¿qué opción permite o prohíbe el acceso anónimo?",["anonymous_enable","local_enable","write_enable","listen"],"anonymous_enable=YES/NO activa o desactiva el usuario anónimo.");
+add(3,0,"¿Cuántos ficheros se envían por cada conexión de datos?",["Uno","Todos los de la sesión","Diez","Ninguno"],"Por cada fichero se abre una conexión de datos, se envía ese fichero y se cierra.");
+add(3,0,"¿Qué conexión permanece abierta durante toda la sesión FTP?",["La de control (puerto 21)","La de datos","La del puerto 20","Ninguna"],"La de control dura toda la sesión; las de datos se abren y cierran por cada fichero.");
+add(3,0,"En modo activo, ¿qué envía el cliente al servidor para indicarle su puerto?",["El comando PORT","El comando PASV","El comando get","El comando bye"],"En modo activo el cliente manda PORT con un puerto suyo mayor que 1024.");
+add(3,0,"En modo pasivo, ¿se usa el puerto 20 del servidor?",["No, el 20 no se usa","Sí, siempre","Solo para el control","Solo con FTPS"],"En pasivo el servidor da otro puerto mayor de 1023 y el puerto 20 no se usa.");
+add(3,0,"¿Por qué el modo pasivo funciona mejor detrás de un cortafuegos?",["Porque es el cliente el que abre las dos conexiones","Porque no usa TCP","Porque cifra los datos","Porque no necesita el puerto 21"],"En pasivo el cliente inicia también la conexión de datos, así que no tiene que aceptar conexiones entrantes.");
+add(3,0,"En el ejemplo de modo pasivo, el servidor dice el puerto 2040. ¿Desde qué puerto abre el cliente los datos?",["Desde el siguiente a su puerto de control (ej. 1036)","Desde el 20","Desde el 21","Desde el 2040"],"El cliente abre los datos desde el puerto siguiente al que usa para el control (si usa el 1035, el 1036) hacia el 2040 del servidor.");
+add(4,0,"¿Cuántos bits usa el tipo de transferencia ASCII?",["7 bits","8 bits","16 bits","32 bits"],"ASCII usa 7 bits; el binario, 8 bits.");
+add(4,0,"¿Sirve el modo ASCII para un documento de procesador de texto (.docx)?",["No, hay que usar binario","Sí, siempre","Solo si es corto","Solo en modo pasivo"],"Un documento de procesador de texto no es texto plano: se transfiere en binario.");
+add(4,0,"¿Qué hace «mput expresión»?",["Sube al servidor varios archivos que cumplen la expresión","Descarga varios archivos","Borra varios archivos","Cambia de directorio"],"mput es el put múltiple: sube varios archivos del local al remoto.");
+add(4,0,"¿Qué hace «cd directorio»?",["Entra en ese directorio del servidor","Descarga el directorio","Borra el directorio","Cierra la sesión"],"cd directorio cambia al directorio indicado en el servidor remoto.");
+add(4,0,"¿Cuál de estos es un cliente FTP gráfico además de FileZilla?",["Cyberduck","Apache","BIND","vsftpd"],"Clientes FTP: FileZilla, FireFTP, Coda, ClassicFTP o Cyberduck. vsftpd es un servidor.");
+add(4,0,"¿Qué hay que hacer antes de descargar un .zip desde la línea de comandos?",["Escribir bin para pasar a modo binario","Escribir ascii","Escribir bye","Nada, da igual"],"Un .zip es binario; con bin evitas estropearlo al transferirlo.");
+add(5,0,"¿Qué cifra FTPS?",["Los canales de control y/o de datos","Solo el nombre del servidor","Nada","Solo el puerto 20"],"FTPS pone una capa SSL/TLS que cifra el canal de control, el de datos o los dos.");
+add(5,0,"¿Qué protocolo usa SFTP para ser seguro?",["SSH","SSL","HTTP","DNS"],"SFTP es FTP combinado con SSH.");
+add(5,0,"¿Qué puerto usa normalmente el FTPS implícito?",["990","21","20","443"],"En el FTPS implícito el cliente se conecta a otro puerto, normalmente el 990.");
+add(5,0,"En FTPS implícito, ¿cuándo se negocia SSL?",["Antes de enviar cualquier comando","Después de enviar los archivos","Nunca","Solo al cerrar la sesión"],"En el implícito la negociación SSL va antes de cualquier comando.");
+add(5,0,"En FXP, ¿quién accede a los recursos de los dos servidores?",["Solo el cliente","Cualquier usuario anónimo","Solo el servidor DNS","Nadie"],"En FXP el cliente mantiene conexión con los dos servidores y solo él accede a sus recursos.");
+add(5,0,"¿Para qué sirve el registro (log) de un servidor FTP?",["Para auditar las conexiones y cada acción del cliente","Para cifrar los archivos","Para dar IPs","Para comprimir los archivos"],"La monitorización y el registro permiten auditar conexiones, prevenir intrusiones, medir velocidad y ver los daños de un ataque.");
 
 const TOPICS = ["Introducción y componentes", "Tipos de acceso y restricciones", "Conexiones y modos", "Transferencia y comandos", "Seguridad, FTPS y FXP"];
 const TDESC = ["Qué es FTP, capa, puertos, PI y DTP", "Anónimo, usuario, invitado, permisos y cuotas", "Control y datos, modo activo y pasivo", "ASCII y binario, get, put, bin, clientes", "SFTP, FTPS explícito e implícito, FXP"];
@@ -1061,7 +1105,7 @@ window.addEventListener("hashchange", route);
 
 document.addEventListener("click", e => {
   const pre = e.target.closest("[data-pre]"), rnd = e.target.closest("[data-rnd]"), opt = e.target.closest(".opt"), g = e.target.closest("[data-go]");
-  if (pre) { const p = PRE.find(x => x.id === pre.dataset.pre); startTest(p.id, p.name, p.qs); }
+  if (pre) { const p = PRE.find(x => x.id === pre.dataset.pre); startTest(p.id, p.name, shuffle(p.qs).slice(0, 15)); }
   else if (rnd && !rnd.disabled) startRandom(rnd.dataset.rnd);
   else if (opt && !opt.disabled) answer(+opt.dataset.o);
   else if (g) go("quiz");
