@@ -71,6 +71,7 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
       <a href="#teoria" data-v="teoria">Teoría</a>
       <a href="#practica" data-v="practica">Práctica</a>
       <a href="#tests" data-v="tests">Tests</a>
+      <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
     </nav>
   </div>
 </div>
@@ -126,7 +127,8 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
     
     <a href="#teoria"><span class="ci"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0Z"/><path d="M21 5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0Z"/></svg></span><span><b>Teoría</b><span>S.O. en red, Windows Server, NTFS y roles</span></span></a>
     <a href="#practica"><span class="ci p"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/></svg></span><span><b>Práctica</b><span>6 prácticas de Moodle</span></span></a>
-    <a href="#tests"><span class="ci" style="background:#1fbf86"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tests de repaso</b><span>36 preguntas · el examen no es tipo test</span></span></a>
+    <a href="#tests"><span class="ci" style="background:#1fbf86"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tests de repaso</b><span>103 preguntas · el examen no es tipo test</span></span></a>
+    <a href="#tarjetas"><span class="ci" style="background:#7a5cff"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></span><span><b>Tarjetas</b><span>31 tarjetas con los conceptos del tema</span></span></a>
 
     
   </div></div></div>
@@ -306,6 +308,11 @@ a.back{display:grid;place-items:center;flex:none;width:40px;height:40px;border-r
   <div class="band"><div class="wrap"><div id="quizApp"></div></div></div>
 </section>
 
+<!-- ================= TARJETAS ================= -->
+<section class="view" id="v-tarjetas">
+  <div class="band"><div class="wrap"><div id="cardsApp"></div></div></div>
+</section>
+
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -320,7 +327,7 @@ const KEY = "apuntia.onlyImp", oi = $("onlyImp");
 const applyImp = () => { $("theory").classList.toggle("only-imp", oi.checked); document.querySelectorAll(".toc a:not(.i)").forEach(a => a.style.display = oi.checked ? "none" : ""); };
 try { oi.checked = localStorage.getItem(KEY) === "1"; } catch (e) {}
 applyImp(); oi.onchange = () => { try { localStorage.setItem(KEY, oi.checked ? "1" : "0"); } catch (e) {} applyImp(); };
-const VIEWS = ["inicio", "teoria", "practica", "tests"];
+const VIEWS = ["inicio", "teoria", "practica", "tests", "tarjetas"];
 function show(v) {
   VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
@@ -371,9 +378,78 @@ q: [
 [4,0,"¿Qué se puede crear para tener a mano las herramientas que más usas?",["Consolas MMC personalizadas","Un nuevo dominio con su propio administrador","Una partición nueva para las herramientas","Un grupo de trabajo para los administradores"],"Después de instalar se personaliza el entorno creando consolas MMC con las herramientas que más uses."],
 [4,1,"Para que se vean dos máquinas virtuales (Zorin y Windows Server), ¿qué hace falta?",["Estar en la misma red interna (o adaptador puente) y con IP de la misma red","Tener el mismo sistema operativo, la misma versión y el mismo nombre de equipo","Tener la misma contraseña de administrador","Estar las dos en un dominio de Active Directory"],"Las dos máquinas deben estar en la misma red interna (o adaptador puente) y con IP de la misma red. Se comprueba con ping."],
 [4,0,"Si Windows Server no responde al ping, ¿qué hay que hacer?",["Permitir ICMP en el Firewall de Windows","Reinstalar Windows Server con la última versión","Cambiar el sistema de archivos a FAT32","Desinstalar el rol DNS y volver a instalarlo"],"Windows bloquea el ping por defecto: hay que permitir ICMP en el Firewall de Windows."],
-[4,0,"¿Con qué comando compruebas la IP en Zorin/Ubuntu?",["ip a","ipconfig","ping","netplan"],"En Linux se comprueba con ip a; en Windows Server con ipconfig. La IP fija en Ubuntu se puede poner en /etc/netplan/*.yaml."]
+[4,0,"¿Con qué comando compruebas la IP en Zorin/Ubuntu?",["ip a","ipconfig","ping","netplan"],"En Linux se comprueba con ip a; en Windows Server con ipconfig. La IP fija en Ubuntu se puede poner en /etc/netplan/*.yaml."],
+[1,0,"¿Cuántos equipos hacen falta como mínimo para hablar de un S.O. en red?",["2 o más equipos unidos","Un solo equipo con varios usuarios","Al menos 10 equipos y un servidor","Al menos un servidor por cada usuario"],"Un S.O. en red mantiene unidos 2 o más equipos para compartir recursos y controlar el acceso a ellos."],
+[1,0,"¿Qué recursos se comparten normalmente con un S.O. en red?",["Archivos, impresoras e Internet","Solo los monitores y los teclados","La memoria RAM de cada equipo","Las contraseñas de los usuarios"],"Se comparten recursos como archivos, impresoras y la conexión a Internet."],
+[1,1,"Además de compartir recursos, ¿qué hace un S.O. en red con ellos?",["Controla el acceso a ellos","Los borra al apagar el servidor","Los copia en todos los equipos","Los cifra siempre con NTFS"],"Un S.O. en red comparte los recursos y controla quién puede acceder a ellos."],
+[1,0,"¿Qué significa que un S.O. en red sea multiusuario?",["Que varios usuarios pueden usarlo a la vez","Que solo hay un usuario por equipo","Que cada usuario tiene su propio servidor","Que los usuarios no necesitan contraseña"],"Multiusuario: varios usuarios pueden trabajar con el sistema al mismo tiempo."],
+[1,0,"¿Qué significa que un S.O. en red sea multitarea?",["Que puede ejecutar varias tareas a la vez","Que solo ejecuta una tarea cada vez","Que necesita varios equipos para funcionar","Que cada tarea necesita un usuario distinto"],"Multitarea: el sistema ejecuta varios programas o procesos al mismo tiempo."],
+[1,1,"¿Qué son los servidores en una red?",["Los equipos que ofrecen los recursos y servicios","Los equipos de los usuarios que piden recursos","Los cables y switches que unen los equipos","Los usuarios que administran la red"],"Los servidores ofrecen recursos y servicios: Windows Server, Ubuntu Server o Debian."],
+[1,0,"¿Cuál de estos es un S.O. de cliente?",["Windows 11","Windows Server","Ubuntu Server","Debian (servidor)"],"Los clientes son los equipos de los usuarios: Windows 10/11, Ubuntu Desktop, Zorin."],
+[1,0,"¿Cuál de estos es un S.O. de servidor de Linux?",["Ubuntu Server","Zorin OS","Ubuntu Desktop","Windows 10"],"Ubuntu Server y Debian son sistemas de servidor; Zorin y Ubuntu Desktop son de cliente."],
+[1,0,"Zorin OS, en la red de clase, ¿qué papel tiene?",["Cliente","Servidor","Controlador de dominio","Router"],"Zorin es un sistema de escritorio que hace de cliente."],
+[1,1,"¿Qué significa «compartir recursos» en un S.O. en red?",["Que estén disponibles para cualquier usuario autorizado","Que cualquiera pueda usarlos sin ningún control","Que cada usuario tenga una copia en su equipo","Que solo el administrador pueda usarlos"],"Compartir recursos: los recursos están disponibles para cualquier usuario autorizado."],
+[1,1,"¿Qué incluye la gestión de la red?",["Herramientas para vigilar el rendimiento y detectar problemas","Crear, borrar y modificar usuarios y grupos","Dar permisos sobre carpetas e impresoras","Instalar el sistema operativo en los clientes"],"La gestión de la red da herramientas para vigilar el rendimiento y detectar problemas."],
+[1,0,"¿Quién crea, borra y modifica los usuarios y grupos en un S.O. en red?",["El administrador","Cada usuario","El cliente","El switch"],"En la gestión de usuarios, el administrador crea, borra y modifica usuarios y grupos."],
+[1,1,"Poder leer una carpeta compartida es un ejemplo de…",["Permiso","Derecho","Rol","Característica"],"Leer una carpeta es una autorización sobre un objeto concreto: un permiso."],
+[1,1,"Poder apagar el servidor es un ejemplo de…",["Derecho","Permiso","Recurso compartido","Grupo de trabajo"],"Apagar el servidor es una autorización sobre el sistema: un derecho."],
+[1,0,"Poder imprimir en una impresora concreta es un ejemplo de…",["Permiso","Derecho","Dominio","Rol"],"Imprimir en una impresora es sobre un objeto concreto: permiso."],
+[1,0,"Hacer copias de seguridad del sistema es un ejemplo de…",["Derecho","Permiso","Característica","Recurso"],"Hacer copias es una acción sobre el sistema: un derecho."],
+[1,1,"¿Cuál es el truco para no confundir permisos y derechos?",["Permiso → objeto; derecho → sistema","Permiso → sistema; derecho → objeto","Los dos son sobre el sistema","Los dos son sobre objetos"],"El permiso va sobre un objeto concreto y el derecho sobre el sistema."],
+[2,1,"¿Qué otro nombre recibe el grupo de trabajo?",["Red entre iguales (peer to peer)","Red cliente-servidor","Dominio de Active Directory","Bosque de dominios"],"El grupo de trabajo es una red entre iguales o peer to peer."],
+[2,1,"En un grupo de trabajo, ¿dónde están los usuarios?",["Cada equipo tiene sus propios usuarios","En un controlador de dominio central","En el router de la red","En una base de datos de Internet"],"En el grupo de trabajo cada equipo guarda sus propios usuarios."],
+[2,0,"¿Hay servidor central en un grupo de trabajo?",["No, no hay servidor central","Sí, siempre hay un controlador de dominio","Sí, el primer equipo que se enciende","Sí, el equipo con más memoria"],"El grupo de trabajo no tiene servidor central: todos los equipos son iguales."],
+[2,1,"¿Qué otro nombre recibe el modelo de dominio?",["Cliente-servidor","Peer to peer","Red entre iguales","Grupo de trabajo"],"El dominio sigue el modelo cliente-servidor."],
+[2,1,"En un dominio, ¿con qué usuario puedes iniciar sesión?",["Con el mismo usuario en cualquier equipo del dominio","Solo con un usuario distinto en cada equipo","Solo en el equipo donde se creó tu usuario","Sin usuario, porque el dominio no lo pide"],"En un dominio inicias sesión con el mismo usuario en cualquier equipo."],
+[2,0,"¿Por qué el dominio es más seguro que el grupo de trabajo?",["Porque la administración está centralizada en un servidor","Porque cada equipo tiene su propia contraseña","Porque no hace falta ningún usuario","Porque no usa la red para nada"],"Con un dominio todo se administra desde el controlador, de forma centralizada y más segura."],
+[2,0,"Una empresa con 200 equipos, ¿qué modelo debería usar?",["Dominio (cliente-servidor)","Grupo de trabajo","Red entre iguales","Ningún modelo de red"],"Para muchas máquinas conviene el dominio; el grupo de trabajo es para menos de 10–20 equipos."],
+[2,0,"Una casa con 3 ordenadores, ¿qué modelo es suficiente?",["Grupo de trabajo","Dominio con varios controladores","Bosque de dominios","Datacenter"],"Para redes pequeñas basta con un grupo de trabajo."],
+[2,0,"Después de la arquitectura, ¿qué más hay que tener en cuenta al elegir el S.O. en red?",["Interoperabilidad, servicios, número de usuarios y presupuesto","Solo el color del escritorio y el fondo","Solo la marca de los ratones y teclados","Nada más, con la arquitectura basta"],"Tras la arquitectura: interoperabilidad, servicios, número de usuarios y presupuesto."],
+[2,0,"¿Qué es una red mixta?",["Una red donde conviven Windows y Linux","Una red con cables y WiFi a la vez","Una red con dos routers distintos","Una red con dos dominios"],"Una red mixta mezcla sistemas distintos, como Windows y Linux."],
+[2,0,"¿Pueden convivir Windows y Linux en la misma red?",["Sí, sin problema","No, nunca","Solo si no hay servidor","Solo con cables de fibra"],"Windows y Linux conviven sin problema; Linux comparte con Windows gracias a Samba."],
+[2,1,"¿Qué protocolo usa Samba para compartir recursos con Windows?",["SMB","FTP","HTTP","DHCP"],"Samba implementa en Linux el protocolo SMB que usa Windows para compartir."],
+[2,0,"¿Qué guarda el controlador de dominio?",["Los usuarios, equipos y permisos de toda la red","Solo los archivos del administrador","Solo las impresoras de la red","Las páginas web de la empresa"],"El controlador de dominio guarda los usuarios, equipos y permisos de toda la red."],
+[2,0,"En un grupo de trabajo, ¿qué comparte cada equipo?",["Sus propios recursos","Los recursos del servidor central","Solo la conexión a Internet","Nada, no se puede compartir"],"En el grupo de trabajo cada equipo comparte sus propios recursos."],
+[3,1,"¿Qué versión de Windows Server está pensada para empresas con poca virtualización?",["Standard","Essentials","Datacenter","Home"],"Standard es para empresas con poca virtualización: 2 máquinas virtuales."],
+[3,0,"¿Cuántos usuarios admite como máximo Windows Server Essentials?",["25 usuarios","5 usuarios","Ilimitados","500 usuarios"],"Essentials es para pequeñas empresas: hasta 25 usuarios y 50 equipos."],
+[3,0,"¿Cuántos equipos admite como máximo Windows Server Essentials?",["50 equipos","25 equipos","10 equipos","Ilimitados"],"Essentials admite hasta 25 usuarios y 50 equipos."],
+[3,1,"¿Para qué tipo de empresa es Windows Server Datacenter?",["Centros de datos con mucha virtualización","Pequeñas empresas de hasta 25 usuarios","Equipos domésticos sin red","Empresas que no virtualizan nada"],"Datacenter es para centros de datos con mucha virtualización (máquinas virtuales ilimitadas)."],
+[3,0,"¿Cuánta RAM mínima necesita Windows Server 2019 sin escritorio?",["512 MB","2 GB","8 GB","64 MB"],"El mínimo es 512 MB; con Experiencia de escritorio, 2 GB."],
+[3,0,"¿Cuánto disco necesita como mínimo Windows Server 2019?",["32 GB","4 GB","500 GB","1 TB"],"El mínimo de disco es 32 GB."],
+[3,0,"¿Qué velocidad mínima de procesador pide Windows Server 2019?",["1,4 GHz de 64 bits","1 GHz de 32 bits","3 GHz de 32 bits","800 MHz de 16 bits"],"Pide un procesador de 64 bits a 1,4 GHz."],
+[3,0,"Además de procesador, RAM y disco, ¿qué más pide Windows Server 2019?",["Tarjeta de red","Tarjeta gráfica dedicada","Lector de huellas","Impresora"],"Los requisitos mínimos incluyen una tarjeta de red."],
+[3,1,"¿Qué dos tipos de instalación tiene Windows Server?",["Server Core y con Experiencia de escritorio","Standard y Datacenter","FAT32 y NTFS","Cliente y servidor"],"Se puede instalar Server Core (sin escritorio) o con Experiencia de escritorio."],
+[3,0,"¿Por qué Server Core es más seguro?",["Porque al no tener escritorio tiene menos programas que atacar","Porque cifra todo el disco automáticamente","Porque no se conecta a ninguna red","Porque no tiene usuario administrador"],"Server Core no tiene escritorio: es más ligero y seguro."],
+[3,1,"¿Qué ventaja tiene FAT32?",["Es compatible con todo","Tiene permisos por usuario","Permite ficheros de cualquier tamaño","Tiene cifrado y cuotas"],"FAT/FAT32 es antiguo y compatible con todo, pero sin permisos ni cifrado."],
+[3,1,"¿Cuál es el tamaño máximo de un fichero en FAT32?",["4 GB","32 GB","2 TB","Ilimitado"],"En FAT32 los ficheros pueden ser como máximo de 4 GB."],
+[3,0,"¿Qué sistema de archivos permite cuotas de disco?",["NTFS","FAT32","FAT","Ninguno"],"NTFS permite permisos, cifrado, cuotas de disco, compresión y journaling."],
+[3,0,"¿Cuál de estas funciones NO tiene FAT32?",["Permisos por usuario","Guardar archivos","Usarse en memorias USB","Ser leído por otros sistemas"],"FAT32 no tiene permisos ni cifrado."],
+[3,0,"¿Qué es ReFS?",["El sistema de archivos moderno de Microsoft para grandes volúmenes","El sistema de archivos de Linux","Una versión antigua de FAT","Un rol de Windows Server"],"ReFS es el sistema moderno de Microsoft para grandes volúmenes."],
+[3,0,"¿Cuál de estas funciones tiene NTFS?",["Compresión de archivos","Ficheros de máximo 4 GB","Ninguna seguridad","Solo funciona en Linux"],"NTFS tiene permisos, cifrado, cuotas, compresión y journaling."],
+[4,1,"¿Cuál es una pregunta que hay que hacerse al planificar la instalación?",["¿Para qué se va a usar y quién lo va a usar?","¿De qué color es la carcasa del servidor?","¿Qué fondo de pantalla tendrá el servidor?","¿Cuántos juegos se pueden instalar?"],"Hay que pensar para qué se va a usar, quién lo va a usar y si crecerá la empresa."],
+[4,0,"Al planificar, ¿qué hay que comprobar del hardware?",["Que cumple los requisitos y que hay drivers","Que es del mismo color que los clientes","Que tiene muchos puertos USB","Que viene con Windows 11"],"Hay que comprobar si el hardware cumple los requisitos y si hay drivers."],
+[4,0,"¿Qué hay que hacer con los datos que había antes de instalar?",["Hacer copias de seguridad","Borrarlos sin mirar","Pasarlos a FAT32","Nada, se conservan solos"],"Antes de instalar se revisan las licencias y se hacen copias de seguridad."],
+[4,0,"¿Qué tipo de IP se recomienda para el servidor?",["Una IP fija","Una IP por DHCP que cambie","Ninguna IP","Una IP pública cualquiera"],"El servidor debe tener una IP fija."],
+[4,1,"¿Cuál es la primera fase de la instalación de Windows Server?",["Arrancar desde el DVD o la ISO","Poner la contraseña del Administrador","Crear las particiones","Copiar archivos y reiniciar"],"Primero se arranca desde el DVD/ISO; después idioma, versión, licencia, particiones…"],
+[4,0,"¿Cuál es la última fase de la instalación de Windows Server?",["Poner la contraseña del Administrador","Elegir el idioma","Aceptar la licencia","Arrancar desde la ISO"],"La instalación acaba poniendo la contraseña del Administrador."],
+[4,0,"Durante la instalación, ¿qué tipo de instalación se elige para poder crear particiones?",["Personalizada","Actualización","Rápida","Automática"],"Se elige la instalación personalizada para crear las particiones."],
+[4,0,"¿Qué se hace justo después de crear las particiones en la instalación?",["Copiar archivos y reiniciar","Elegir el idioma","Aceptar la licencia","Arrancar desde el DVD"],"Tras crear las particiones se copian los archivos y se reinicia."],
+[4,1,"¿Qué rol convierte el servidor en controlador de dominio?",["AD DS","IIS","DHCP","DNS"],"AD DS (Active Directory Domain Services) es el rol del dominio."],
+[4,0,"¿Qué rol reparte direcciones IP automáticamente?",["DHCP","DNS","IIS","AD DS"],"El rol DHCP reparte IPs a los clientes."],
+[4,0,"¿Qué rol traduce nombres a direcciones IP?",["DNS","DHCP","IIS","Telnet"],"El rol DNS resuelve nombres a IPs."],
+[4,0,"¿Cuál de estas es una característica (no un rol)?",["Telnet","DHCP","DNS","AD DS"],"Telnet es una característica; DHCP, DNS y AD DS son roles."],
+[4,0,"¿Qué hay que hacer antes de aplicar una actualización al servidor?",["Leer qué cambia cada actualización","Apagar todos los clientes","Formatear el disco","Desinstalar los roles"],"Hay que actualizar, pero leyendo antes qué cambia cada actualización."],
+[4,0,"¿Qué es una consola MMC personalizada?",["Una consola con las herramientas de administración que más usas","Un nuevo tipo de usuario","Un sistema de archivos","Un rol para servidores web"],"Se crean consolas MMC personalizadas con las herramientas que más se usan."],
+[4,1,"En Windows Server, ¿dónde se pone la IP fija?",["Panel de control › Centro de redes › Cambiar configuración del adaptador › IPv4","Administrador del servidor › Agregar roles › IPv4","Explorador de archivos › Propiedades › Red","Firewall de Windows › Reglas de entrada"],"En el Centro de redes, en las propiedades IPv4 del adaptador."],
+[4,0,"¿Con qué comando compruebas la IP en Windows Server?",["ipconfig","ip a","ifconfig /all","netplan"],"En Windows se comprueba con ipconfig; en Zorin/Ubuntu con ip a."],
+[4,0,"En Zorin/Ubuntu, ¿en qué ficheros se puede poner la IP a mano?",["/etc/netplan/*.yaml","/etc/hosts","C:\\Windows\\netplan","/var/www/html"],"Se puede configurar en Configuración › Red › IPv4 manual o en /etc/netplan/*.yaml."],
+[4,0,"¿Con qué comando compruebas que las dos máquinas se ven?",["ping","ipconfig /release","netplan apply","dir"],"Se hace ping de una a otra."],
+[4,0,"¿Qué protocolo hay que permitir en el Firewall para que Windows responda al ping?",["ICMP","SMB","FTP","HTTP"],"El ping usa ICMP; hay que permitirlo en el Firewall de Windows."],
+[4,0,"Si las dos máquinas virtuales están en redes internas distintas, ¿qué pasa?",["No se ven entre ellas","Se ven siempre igual","Se ven solo por WiFi","Se ven si tienen el mismo usuario"],"Tienen que estar en la misma red interna (o adaptador puente) y con IPs de la misma red."]
 ]};</script>
 <script src="../assets/quiz.js"></script>
+<script src="tj-redeswin.js"></script>
+<script src="../assets/tarjetas.js"></script>
 <script src="../assets/fx.js" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </body>
